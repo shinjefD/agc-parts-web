@@ -1,6 +1,20 @@
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassInput } from "../components/GlassInput";
+import { GlassSelect } from "../components/GlassSelect";
+import { GlassButton } from "../components/GlassButton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
+import { PageHeader } from "../components/Shell";
 
 interface SaleRow {
   receiptNo: string;
@@ -95,18 +109,20 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
 
   if (isLoading) {
     return (
-      <div className="shell">
+      <Shell maxWidth="xl" padding="md">
         <div className="loading">Loading {title.toLowerCase()}…</div>
-      </div>
+      </Shell>
     );
   }
 
   if (error) {
     return (
-      <div className="shell">
+      <Shell maxWidth="xl" padding="md">
         <div className="error">Error: {(error as Error).message}</div>
-        <button onClick={() => refetch()}>Retry</button>
-      </div>
+        <GlassButton variant="secondary" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
     );
   }
 
@@ -119,122 +135,172 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
   const pageCount = data?.pageCount ?? 1;
 
   return (
-    <div className="shell">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-        <h1>{title}</h1>
-        <button className="secondary" onClick={() => refetch()}>Refresh</button>
-      </div>
+    <Shell maxWidth="xl" padding="md">
+      <PageHeader
+        title={title}
+        actions={
+          <GlassButton variant="secondary" onClick={() => refetch()}>
+            Refresh
+          </GlassButton>
+        }
+      />
 
-      <div style={{ marginBottom: "0.75rem", fontSize: "0.875rem", color: "#64748b" }}>
-        <strong>Summary:</strong> {summary.totalCount} total &bull; {summary.netTotal.toLocaleString("en-PH", { style: "currency", currency: "PHP" })} net &bull; {summary.openCount} open &bull; {summary.overdueCount} overdue &bull; {summary.voidedCount} voided
-      </div>
+      <GlassCard padding="md">
+        <div className="filter-bar">
+          <GlassInput
+            label="Search"
+            placeholder="Search receipt, customer, item…"
+            value={text}
+            onChange={handleSearch}
+          />
+          <GlassSelect
+            label="Status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="voided">Voided</option>
+          </GlassSelect>
+          <GlassSelect
+            label="Payment Status"
+            value={paymentStatus}
+            onChange={(e) => {
+              setPaymentStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="all">All Payment</option>
+            <option value="paid">Paid</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="partial">Partial</option>
+            <option value="overdue">Overdue</option>
+            <option value="voided">Voided</option>
+          </GlassSelect>
+          <GlassSelect
+            label="Payment Method"
+            value={payment}
+            onChange={(e) => {
+              setPayment(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="all">All Payment</option>
+            <option value="Cash">Cash</option>
+            <option value="GCash">GCash</option>
+            <option value="Maya">Maya</option>
+            <option value="Bank transfer">Bank transfer</option>
+          </GlassSelect>
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
+            placeholder="From"
+          />
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => { setToDate(e.target.value); setPage(1); }}
+            placeholder="To"
+          />
+        </div>
 
-      <div className="filter-bar">
-        <input
-          type="text"
-          placeholder="Search receipt, customer, item…"
-          value={text}
-          onChange={handleSearch}
-        />
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-          <option value="all">All Status</option>
-          <option value="completed">Completed</option>
-          <option value="voided">Voided</option>
-        </select>
-        <select value={paymentStatus} onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }}>
-          <option value="all">All Payment</option>
-          <option value="paid">Paid</option>
-          <option value="unpaid">Unpaid</option>
-          <option value="partial">Partial</option>
-          <option value="overdue">Overdue</option>
-          <option value="voided">Voided</option>
-        </select>
-        <select value={payment} onChange={(e) => { setPayment(e.target.value); setPage(1); }}>
-          <option value="all">All Payment</option>
-          <option value="Cash">Cash</option>
-          <option value="GCash">GCash</option>
-          <option value="Maya">Maya</option>
-          <option value="Bank transfer">Bank transfer</option>
-        </select>
-        <input
-          type="date"
-          value={fromDate}
-          onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
-          placeholder="From"
-        />
-        <input
-          type="date"
-          value={toDate}
-          onChange={(e) => { setToDate(e.target.value); setPage(1); }}
-          placeholder="To"
-        />
-      </div>
+        <div style={{ marginBottom: "0.75rem", fontSize: "0.875rem", color: "#64748b" }}>
+          <strong>Summary:</strong>{" "}
+          {summary.totalCount} total &bull;{" "}
+          {summary.netTotal.toLocaleString("en-PH", {
+            style: "currency",
+            currency: "PHP",
+          })} net &bull;{" "}
+          {summary.openCount} open &bull;{" "}
+          {summary.overdueCount} overdue &bull;{" "}
+          {summary.voidedCount} voided
+        </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Receipt No.</th>
-            <th>Date</th>
-            <th>Doc Date</th>
-            <th>Customer</th>
-            <th>User</th>
-            <th>Subtotal</th>
-            <th>Discount</th>
-            <th>Total</th>
-            <th>Method</th>
-            <th>Status</th>
-            <th>Doc Type</th>
-            <th>Balance</th>
-            <th>Payment</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row: SaleRow) => (
-            <tr key={row.receiptNo}>
-              <td>{row.receiptNo}</td>
-              <td>{row.date}</td>
-              <td>{row.docDate}</td>
-              <td>{row.customerName}</td>
-              <td>{row.userName}</td>
-              <td>{row.subtotal.toFixed(2)}</td>
-              <td>{row.discount.toFixed(2)}</td>
-              <td>{row.total.toFixed(2)}</td>
-              <td>{row.paymentMethod}</td>
-              <td>{row.status}</td>
-              <td>{row.docType}</td>
-              <td>{row.balanceDue.toFixed(2)}</td>
-              <td>{row.paymentStatus}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        <GlassTable caption={title}>
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>Receipt No.</GlassTableHeader>
+              <GlassTableHeader>Date</GlassTableHeader>
+              <GlassTableHeader>Doc Date</GlassTableHeader>
+              <GlassTableHeader>Customer</GlassTableHeader>
+              <GlassTableHeader>User</GlassTableHeader>
+              <GlassTableHeader>Subtotal</GlassTableHeader>
+              <GlassTableHeader>Discount</GlassTableHeader>
+              <GlassTableHeader>Total</GlassTableHeader>
+              <GlassTableHeader>Method</GlassTableHeader>
+              <GlassTableHeader>Status</GlassTableHeader>
+              <GlassTableHeader>Doc Type</GlassTableHeader>
+              <GlassTableHeader>Balance</GlassTableHeader>
+              <GlassTableHeader>Payment</GlassTableHeader>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
+            {rows.map((row: SaleRow) => (
+              <GlassTableRow key={row.receiptNo}>
+                <GlassTableCell>{row.receiptNo}</GlassTableCell>
+                <GlassTableCell>{row.date}</GlassTableCell>
+                <GlassTableCell>{row.docDate}</GlassTableCell>
+                <GlassTableCell>{row.customerName}</GlassTableCell>
+                <GlassTableCell>{row.userName}</GlassTableCell>
+                <GlassTableCell>{row.subtotal.toFixed(2)}</GlassTableCell>
+                <GlassTableCell>{row.discount.toFixed(2)}</GlassTableCell>
+                <GlassTableCell>{row.total.toFixed(2)}</GlassTableCell>
+                <GlassTableCell>{row.paymentMethod}</GlassTableCell>
+                <GlassTableCell>{row.status}</GlassTableCell>
+                <GlassTableCell>{row.docType}</GlassTableCell>
+                <GlassTableCell>{row.balanceDue.toFixed(2)}</GlassTableCell>
+                <GlassTableCell>{row.paymentStatus}</GlassTableCell>
+              </GlassTableRow>
+            ))}
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
         <div>Showing {rows.length} of {total} {title.toLowerCase()}</div>
         <div>
           <label>Page size: </label>
-          <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+          <GlassSelect
+            label="Page size"
+            value={String(pageSize)}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+          >
             {PAGE_SIZES.map((ps) => (
-              <option key={ps} value={ps}>{ps}</option>
+              <option key={ps} value={String(ps)}>
+                {ps}
+              </option>
             ))}
-          </select>
+          </GlassSelect>
         </div>
         <div>
           Page {page} of {pageCount}
-          <button
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Prev
-          </button>
-          <button
-            disabled={page >= pageCount}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </button>
+          <div className="btn-group">
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Prev
+            </GlassButton>
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              disabled={page >= pageCount}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </GlassButton>
+          </div>
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }
