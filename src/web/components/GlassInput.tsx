@@ -15,14 +15,18 @@ export function GlassInput({
   className,
   ...props
 }: GlassInputProps) {
+  const generatedId = React.useId();
+  const inputId = props.id ?? `agc-input-${generatedId}`;
+
   return (
     <div className={["glass-input-wrapper", className].filter(Boolean).join(" ")}>
       {label && (
-        <label className="glass-input__label" htmlFor={props.id}>
+        <label className="glass-input__label" htmlFor={inputId}>
           {label}
         </label>
       )}
       <input
+        id={inputId}
         className={[
           "glass-input",
           error && "glass-input--error",

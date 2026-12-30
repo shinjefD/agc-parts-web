@@ -15,14 +15,18 @@ export function GlassSelect({
   className,
   ...props
 }: GlassSelectProps) {
+  const generatedId = React.useId();
+  const selectId = props.id ?? `agc-select-${generatedId}`;
+
   return (
     <div className={["glass-select-wrapper", className].filter(Boolean).join(" ")}>
       {label && (
-        <label className="glass-select__label" htmlFor={props.id}>
+        <label className="glass-select__label" htmlFor={selectId}>
           {label}
         </label>
       )}
       <select
+        id={selectId}
         className={[
           "glass-select",
           error && "glass-select--error",

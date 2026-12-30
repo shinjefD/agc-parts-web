@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "../auth";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassInput } from "../components/GlassInput";
+import { GlassButton } from "../components/GlassButton";
+import { PageHeader } from "../components/Shell";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -38,43 +43,48 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="shell">
-      <div className="card">
-        <h1>Sign In</h1>
-        <form onSubmit={handleSubmit} className="form">
-          <label>
-            Username
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={submitting}
-              autoComplete="username"
-              required
-            />
-          </label>
-          <label>
-            PIN
-            <input
-              type="text"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              disabled={submitting}
-              autoComplete="current-password"
-              required
-              maxLength={8}
-            />
-          </label>
+    <Shell maxWidth="sm" padding="lg">
+      <PageHeader
+        title="Sign In"
+        subtitle="Enter your username and PIN to access AGC Parts."
+      />
+      <GlassCard padding="lg">
+        <form onSubmit={handleSubmit}>
+          <GlassInput
+            label="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            disabled={submitting}
+            autoComplete="username"
+            helper="Configured by your administrator."
+          />
+          <GlassInput
+            label="PIN"
+            type="text"
+            value={pin}
+            onChange={(e) => setPin(e.target.value)}
+            disabled={submitting}
+            autoComplete="current-password"
+            maxLength={8}
+            helper="4 to 8 digits."
+          />
           {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Signing in…" : "Sign in"}
-          </button>
+          <div style={{ marginTop: "1rem" }}>
+            <GlassButton
+              type="submit"
+              variant="primary"
+              isLoading={submitting}
+              disabled={submitting}
+            >
+              {submitting ? "Signing in…" : "Sign in"}
+            </GlassButton>
+          </div>
         </form>
         <p className="hint">
           Demo credentials are configured in the server environment. Contact
           your administrator for your username and PIN.
         </p>
-      </div>
-    </div>
+      </GlassCard>
+    </Shell>
   );
 }
