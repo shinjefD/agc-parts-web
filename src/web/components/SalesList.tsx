@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "../api";
+import { apiGet, apiPut } from "../api";
 import { Shell } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
@@ -117,6 +117,7 @@ interface SaleDetailDialogProps {
   isLoading: boolean;
   onClose: () => void;
   onPrint: () => void;
+  onEdit?: () => void;
 }
 
 function SaleDetailDialog({
@@ -125,6 +126,7 @@ function SaleDetailDialog({
   isLoading,
   onClose,
   onPrint,
+  onEdit,
 }: SaleDetailDialogProps) {
   const money = (v: number) =>
     v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
@@ -270,11 +272,10 @@ function SaleDetailDialog({
           </button>
           {isAdmin && !sale.status?.toLowerCase().includes("voided") && (
             <button
-              onClick={() => {}}
-              disabled
+              onClick={onEdit}
               style={{ marginLeft: "0.5rem" }}
             >
-              Edit (coming soon)
+              Edit
             </button>
           )}
           {isAdmin && !sale.status?.toLowerCase().includes("voided") && (
@@ -287,6 +288,430 @@ function SaleDetailDialog({
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+interface EditSaleDialogProps {
+  sale: SaleDetail;
+  isAdmin: boolean;
+  isLoading: boolean;
+  onClose: () => void;
+  onSave: (payload: {
+    clientRequestId: string;
+    reason: string;
+    docNumber: string | null;
+    docDate: string | null;
+    terms: string | null;
+    dueDate: string | null;
+    taxMode: string | null;
+    discountType: string | null;
+    discountValue: number | null;
+    paymentMethod: string | null;
+    lines: Array<{
+      sku: string;
+      qty: number;
+      unit_price?: number;
+      description?: string;
+      tax_code: string;
+    }>;
+  }) => Promise<void>;
+}
+
+function EditSaleDialog({
+  sale,
+  isAdmin,
+  isLoading,
+  onClose,
+  onSave,
+}: EditSaleDialogProps) {
+  const [form, setForm] = useState({
+    reason: "",
+    docNumber: sale.docNumber || "",
+    docDate: sale.docDate,
+    terms: sale.terms,
+    dueDate: sale.dueDate || "",
+    taxMode: sale.taxMode,
+    discountType: sale.discountType,
+    discountValue: String(sale.discountValue),
+    paymentMethod: sale.paymentMethod || "",
+    lines: sale.items.map((item) => ({
+      sku: item.sku,
+      name: item.name,
+      description: item.description,
+      qty: item.qty,
+      unitPrice: item.unitPrice,
+      taxCode: item.taxCode,
+    })),
+  });
+  const [error, setError] = useState("");
+
+  const handleLineChange = (
+    index: number,
+    field: string,
+    value: string | number,
+  ) => {
+    setForm((prev) => {
+      const lines = [...prev.lines];
+      lines[index] = { ...lines[index], [field]: value };
+      return { ...prev, lines };
+    });
+  };
+
+  const addLine = () => {
+    setForm((prev) => ({
+      ...prev,
+      lines: [...prev.lines, { sku: "", name: "", description: "", qty: 1, unitPrice: 0, taxCode: "VAT" }],
+    }));
+  };
+
+  const removeLine = (index: number) => {
+    setForm((prev) => {
+      const lines = [...prev.lines];
+      lines.splice(index, 1);
+      return { ...prev, lines };
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!form.reason || form.reason.length < 3 || form.reason.length > 160) {
+      setError("Reason must be 3 to 160 characters.");
+      return;
+    }
+
+    for (const line of form.lines) {
+      if (!line.sku) {
+        setError("Every line must have a SKU.");
+        return;
+      }
+      if (!line.qty || line.qty < 1 || line.qty > 10000) {
+        setError("Quantity must be between 1 and 10,000.");
+        return;
+      }
+    }
+
+    const payload = {
+      clientRequestId: crypto.randomUUID(),
+      reason: form.reason,
+      docNumber: form.docNumber || null,
+      docDate: form.docDate || null,
+      terms: form.terms || null,
+      dueDate: form.dueDate || null,
+      taxMode: form.taxMode || null,
+      discountType: form.discountType || null,
+      discountValue: Number(form.discountValue) || 0,
+      paymentMethod: form.paymentMethod || null,
+      lines: form.lines.map((line) => ({
+        sku: line.sku,
+        qty: line.qty,
+        ...(isAdmin && line.unitPrice !== undefined ? { unit_price: line.unitPrice } : {}),
+        ...(line.description ? { description: line.description } : {}),
+        tax_code: line.taxCode,
+      })),
+    };
+
+    try {
+      await onSave(payload);
+    } catch {
+      // onSave already alerts
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 50,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(15, 23, 42, 0.6)",
+          backdropFilter: "blur(4px)",
+        }}
+        onClick={onClose}
+      />
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: "0.75rem",
+          padding: "1.5rem",
+          width: "min(92vw, 52rem)",
+          maxHeight: "90vh",
+          overflowY: "auto",
+          border: "1px solid rgba(15, 23, 42, 0.1)",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+          <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: "600" }}>
+            Edit {sale.docType} — {sale.receiptNo}
+          </h2>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: "1.5rem", lineHeight: "1", cursor: "pointer" }}>
+            ×
+          </button>
+        </div>
+
+        {error && <div style={{ padding: "0.5rem", background: "#fef2f2", borderRadius: "0.5rem", fontSize: "0.875rem", color: "#991b1b", marginBottom: "0.75rem" }}>{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Reason (required)</label>
+              <textarea
+                value={form.reason}
+                onChange={(e) => setForm((prev) => ({ ...prev, reason: e.target.value }))}
+                minLength={3}
+                maxLength={160}
+                rows={3}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Document Number</label>
+              <input
+                value={form.docNumber}
+                onChange={(e) => setForm((prev) => ({ ...prev, docNumber: e.target.value }))}
+                maxLength={40}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Doc Date</label>
+              <input
+                type="date"
+                value={form.docDate || ""}
+                onChange={(e) => setForm((prev) => ({ ...prev, docDate: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Terms</label>
+              <select
+                value={form.terms}
+                onChange={(e) => setForm((prev) => ({ ...prev, terms: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              >
+                <option value="Due on receipt">Due on receipt</option>
+                <option value="Net 7">Net 7</option>
+                <option value="Net 15">Net 15</option>
+                <option value="Net 30">Net 30</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Due Date</label>
+              <input
+                type="date"
+                value={form.dueDate || ""}
+                onChange={(e) => setForm((prev) => ({ ...prev, dueDate: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Tax Mode</label>
+              <select
+                value={form.taxMode}
+                onChange={(e) => setForm((prev) => ({ ...prev, taxMode: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              >
+                <option value="Non-VAT">Non-VAT</option>
+                <option value="VAT">VAT 12%</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Discount Type</label>
+              <select
+                value={form.discountType}
+                onChange={(e) => setForm((prev) => ({ ...prev, discountType: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              >
+                <option value="amount">Amount (PHP)</option>
+                <option value="percent">Percent (%)</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Discount Value</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.discountValue}
+                onChange={(e) => setForm((prev) => ({ ...prev, discountValue: e.target.value }))}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              />
+            </div>
+            {sale.docType === "Sales Receipt" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+                <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Payment Method</label>
+                <select
+                  value={form.paymentMethod}
+                  onChange={(e) => setForm((prev) => ({ ...prev, paymentMethod: e.target.value }))}
+                  style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                >
+                  <option value="Cash">Cash</option>
+                  <option value="GCash">GCash</option>
+                  <option value="Maya">Maya</option>
+                  <option value="Bank transfer">Bank transfer</option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Line Items</h3>
+          <div style={{ overflowX: "auto", marginBottom: "0.75rem" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+              <thead>
+                <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
+                  <th style={{ padding: "0.5rem", color: "#64748b" }}>SKU</th>
+                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Name</th>
+                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Description</th>
+                  <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Qty</th>
+                  {isAdmin && (
+                    <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Unit Price</th>
+                  )}
+                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Tax Code</th>
+                  <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Line Total</th>
+                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {form.lines.map((line, index) => (
+                  <tr key={`${index}`} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                    <td style={{ padding: "0.5rem" }}>
+                      <input
+                        value={line.sku}
+                        onChange={(e) => handleLineChange(index, "sku", e.target.value.toUpperCase())}
+                        style={{ width: "100%", padding: "0.25rem", fontSize: "0.85rem" }}
+                      />
+                    </td>
+                    <td style={{ padding: "0.5rem", color: "#64748b" }}>{line.name}</td>
+                    <td style={{ padding: "0.5rem" }}>
+                      <input
+                        value={line.description}
+                        onChange={(e) => handleLineChange(index, "description", e.target.value)}
+                        style={{ width: "100%", padding: "0.25rem", fontSize: "0.85rem" }}
+                        placeholder="Defaults to product name"
+                      />
+                    </td>
+                    <td style={{ padding: "0.5rem", textAlign: "right" }}>
+                      <input
+                        type="number"
+                        min="1"
+                        max="10000"
+                        value={line.qty}
+                        onChange={(e) => handleLineChange(index, "qty", Number(e.target.value) || 1)}
+                        style={{ width: "100%", padding: "0.25rem", fontSize: "0.85rem" }}
+                      />
+                    </td>
+                    {isAdmin && (
+                      <td style={{ padding: "0.5rem", textAlign: "right" }}>
+                        <input
+                          type="number"
+                          min="0.01"
+                          max="1000000"
+                          step="0.01"
+                          value={line.unitPrice?.toFixed(2) ?? ""}
+                          onChange={(e) => handleLineChange(index, "unitPrice", Number(e.target.value) || 0)}
+                          style={{ width: "100%", padding: "0.25rem", fontSize: "0.85rem" }}
+                          placeholder="Catalog price"
+                        />
+                      </td>
+                    )}
+                    <td style={{ padding: "0.5rem" }}>
+                      <select
+                        value={line.taxCode}
+                        onChange={(e) => handleLineChange(index, "taxCode", e.target.value)}
+                        style={{ width: "100%", padding: "0.25rem", fontSize: "0.85rem" }}
+                      >
+                        <option value="VAT">VAT</option>
+                        <option value="Exempt">Exempt</option>
+                      </select>
+                    </td>
+                    <td style={{ padding: "0.5rem", textAlign: "right" }}>
+                      {(line.qty * (line.unitPrice ?? 0)).toFixed(2)}
+                    </td>
+                    <td style={{ padding: "0.5rem", textAlign: "center" }}>
+                      <button
+                        type="button"
+                        onClick={() => removeLine(index)}
+                        disabled={form.lines.length === 1}
+                        style={{ padding: "0.25rem 0.5rem", fontSize: "0.8rem", cursor: form.lines.length === 1 ? "not-allowed" : "pointer" }}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button
+            type="button"
+            onClick={addLine}
+            style={{
+              padding: "0.5rem 1rem",
+              fontSize: "0.875rem",
+              border: "1px solid #cbd5e1",
+              borderRadius: "0.5rem",
+              background: "transparent",
+              cursor: "pointer",
+              marginBottom: "0.75rem",
+            }}
+          >
+            Add Line
+          </button>
+
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isLoading}
+              style={{
+                padding: "0.6rem 1rem",
+                fontSize: "0.9rem",
+                border: "1px solid #cbd5e1",
+                borderRadius: "0.5rem",
+                background: "#f8fafc",
+                cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              style={{
+                padding: "0.6rem 1rem",
+                fontSize: "0.9rem",
+                border: "none",
+                borderRadius: "0.5rem",
+                background: "#2563eb",
+                color: "#fff",
+                cursor: isLoading ? "not-allowed" : "pointer",
+              }}
+            >
+              {isLoading ? "Saving…" : "Save Changes"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -308,6 +733,8 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
   const [pageSize, setPageSize] = useState(30);
   const [selectedSale, setSelectedSale] = useState<SaleDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [editingSale, setEditingSale] = useState<SaleDetail | null>(null);
+  const [editLoading, setEditLoading] = useState(false);
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
 
@@ -354,6 +781,47 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
   const handlePrint = useCallback(() => {
     window.print();
   }, []);
+
+  const openEditDialog = useCallback(() => {
+    setEditingSale(selectedSale ?? null);
+  }, [selectedSale]);
+
+  const closeEditDialog = useCallback(() => {
+    setEditingSale(null);
+  }, []);
+
+  const handleSaveEdit = async (payload: {
+    clientRequestId: string;
+    reason: string;
+    docNumber: string | null;
+    docDate: string | null;
+    terms: string | null;
+    dueDate: string | null;
+    taxMode: string | null;
+    discountType: string | null;
+    discountValue: number | null;
+    paymentMethod: string | null;
+    lines: Array<{
+      sku: string;
+      qty: number;
+      unit_price?: number;
+      description?: string;
+      tax_code: string;
+    }>;
+  }) => {
+    if (!selectedSale) return;
+    setEditLoading(true);
+    try {
+      await apiPut(`/api/sales/${selectedSale.receiptNo}`, payload);
+      setEditingSale(null);
+      setSelectedSale(null);
+      void refetch();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not save edits.");
+    } finally {
+      setEditLoading(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -567,6 +1035,17 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
           isLoading={detailLoading}
           onClose={closeDetail}
           onPrint={handlePrint}
+          onEdit={openEditDialog}
+        />
+      )}
+
+      {editingSale && (
+        <EditSaleDialog
+          sale={editingSale}
+          isAdmin={isAdmin}
+          isLoading={editLoading}
+          onClose={closeEditDialog}
+          onSave={handleSaveEdit}
         />
       )}
     </Shell>
