@@ -8,20 +8,28 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview",
+    "test": "vitest run",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:reset": "tsx db/reset.ts",
+    "db:seed": "tsx db/seed/seed.ts",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "hono": "^4.13.28",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.13.0",
+    "@types/node": "^20.19.43",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "tsx": "^4.23.18",
     "typescript": "~5.9.3",
     "vite": "^6.4.6",
+    "vitest": "^3.2.7",
     "wrangler": "4.50.0"
   }
 }
