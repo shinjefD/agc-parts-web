@@ -1,6 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api";
 import { useAuth } from "../auth";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassButton } from "../components/GlassButton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
+import { PageHeader } from "../components/Shell";
 
 interface Movement {
   id: string;
@@ -29,65 +41,75 @@ export default function StocksPage() {
 
   if (isLoading) {
     return (
-      <div className="shell">
+      <Shell maxWidth="md" padding="md">
         <div className="loading">Loading stock movements…</div>
-      </div>
+      </Shell>
     );
   }
 
   if (error) {
     return (
-      <div className="shell">
+      <Shell maxWidth="md" padding="md">
         <div className="error">Error: {(error as Error).message}</div>
-        <button onClick={() => refetch()}>Retry</button>
-      </div>
+        <GlassButton variant="secondary" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
     );
   }
 
   const rows = data?.movements ?? [];
 
   return (
-    <div className="shell">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-        <h1>Stock Movements</h1>
-        <button className="secondary" onClick={() => refetch()}>Refresh</button>
-      </div>
+    <Shell maxWidth="xl" padding="md">
+      <PageHeader
+        title="Stock Movements"
+        actions={
+          <GlassButton variant="secondary" onClick={() => refetch()}>
+            Refresh
+          </GlassButton>
+        }
+      />
 
-      <p style={{ fontSize: "0.875rem", color: "#64748b" }}>
-        Shows the newest 80 deliveries and adjustments.{" "}
-        {!isAdmin && "Inactive part names are hidden."}
-      </p>
+      <GlassCard padding="md">
+        <p className="hint">
+          Shows the newest 80 deliveries and adjustments.{" "}
+          {!isAdmin && "Inactive part names are hidden."}
+        </p>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>SKU</th>
-            <th>Part</th>
-            <th>Type</th>
-            <th>Qty</th>
-            <th>Detail</th>
-            <th>User</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row: Movement) => (
-            <tr key={`${row.id}-${row.dateKey}`}>
-              <td>{row.date}</td>
-              <td>{row.sku}</td>
-              <td>{row.name}</td>
-              <td>{row.type}</td>
-              <td style={{ textAlign: "right" }}>{row.quantity}</td>
-              <td>{row.detail}</td>
-              <td>{row.userName}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        <GlassTable caption="Stock movements ledger">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>Date</GlassTableHeader>
+              <GlassTableHeader>SKU</GlassTableHeader>
+              <GlassTableHeader>Part</GlassTableHeader>
+              <GlassTableHeader>Type</GlassTableHeader>
+              <GlassTableHeader>Qty</GlassTableHeader>
+              <GlassTableHeader>Detail</GlassTableHeader>
+              <GlassTableHeader>User</GlassTableHeader>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
+            {rows.map((row: Movement) => (
+              <GlassTableRow key={`${row.id}-${row.dateKey}`}>
+                <GlassTableCell>{row.date}</GlassTableCell>
+                <GlassTableCell>{row.sku}</GlassTableCell>
+                <GlassTableCell>{row.name}</GlassTableCell>
+                <GlassTableCell>{row.type}</GlassTableCell>
+                <GlassTableCell style={{ textAlign: "right" }}>
+                  {row.quantity}
+                </GlassTableCell>
+                <GlassTableCell>{row.detail}</GlassTableCell>
+                <GlassTableCell>{row.userName}</GlassTableCell>
+              </GlassTableRow>
+            ))}
+          </GlassTableBody>
+        </GlassTable>
 
-      {rows.length === 0 && (
-        <div className="empty">No stock movements.</div>
-      )}
-    </div>
+        {rows.length === 0 && (
+          <div className="empty">No stock movements.</div>
+        )}
+      </GlassCard>
+    </Shell>
   );
 }
