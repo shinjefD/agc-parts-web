@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiGet, apiPut } from "../api";
+import { apiGet, apiPost, apiPut } from "../api";
 import { Shell } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
@@ -118,6 +118,7 @@ interface SaleDetailDialogProps {
   onClose: () => void;
   onPrint: () => void;
   onEdit?: () => void;
+  onVoid?: () => void;
 }
 
 function SaleDetailDialog({
@@ -127,6 +128,7 @@ function SaleDetailDialog({
   onClose,
   onPrint,
   onEdit,
+  onVoid,
 }: SaleDetailDialogProps) {
   const money = (v: number) =>
     v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
@@ -280,11 +282,10 @@ function SaleDetailDialog({
           )}
           {isAdmin && !sale.status?.toLowerCase().includes("voided") && (
             <button
-              onClick={() => {}}
-              disabled
+              onClick={onVoid}
               style={{ marginLeft: "0.5rem" }}
             >
-              Void (coming soon)
+              Void
             </button>
           )}
         </div>
@@ -717,6 +718,139 @@ function EditSaleDialog({
   );
 }
 
+interface VoidSaleDialogProps {
+  sale: SaleDetail;
+  isLoading: boolean;
+  onClose: () => void;
+  onSave: (reason: string) => Promise<void>;
+}
+
+function VoidSaleDialog({
+  sale,
+  isLoading,
+  onClose,
+  onSave,
+}: VoidSaleDialogProps) {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 50,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(15, 23, 42, 0.6)",
+          backdropFilter: "blur(4px)",
+        }}
+        onClick={onClose}
+      />
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: "0.75rem",
+          padding: "1.5rem",
+          width: "min(92vw, 28rem)",
+          border: "1px solid rgba(15, 23, 42, 0.1)",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+          <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: "600" }}>
+            Void {sale.docType} — {sale.receiptNo}
+          </h2>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: "1.5rem", lineHeight: "1", cursor: "pointer" }}>
+            ×
+          </button>
+        </div>
+
+        <p style={{ fontSize: "0.875rem", color: "#334155", marginBottom: "0.75rem" }}>
+          Voiding will restore stock and mark this document as voided. Voided
+          documents cannot be edited or voided again.
+        </p>
+
+        {sale.total && (
+          <div style={{ fontSize: "0.875rem", color: "#64748b", marginBottom: "0.75rem" }}>
+            Document total:{" "}
+            <span style={{ fontWeight: "600" }}>
+              {sale.total.toLocaleString("en-PH", {
+                style: "currency",
+                currency: "PHP",
+              })}
+            </span>
+          </div>
+        )}
+
+        {error && <div style={{ padding: "0.5rem", background: "#fef2f2", borderRadius: "0.5rem", fontSize: "0.875rem", color: "#991b1b", marginBottom: "0.75rem" }}>{error}</div>}
+
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          if (!reason || reason.length < 3 || reason.length > 160) {
+            setError("Reason must be 3 to 160 characters.");
+            return;
+          }
+          void onSave(reason);
+        }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", marginBottom: "0.75rem" }}>
+            <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Void reason (required)</label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              minLength={3}
+              maxLength={160}
+              rows={4}
+              style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+            />
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isLoading}
+              style={{
+                padding: "0.6rem 1rem",
+                fontSize: "0.9rem",
+                border: "1px solid #cbd5e1",
+                borderRadius: "0.5rem",
+                background: "#f8fafc",
+                cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              style={{
+                padding: "0.6rem 1rem",
+                fontSize: "0.9rem",
+                border: "none",
+                borderRadius: "0.5rem",
+                background: "#dc2626",
+                color: "#fff",
+                cursor: isLoading ? "not-allowed" : "pointer",
+              }}
+            >
+              {isLoading ? "Voiding…" : "Void Document"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 interface SalesListProps {
   docTypeFilter: "all" | "Sales Receipt" | "Invoice";
   title: string;
@@ -735,6 +869,8 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
   const [detailLoading, setDetailLoading] = useState(false);
   const [editingSale, setEditingSale] = useState<SaleDetail | null>(null);
   const [editLoading, setEditLoading] = useState(false);
+  const [voidSale, setVoidSale] = useState<SaleDetail | null>(null);
+  const [voidLoading, setVoidLoading] = useState(false);
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
 
@@ -820,6 +956,32 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
       alert(err instanceof Error ? err.message : "Could not save edits.");
     } finally {
       setEditLoading(false);
+    }
+  };
+
+  const openVoidDialog = useCallback(() => {
+    setVoidSale(selectedSale ?? null);
+  }, [selectedSale]);
+
+  const closeVoidDialog = useCallback(() => {
+    setVoidSale(null);
+  }, []);
+
+  const handleSaveVoid = async (reason: string) => {
+    if (!selectedSale) return;
+    setVoidLoading(true);
+    try {
+      await apiPost(`/api/sales/${selectedSale.receiptNo}/void`, {
+        clientRequestId: crypto.randomUUID(),
+        reason,
+      });
+      setVoidSale(null);
+      setSelectedSale(null);
+      void refetch();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not void document.");
+    } finally {
+      setVoidLoading(false);
     }
   };
 
@@ -1036,6 +1198,7 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
           onClose={closeDetail}
           onPrint={handlePrint}
           onEdit={openEditDialog}
+          onVoid={openVoidDialog}
         />
       )}
 
@@ -1046,6 +1209,15 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
           isLoading={editLoading}
           onClose={closeEditDialog}
           onSave={handleSaveEdit}
+        />
+      )}
+
+      {voidSale && (
+        <VoidSaleDialog
+          sale={voidSale}
+          isLoading={voidLoading}
+          onClose={closeVoidDialog}
+          onSave={handleSaveVoid}
         />
       )}
     </Shell>
