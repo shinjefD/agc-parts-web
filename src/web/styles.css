@@ -1,0 +1,42 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1f2937;
+  background: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+.shell h1 {
+  margin: 0 0 0.5rem;
+}
+
+.health {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  background: #e2e8f0;
+}
+
+.health-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.health-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
