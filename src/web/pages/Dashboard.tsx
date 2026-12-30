@@ -1,5 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassButton } from "../components/GlassButton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
+import { PageHeader } from "../components/Shell";
 
 interface DashboardData {
   products: number;
@@ -99,26 +111,28 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="shell">
+      <Shell maxWidth="xl" padding="md">
         <div className="loading">Loading dashboard…</div>
-      </div>
+      </Shell>
     );
   }
 
   if (error) {
     return (
-      <div className="shell">
+      <Shell maxWidth="xl" padding="md">
         <div className="error">Error: {(error as Error).message}</div>
-        <button onClick={() => refetch()}>Retry</button>
-      </div>
+        <GlassButton variant="secondary" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
     );
   }
 
   if (!data) {
     return (
-      <div className="shell">
+      <Shell maxWidth="xl" padding="md">
         <div className="loading">Loading dashboard…</div>
-      </div>
+      </Shell>
     );
   }
 
@@ -133,57 +147,57 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="shell">
-      <h1>Dashboard</h1>
-      <button
-        className="secondary"
-        onClick={() => refetch()}
-        style={{ marginBottom: "1rem" }}
-      >
-        Refresh
-      </button>
+    <Shell maxWidth="xl" padding="md">
+      <PageHeader
+        title="Dashboard"
+        actions={
+          <GlassButton variant="secondary" onClick={() => refetch()}>
+            Refresh
+          </GlassButton>
+        }
+      />
 
       {/* Headline metrics */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "0.75rem", marginBottom: "1.5rem" }}>
-        <div className="metric-card">
+        <GlassCard padding="md">
           <div style={{ fontSize: "0.875rem", color: "#64748b" }}>This Month Sales</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{money(d.monthRevenue)}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.revenueChangePct)} vs last month
           </div>
-        </div>
-        <div className="metric-card">
+        </GlassCard>
+        <GlassCard padding="md">
           <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Receipts</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{d.monthReceipts}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.receiptsChangePct)} vs last month
           </div>
-        </div>
-        <div className="metric-card">
+        </GlassCard>
+        <GlassCard padding="md">
           <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Units Sold</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{d.monthUnits}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.unitsChangePct)} vs last month
           </div>
-        </div>
-        <div className="metric-card">
+        </GlassCard>
+        <GlassCard padding="md">
           <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Avg Receipt</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{money(d.averageReceipt)}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.averageReceiptChangePct)} vs last month
           </div>
-        </div>
-        <div className="metric-card">
+        </GlassCard>
+        <GlassCard padding="md">
           <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Gross Profit</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>
             {d.grossProfitDataAvailable ? money(d.monthRevenue * 0.3) : "n/a"}
           </div>
-        </div>
+        </GlassCard>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(20rem, 1fr))", gap: "0.75rem" }}>
         {/* Inventory */}
-        <div className="metric-card">
+        <GlassCard padding="md">
           <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Inventory</h3>
           <div style={{ fontSize: "0.875rem" }}>
             <div>Retail Value: {money(d.inventoryRetailValue)}</div>
@@ -192,10 +206,10 @@ export default function DashboardPage() {
             <div>Reorder Exposure: {money(d.reorderExposureValue)}</div>
             <div>Potential Margin: {money(d.potentialMarginValue)}</div>
           </div>
-        </div>
+        </GlassCard>
 
         {/* AR Summary */}
-        <div className="metric-card">
+        <GlassCard padding="md">
           <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>AR Summary</h3>
           <div style={{ fontSize: "0.875rem" }}>
             <div>Unpaid: {money(d.arSummary.unpaidTotal)} ({d.arSummary.unpaidCount})</div>
@@ -203,50 +217,50 @@ export default function DashboardPage() {
             <div>Paid 30d: {money(d.arSummary.paid30Total)} ({d.arSummary.paid30Count})</div>
             <div>Open: {money(d.arSummary.openTotal)} ({d.arSummary.openCount})</div>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Voids & Adjustments */}
-        <div className="metric-card">
+        <GlassCard padding="md">
           <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Voids & Adjustments</h3>
           <div style={{ fontSize: "0.875rem" }}>
             <div>Void Rate: {d.voidRatePct.toFixed(1)}%</div>
             <div>Voided: {d.voidedSales} of {d.totalSales}</div>
             <div>Adjustments: {d.adjustmentsCount}</div>
           </div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* 24-Month Trend */}
-      <div className="metric-card" style={{ marginTop: "1rem" }}>
+      <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>24-Month Sales Trend</h3>
-        <table style={{ width: "100%", fontSize: "0.875rem" }}>
-          <thead>
-            <tr>
-              <th>Month</th>
-              <th>Revenue</th>
-              <th>Receipts</th>
-              <th>Units</th>
-              <th>Gross Profit</th>
-            </tr>
-          </thead>
-          <tbody>
+        <GlassTable caption="Monthly sales trend">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>Month</GlassTableHeader>
+              <GlassTableHeader>Revenue</GlassTableHeader>
+              <GlassTableHeader>Receipts</GlassTableHeader>
+              <GlassTableHeader>Units</GlassTableHeader>
+              <GlassTableHeader>Gross Profit</GlassTableHeader>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
             {d.salesTrend.map((m) => (
-              <tr key={m.key}>
-                <td>{m.month} {m.key}</td>
-                <td>{money(m.revenue)}</td>
-                <td>{m.receipts}</td>
-                <td>{m.units}</td>
-                <td>
+              <GlassTableRow key={m.key}>
+                <GlassTableCell>{m.month} {m.key}</GlassTableCell>
+                <GlassTableCell>{money(m.revenue)}</GlassTableCell>
+                <GlassTableCell>{m.receipts}</GlassTableCell>
+                <GlassTableCell>{m.units}</GlassTableCell>
+                <GlassTableCell>
                   {m.costKnown ? money(m.grossProfit ?? 0) : "n/a"}
-                </td>
-              </tr>
+                </GlassTableCell>
+              </GlassTableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
 
       {/* YTD */}
-      <div className="metric-card" style={{ marginTop: "1rem" }}>
+      <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Year-to-Date ({d.ytdYear})</h3>
         <div style={{ fontSize: "0.875rem" }}>
           <div>From: {d.ytdFromKey} to {d.ytdToKey}</div>
@@ -260,114 +274,117 @@ export default function DashboardPage() {
             {d.ytdMarginPct !== null ? d.ytdMarginPct.toFixed(1) + "%" : "n/a"}
           </div>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Category Sales */}
-      <div className="metric-card" style={{ marginTop: "1rem" }}>
+      <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Category Sales</h3>
-        <table style={{ width: "100%", fontSize: "0.875rem" }}>
-          <thead>
-            <tr><th>Category</th><th>Revenue</th></tr>
-          </thead>
-          <tbody>
+        <GlassTable caption="Sales by category">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>Category</GlassTableHeader>
+              <GlassTableHeader>Revenue</GlassTableHeader>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
             {d.categorySales.map((c) => (
-              <tr key={c.category}>
-                <td>{c.category}</td>
-                <td>{money(c.revenue)}</td>
-              </tr>
+              <GlassTableRow key={c.category}>
+                <GlassTableCell>{c.category}</GlassTableCell>
+                <GlassTableCell>{money(c.revenue)}</GlassTableCell>
+              </GlassTableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
 
       {/* Top Products */}
-      <div className="metric-card" style={{ marginTop: "1rem" }}>
+      <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Top 5 Parts by Quantity</h3>
-        <table style={{ width: "100%", fontSize: "0.875rem" }}>
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Name</th>
-              <th>Qty</th>
-              <th>Revenue</th>
-              <th>Stock</th>
-            </tr>
-          </thead>
-          <tbody>
+        <GlassTable caption="Top products">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>SKU</GlassTableHeader>
+              <GlassTableHeader>Name</GlassTableHeader>
+              <GlassTableHeader>Qty</GlassTableHeader>
+              <GlassTableHeader>Revenue</GlassTableHeader>
+              <GlassTableHeader>Stock</GlassTableHeader>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
             {d.topProducts.map((p) => (
-              <tr key={p.sku}>
-                <td>{p.sku}</td>
-                <td>{p.name}</td>
-                <td>{p.quantity}</td>
-                <td>{money(p.revenue)}</td>
-                <td>{p.stockQty} ({p.stockState})</td>
-              </tr>
+              <GlassTableRow key={p.sku}>
+                <GlassTableCell>{p.sku}</GlassTableCell>
+                <GlassTableCell>{p.name}</GlassTableCell>
+                <GlassTableCell>{p.quantity}</GlassTableCell>
+                <GlassTableCell>{money(p.revenue)}</GlassTableCell>
+                <GlassTableCell>{p.stockQty} ({p.stockState})</GlassTableCell>
+              </GlassTableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
 
       {/* Stock Alerts */}
-      <div className="metric-card" style={{ marginTop: "1rem" }}>
+      <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Stock Alerts ({d.alerts.length})</h3>
         {d.alerts.length === 0 ? (
           <div style={{ fontSize: "0.875rem", color: "#64748b" }}>No stock alerts.</div>
         ) : (
-          <table style={{ width: "100%", fontSize: "0.875rem" }}>
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Qty</th>
-                <th>Reorder</th>
-                <th>State</th>
-              </tr>
-            </thead>
-            <tbody>
+          <GlassTable caption="Low stock and out of stock items">
+            <GlassTableHead>
+              <GlassTableRow>
+                <GlassTableHeader>SKU</GlassTableHeader>
+                <GlassTableHeader>Name</GlassTableHeader>
+                <GlassTableHeader>Category</GlassTableHeader>
+                <GlassTableHeader>Qty</GlassTableHeader>
+                <GlassTableHeader>Reorder</GlassTableHeader>
+                <GlassTableHeader>State</GlassTableHeader>
+              </GlassTableRow>
+            </GlassTableHead>
+            <GlassTableBody>
               {d.alerts.map((a) => (
-                <tr key={a.sku}>
-                  <td>{a.sku}</td>
-                  <td>{a.name}</td>
-                  <td>{a.category}</td>
-                  <td>{a.quantity}</td>
-                  <td>{a.reorderLevel}</td>
-                  <td>{a.state}</td>
-                </tr>
+                <GlassTableRow key={a.sku}>
+                  <GlassTableCell>{a.sku}</GlassTableCell>
+                  <GlassTableCell>{a.name}</GlassTableCell>
+                  <GlassTableCell>{a.category}</GlassTableCell>
+                  <GlassTableCell>{a.quantity}</GlassTableCell>
+                  <GlassTableCell>{a.reorderLevel}</GlassTableCell>
+                  <GlassTableCell>{a.state}</GlassTableCell>
+                </GlassTableRow>
               ))}
-            </tbody>
-          </table>
+            </GlassTableBody>
+          </GlassTable>
         )}
-      </div>
+      </GlassCard>
 
       {/* Recent Documents */}
-      <div className="metric-card" style={{ marginTop: "1rem" }}>
+      <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Recent Documents</h3>
-        <table style={{ width: "100%", fontSize: "0.875rem" }}>
-          <thead>
-            <tr>
-              <th>Receipt</th>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Customer</th>
-              <th>Total</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
+        <GlassTable caption="Recent receipts and invoices">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>Receipt</GlassTableHeader>
+              <GlassTableHeader>Date</GlassTableHeader>
+              <GlassTableHeader>Type</GlassTableHeader>
+              <GlassTableHeader>Customer</GlassTableHeader>
+              <GlassTableHeader>Total</GlassTableHeader>
+              <GlassTableHeader>Status</GlassTableHeader>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
             {d.recentReceipts.map((r) => (
-              <tr key={r.receiptNo}>
-                <td>{r.receiptNo}</td>
-                <td>{r.date}</td>
-                <td>{r.docType}</td>
-                <td>{r.customerName}</td>
-                <td>{money(r.total)}</td>
-                <td>{r.paymentStatus}</td>
-              </tr>
+              <GlassTableRow key={r.receiptNo}>
+                <GlassTableCell>{r.receiptNo}</GlassTableCell>
+                <GlassTableCell>{r.date}</GlassTableCell>
+                <GlassTableCell>{r.docType}</GlassTableCell>
+                <GlassTableCell>{r.customerName}</GlassTableCell>
+                <GlassTableCell>{money(r.total)}</GlassTableCell>
+                <GlassTableCell>{r.paymentStatus}</GlassTableCell>
+              </GlassTableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
+    </Shell>
   );
 }
