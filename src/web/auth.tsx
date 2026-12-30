@@ -1,0 +1,89 @@
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { apiPost } from "./api";
+import {
+  clearAuthUser,
+  getAuthUser,
+  saveAuthUser,
+} from "./sessionStorage";
+
+export type Role = "admin" | "encoder";
+
+export interface AuthUser {
+  username: string;
+  displayName: string;
+  role: Role;
+}
+
+interface AuthContextType {
+  user: AuthUser | null;
+  isLoading: boolean;
+  login: (username: string, pin: string) => Promise<void>;
+  logout: () => Promise<void>;
+  isAuthenticated: () => boolean;
+  isAdmin: () => boolean;
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const stored = getAuthUser();
+    setUser(stored);
+    setIsLoading(false);
+  }, []);
+
+  const login = useCallback(
+    async (username: string, pin: string) => {
+      const res = await apiPost<{ username: string; displayName: string; role: Role }>(
+        "/api/auth/login",
+        { username, pin },
+      );
+      const authUser: AuthUser = {
+        username: res.username,
+        displayName: res.displayName,
+        role: res.role as Role,
+      };
+      saveAuthUser(authUser);
+      setUser(authUser);
+      navigate("/");
+    },
+    [navigate, setUser],
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      await apiPost("/api/auth/logout", {});
+    } catch {
+      // Ignore logout errors; always clear local state.
+    }
+    clearAuthUser();
+    setUser(null);
+    navigate("/signin");
+  }, [navigate, setUser]);
+
+  const isAuthenticated = useCallback(() => !!user, [user]);
+  const isAdmin = useCallback(() => user?.role === "admin", [user]);
+
+  if (isLoading) {
+    return null;
+  }
+
+  return (
+    <AuthContext.Provider value={{ user, isLoading, login, logout, isAuthenticated, isAdmin }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextType {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return ctx;
+}
