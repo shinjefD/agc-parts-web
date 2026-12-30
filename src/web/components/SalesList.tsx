@@ -6,6 +6,7 @@ import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
 import { GlassSelect } from "../components/GlassSelect";
 import { GlassButton } from "../components/GlassButton";
+import { useAuth } from "../auth";
 import {
   GlassTable,
   GlassTableHead,
@@ -49,6 +50,47 @@ interface SaleRow {
   itemCount: number;
 }
 
+interface SaleItem {
+  sku: string;
+  name: string;
+  description: string;
+  qty: number;
+  unitPrice: number;
+  lineTotal: number;
+  taxCode: string;
+  taxAmount: number;
+}
+
+interface SaleDetail {
+  receiptNo: string;
+  userName: string;
+  date: string;
+  customerId: string;
+  customerName: string;
+  customerMobile: string;
+  customerType: string;
+  subtotal: number;
+  discount: number;
+  discountType: string;
+  discountValue: number;
+  total: number;
+  status: string;
+  docType: string;
+  docNumber: string;
+  docDate: string;
+  dueDate: string;
+  terms: string;
+  taxMode: string;
+  taxAmount: number;
+  balanceDue: number;
+  paymentStatus: string;
+  paymentMethod: string;
+  voidedAt: string;
+  voidedBy: string;
+  voidReason: string;
+  items: SaleItem[];
+}
+
 interface SalesResponse {
   rows: SaleRow[];
   total: number;
@@ -69,6 +111,187 @@ interface SalesResponse {
 
 const PAGE_SIZES = [30, 50];
 
+interface SaleDetailDialogProps {
+  sale: SaleDetail;
+  isAdmin: boolean;
+  isLoading: boolean;
+  onClose: () => void;
+  onPrint: () => void;
+}
+
+function SaleDetailDialog({
+  sale,
+  isAdmin,
+  isLoading,
+  onClose,
+  onPrint,
+}: SaleDetailDialogProps) {
+  const money = (v: number) =>
+    v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 50,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(15, 23, 42, 0.6)",
+          backdropFilter: "blur(4px)",
+        }}
+        onClick={onClose}
+      />
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: "0.75rem",
+          padding: "1.5rem",
+          width: "min(92vw, 48rem)",
+          maxHeight: "90vh",
+          overflowY: "auto",
+          border: "1px solid rgba(15, 23, 42, 0.1)",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+          <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: "600" }}>
+            {sale.docType} — {sale.receiptNo}
+          </h2>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: "1.5rem", lineHeight: "1", cursor: "pointer" }}>
+            ×
+          </button>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Document No.</div>
+            <div style={{ fontWeight: "500" }}>{sale.docNumber}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Doc Date</div>
+            <div>{sale.docDate}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Due Date</div>
+            <div>{sale.dueDate || "—"}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Terms</div>
+            <div>{sale.terms}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Tax Mode</div>
+            <div>{sale.taxMode}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Payment Method</div>
+            <div>{sale.paymentMethod || "—"}</div>
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Customer</div>
+            <div>{sale.customerName} ({sale.customerId})</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Total</div>
+            <div style={{ fontWeight: "600" }}>{money(sale.total)}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Balance Due</div>
+            <div style={{ fontWeight: "600" }}>{money(sale.balanceDue)}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Status</div>
+            <div>{sale.status}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Payment</div>
+            <div>{sale.paymentStatus}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Serving User</div>
+            <div>{sale.userName}</div>
+          </div>
+        </div>
+
+        {sale.voidReason && (
+          <div style={{ padding: "0.75rem", background: "#fef2f2", borderRadius: "0.5rem", fontSize: "0.875rem", color: "#991b1b", marginBottom: "1rem" }}>
+            <strong>Void reason:</strong> {sale.voidReason}{" "}
+            {sale.voidedBy ? ` (voided by ${sale.voidedBy})` : ""}
+          </div>
+        )}
+
+        <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Line Items</h3>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
+                <th style={{ padding: "0.5rem", color: "#64748b" }}>SKU</th>
+                <th style={{ padding: "0.5rem", color: "#64748b" }}>Name</th>
+                <th style={{ padding: "0.5rem", color: "#64748b" }}>Description</th>
+                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Qty</th>
+                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Unit Price</th>
+                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Line Total</th>
+                <th style={{ padding: "0.5rem", color: "#64748b" }}>Tax Code</th>
+                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Tax Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sale.items.map((item) => (
+                <tr key={`${sale.receiptNo}-${item.sku}`} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                  <td style={{ padding: "0.5rem", fontWeight: "500" }}>{item.sku}</td>
+                  <td style={{ padding: "0.5rem" }}>{item.name}</td>
+                  <td style={{ padding: "0.5rem" }}>{item.description}</td>
+                  <td style={{ padding: "0.5rem", textAlign: "right" }}>{item.qty}</td>
+                  <td style={{ padding: "0.5rem", textAlign: "right" }}>{money(item.unitPrice)}</td>
+                  <td style={{ padding: "0.5rem", textAlign: "right" }}>{money(item.lineTotal)}</td>
+                  <td style={{ padding: "0.5rem" }}>{item.taxCode}</td>
+                  <td style={{ padding: "0.5rem", textAlign: "right" }}>{money(item.taxAmount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginTop: "1rem" }}>
+          <button onClick={onPrint} disabled={isLoading}>
+            {isLoading ? "Printing…" : "Print"}
+          </button>
+          {isAdmin && !sale.status?.toLowerCase().includes("voided") && (
+            <button
+              onClick={() => {}}
+              disabled
+              style={{ marginLeft: "0.5rem" }}
+            >
+              Edit (coming soon)
+            </button>
+          )}
+          {isAdmin && !sale.status?.toLowerCase().includes("voided") && (
+            <button
+              onClick={() => {}}
+              disabled
+              style={{ marginLeft: "0.5rem" }}
+            >
+              Void (coming soon)
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface SalesListProps {
   docTypeFilter: "all" | "Sales Receipt" | "Invoice";
   title: string;
@@ -83,6 +306,10 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
   const [toDate, setToDate] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(30);
+  const [selectedSale, setSelectedSale] = useState<SaleDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   const params = new URLSearchParams();
   if (text) params.set("text", text);
@@ -105,6 +332,27 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
   const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
     setPage(1);
+  }, []);
+
+  const closeDetail = useCallback(() => {
+    setSelectedSale(null);
+  }, []);
+
+  const fetchSaleDetail = useCallback(async (receiptNo: string) => {
+    setDetailLoading(true);
+    try {
+      const detail = await apiGet<SaleDetail>(`/api/sales/${receiptNo}`);
+      setSelectedSale(detail);
+    } catch {
+      setSelectedSale(null);
+      alert("Could not load sale details.");
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
+
+  const handlePrint = useCallback(() => {
+    window.print();
   }, []);
 
   if (isLoading) {
@@ -241,7 +489,17 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
           <GlassTableBody>
             {rows.map((row: SaleRow) => (
               <GlassTableRow key={row.receiptNo}>
-                <GlassTableCell>{row.receiptNo}</GlassTableCell>
+                <GlassTableCell
+                  onClick={() => fetchSaleDetail(row.receiptNo)}
+                  style={{
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                    color: "#2563eb",
+                    fontWeight: "500",
+                  }}
+                >
+                  {row.receiptNo}
+                </GlassTableCell>
                 <GlassTableCell>{row.date}</GlassTableCell>
                 <GlassTableCell>{row.docDate}</GlassTableCell>
                 <GlassTableCell>{row.customerName}</GlassTableCell>
@@ -301,6 +559,16 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
           </div>
         </div>
       </div>
+
+      {selectedSale && (
+        <SaleDetailDialog
+          sale={selectedSale}
+          isAdmin={isAdmin}
+          isLoading={detailLoading}
+          onClose={closeDetail}
+          onPrint={handlePrint}
+        />
+      )}
     </Shell>
   );
 }
