@@ -2,6 +2,20 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api";
 import { useAuth } from "../auth";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassInput } from "../components/GlassInput";
+import { GlassSelect } from "../components/GlassSelect";
+import { GlassButton } from "../components/GlassButton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
+import { PageHeader } from "../components/Shell";
 
 interface Product {
   sku: string;
@@ -60,18 +74,20 @@ export default function ProductsPage() {
 
   if (isLoading) {
     return (
-      <div className="shell">
+      <Shell maxWidth="md" padding="md">
         <div className="loading">Loading products…</div>
-      </div>
+      </Shell>
     );
   }
 
   if (error) {
     return (
-      <div className="shell">
+      <Shell maxWidth="md" padding="md">
         <div className="error">Error: {(error as Error).message}</div>
-        <button onClick={() => refetch()}>Retry</button>
-      </div>
+        <GlassButton variant="secondary" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
     );
   }
 
@@ -80,111 +96,167 @@ export default function ProductsPage() {
   const pageCount = data?.pageCount ?? 1;
 
   return (
-    <div className="shell">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-        <h1>Pricelist</h1>
-        <button className="secondary" onClick={() => refetch()}>Refresh</button>
-      </div>
+    <Shell maxWidth="xl" padding="md">
+      <PageHeader
+        title="Pricelist"
+        actions={
+          <GlassButton variant="secondary" onClick={() => refetch()}>
+            Refresh
+          </GlassButton>
+        }
+      />
 
-      <div className="filter-bar">
-        <input
-          type="text"
-          placeholder="Search SKU, name, category, brand, models…"
-          value={query}
-          onChange={handleSearch}
-        />
-        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
-          <option value="">All Categories</option>
-          {data?.categories.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-        <select value={brand} onChange={(e) => { setBrand(e.target.value); setPage(1); }}>
-          <option value="">All Brands</option>
-          {data?.brands.map((b) => (
-            <option key={b} value={b}>{b}</option>
-          ))}
-        </select>
-        <select value={stock} onChange={(e) => { setStock(e.target.value); setPage(1); }}>
-          <option value="all">All Stock</option>
-          <option value="attention">At or Below Reorder</option>
-          <option value="out">Out of Stock</option>
-          <option value="available">Available</option>
-        </select>
-        {!isAdmin && (
-          <button
-            className="secondary"
-            onClick={() => {
-              setStock("attention");
+      <GlassCard padding="md">
+        <div className="filter-bar">
+          <GlassInput
+            label="Search"
+            placeholder="SKU, name, category, brand, models…"
+            value={query}
+            onChange={handleSearch}
+          />
+          <GlassSelect
+            label="Category"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
               setPage(1);
             }}
           >
-            Attention Only
-          </button>
-        )}
-      </div>
+            <option value="">All Categories</option>
+            {data?.categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </GlassSelect>
+          <GlassSelect
+            label="Brand"
+            value={brand}
+            onChange={(e) => {
+              setBrand(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All Brands</option>
+            {data?.brands.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </GlassSelect>
+          <GlassSelect
+            label="Stock"
+            value={stock}
+            onChange={(e) => {
+              setStock(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="all">All Stock</option>
+            <option value="attention">At or Below Reorder</option>
+            <option value="out">Out of Stock</option>
+            <option value="available">Available</option>
+          </GlassSelect>
+          {!isAdmin && (
+            <GlassButton
+              variant="secondary"
+              onClick={() => {
+                setStock("attention");
+                setPage(1);
+              }}
+            >
+              Attention Only
+            </GlassButton>
+          )}
+        </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>SKU</th>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Brand</th>
-            <th>Models</th>
-            <th>Price</th>
-            <th>Qty</th>
-            <th>Reorder</th>
-            <th>Status</th>
-            {isAdmin && <th>Cost</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((product: Product) => (
-            <tr key={product.sku}>
-              <td>{product.sku}</td>
-              <td>{product.name}</td>
-              <td>{product.category}</td>
-              <td>{product.brand}</td>
-              <td>{product.models}</td>
-              <td>{product.sellingPrice.toFixed(2)}</td>
-              <td>{product.quantity}</td>
-              <td>{product.reorderLevel}</td>
-              <td>
-                {!product.active ? "Inactive" : product.quantity <= 0 ? "Out of stock" : product.quantity <= product.reorderLevel ? "Low" : "In stock"}
-              </td>
-              {isAdmin && <td>{product.costPrice?.toFixed(2) ?? "—"}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        <GlassTable caption="Product catalogue">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>SKU</GlassTableHeader>
+              <GlassTableHeader>Name</GlassTableHeader>
+              <GlassTableHeader>Category</GlassTableHeader>
+              <GlassTableHeader>Brand</GlassTableHeader>
+              <GlassTableHeader>Models</GlassTableHeader>
+              <GlassTableHeader>Price</GlassTableHeader>
+              <GlassTableHeader>Qty</GlassTableHeader>
+              <GlassTableHeader>Reorder</GlassTableHeader>
+              <GlassTableHeader>Status</GlassTableHeader>
+              {isAdmin && <GlassTableHeader>Cost</GlassTableHeader>}
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
+            {rows.map((product: Product) => (
+              <GlassTableRow key={product.sku}>
+                <GlassTableCell>{product.sku}</GlassTableCell>
+                <GlassTableCell>{product.name}</GlassTableCell>
+                <GlassTableCell>{product.category}</GlassTableCell>
+                <GlassTableCell>{product.brand}</GlassTableCell>
+                <GlassTableCell>{product.models}</GlassTableCell>
+                <GlassTableCell>{product.sellingPrice.toFixed(2)}</GlassTableCell>
+                <GlassTableCell>{product.quantity}</GlassTableCell>
+                <GlassTableCell>{product.reorderLevel}</GlassTableCell>
+                <GlassTableCell>
+                  {!product.active
+                    ? "Inactive"
+                    : product.quantity <= 0
+                      ? "Out of stock"
+                      : product.quantity <= product.reorderLevel
+                        ? "Low"
+                        : "In stock"}
+                </GlassTableCell>
+                {isAdmin && (
+                  <GlassTableCell>
+                    {product.costPrice?.toFixed(2) ?? "—"}
+                  </GlassTableCell>
+                )}
+              </GlassTableRow>
+            ))}
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
         <div>Showing {rows.length} of {total} products</div>
         <div>
           <label>Page size: </label>
-          <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+          <GlassSelect
+            label="Page size"
+            value={String(pageSize)}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+          >
             {PAGE_SIZES.map((ps) => (
-              <option key={ps} value={ps}>{ps}</option>
+              <option key={ps} value={String(ps)}>
+                {ps}
+              </option>
             ))}
-          </select>
+          </GlassSelect>
         </div>
         <div>
           Page {page} of {pageCount}
-          <button
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Prev
-          </button>
-          <button
-            disabled={page >= pageCount}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </button>
+          <div className="btn-group">
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Prev
+            </GlassButton>
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              disabled={page >= pageCount}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </GlassButton>
+          </div>
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }
