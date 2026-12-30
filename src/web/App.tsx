@@ -15,6 +15,7 @@ import StocksPage from "./pages/Stocks";
 import CustomersPage from "./pages/Customers";
 import ReceiptsPage from "./pages/Receipts";
 import InvoicesPage from "./pages/Invoices";
+import NewSalePage from "./pages/NewSale";
 
 function RequireRole({ children, requiredRole }: { children: React.ReactNode; requiredRole: Role }) {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -87,6 +88,14 @@ function App() {
             element={
               <RequireRole requiredRole="admin">
                 <InvoicesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/new-sale"
+            element={
+              <RequireRole requiredRole="admin">
+                <NewSalePage />
               </RequireRole>
             }
           />
