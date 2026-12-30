@@ -7,6 +7,14 @@ import {
 } from "react-router-dom";
 import "./styles.css";
 import { AuthProvider, useAuth, type Role } from "./auth";
+import LoginPage from "./pages/Login";
+import UnauthorizedPage from "./pages/Unauthorized";
+import DashboardPage from "./pages/Dashboard";
+import ProductsPage from "./pages/Products";
+import StocksPage from "./pages/Stocks";
+import CustomersPage from "./pages/Customers";
+import ReceiptsPage from "./pages/Receipts";
+import InvoicesPage from "./pages/Invoices";
 
 function RequireRole({ children, requiredRole }: { children: React.ReactNode; requiredRole: Role }) {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -87,32 +95,6 @@ function App() {
       </BrowserRouter>
     </AuthProvider>
   );
-}
-
-// Placeholder pages — will be replaced with real implementations.
-function LoginPage() {
-  return <div className="shell"><h2>Sign In</h2><p>Login form coming soon.</p></div>;
-}
-function UnauthorizedPage() {
-  return <div className="shell"><h2>Unauthorized</h2><p>You do not have access to this page.</p></div>;
-}
-function DashboardPage() {
-  return <div className="shell"><h2>Dashboard</h2><p>Dashboard coming soon.</p></div>;
-}
-function ProductsPage() {
-  return <div className="shell"><h2>Pricelist</h2><p>Pricelist coming soon.</p></div>;
-}
-function StocksPage() {
-  return <div className="shell"><h2>Stocks</h2><p>Stocks coming soon.</p></div>;
-}
-function CustomersPage() {
-  return <div className="shell"><h2>Customers</h2><p>Customers coming soon.</p></div>;
-}
-function ReceiptsPage() {
-  return <div className="shell"><h2>Receipts</h2><p>Receipts coming soon.</p></div>;
-}
-function InvoicesPage() {
-  return <div className="shell"><h2>Invoices</h2><p>Invoices coming soon.</p></div>;
 }
 
 export default App;
