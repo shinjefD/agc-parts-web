@@ -2,6 +2,20 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api";
 import { useAuth } from "../auth";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassInput } from "../components/GlassInput";
+import { GlassSelect } from "../components/GlassSelect";
+import { GlassButton } from "../components/GlassButton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
+import { PageHeader } from "../components/Shell";
 
 interface CustomerRow {
   customerId: string;
@@ -56,18 +70,20 @@ export default function CustomersPage() {
 
   if (isLoading) {
     return (
-      <div className="shell">
+      <Shell maxWidth="md" padding="md">
         <div className="loading">Loading customers…</div>
-      </div>
+      </Shell>
     );
   }
 
   if (error) {
     return (
-      <div className="shell">
+      <Shell maxWidth="md" padding="md">
         <div className="error">Error: {(error as Error).message}</div>
-        <button onClick={() => refetch()}>Retry</button>
-      </div>
+        <GlassButton variant="secondary" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
     );
   }
 
@@ -76,102 +92,132 @@ export default function CustomersPage() {
   const pageCount = data?.pageCount ?? 1;
 
   return (
-    <div className="shell">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-        <h1>Customers</h1>
-        <button className="secondary" onClick={() => refetch()}>Refresh</button>
-      </div>
+    <Shell maxWidth="xl" padding="md">
+      <PageHeader
+        title="Customers"
+        actions={
+          <GlassButton variant="secondary" onClick={() => refetch()}>
+            Refresh
+          </GlassButton>
+        }
+      />
 
-      <div className="filter-bar">
-        <input
-          type="text"
-          placeholder="Search customer ID, name, mobile, address, type…"
-          value={query}
-          onChange={handleSearch}
-        />
-        <select value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
-          <option value="all">All Types</option>
-          <option value="walk-in">Walk-in</option>
-          <option value="mechanic">Mechanic</option>
-          <option value="reseller">Reseller</option>
-        </select>
-        <label style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-          <input
-            type="checkbox"
-            checked={hideWalkIn}
-            onChange={(e) => { setHideWalkIn(e.target.checked); setPage(1); }}
+      <GlassCard padding="md">
+        <div className="filter-bar">
+          <GlassInput
+            label="Search"
+            placeholder="Customer ID, name, mobile, address, type…"
+            value={query}
+            onChange={handleSearch}
           />
-          Hide walk-in
-        </label>
-      </div>
+          <GlassSelect
+            label="Type"
+            value={type}
+            onChange={(e) => {
+              setType(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="all">All Types</option>
+            <option value="walk-in">Walk-in</option>
+            <option value="mechanic">Mechanic</option>
+            <option value="reseller">Reseller</option>
+          </GlassSelect>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", marginBottom: "0" }}>
+            <input
+              type="checkbox"
+              checked={hideWalkIn}
+              onChange={(e) => { setHideWalkIn(e.target.checked); setPage(1); }}
+            />
+            Hide walk-in
+          </label>
+        </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Customer ID</th>
-            <th>Name</th>
-            <th>Mobile</th>
-            <th>Address</th>
-            <th>Type</th>
-            <th>Date Added</th>
-            {isAdmin && (
-              <>
-                <th>Receipts</th>
-                <th>Total Spent</th>
-                <th>AR Balance</th>
-                <th>Last Purchase</th>
-              </>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row: CustomerRow) => (
-            <tr key={row.customerId}>
-              <td>{row.customerId}</td>
-              <td>{row.name}</td>
-              <td>{row.mobile}</td>
-              <td>{row.address}</td>
-              <td>{row.type}</td>
-              <td>{row.dateAdded}</td>
+        <GlassTable caption="Customer list">
+          <GlassTableHead>
+            <GlassTableRow>
+              <GlassTableHeader>Customer ID</GlassTableHeader>
+              <GlassTableHeader>Name</GlassTableHeader>
+              <GlassTableHeader>Mobile</GlassTableHeader>
+              <GlassTableHeader>Address</GlassTableHeader>
+              <GlassTableHeader>Type</GlassTableHeader>
+              <GlassTableHeader>Date Added</GlassTableHeader>
               {isAdmin && (
                 <>
-                  <td>{row.receiptCount}</td>
-                  <td>{row.totalSpent?.toFixed(2) ?? 0}</td>
-                  <td>{row.arBalance?.toFixed(2) ?? 0}</td>
-                  <td>{row.lastPurchase ?? "—"}</td>
+                  <GlassTableHeader>Receipts</GlassTableHeader>
+                  <GlassTableHeader>Total Spent</GlassTableHeader>
+                  <GlassTableHeader>AR Balance</GlassTableHeader>
+                  <GlassTableHeader>Last Purchase</GlassTableHeader>
                 </>
               )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </GlassTableRow>
+          </GlassTableHead>
+          <GlassTableBody>
+            {rows.map((row: CustomerRow) => (
+              <GlassTableRow key={row.customerId}>
+                <GlassTableCell>{row.customerId}</GlassTableCell>
+                <GlassTableCell>{row.name}</GlassTableCell>
+                <GlassTableCell>{row.mobile}</GlassTableCell>
+                <GlassTableCell>{row.address}</GlassTableCell>
+                <GlassTableCell>{row.type}</GlassTableCell>
+                <GlassTableCell>{row.dateAdded}</GlassTableCell>
+                {isAdmin && (
+                  <>
+                    <GlassTableCell>{row.receiptCount}</GlassTableCell>
+                    <GlassTableCell>
+                      {row.totalSpent?.toFixed(2) ?? 0}
+                    </GlassTableCell>
+                    <GlassTableCell>{row.arBalance?.toFixed(2) ?? 0}</GlassTableCell>
+                    <GlassTableCell>{row.lastPurchase ?? "—"}</GlassTableCell>
+                  </>
+                )}
+              </GlassTableRow>
+            ))}
+          </GlassTableBody>
+        </GlassTable>
+      </GlassCard>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
         <div>Showing {rows.length} of {total} customers</div>
         <div>
           <label>Page size: </label>
-          <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+          <GlassSelect
+            label="Page size"
+            value={String(pageSize)}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+          >
             {PAGE_SIZES.map((ps) => (
-              <option key={ps} value={ps}>{ps}</option>
+              <option key={ps} value={String(ps)}>
+                {ps}
+              </option>
             ))}
-          </select>
+          </GlassSelect>
         </div>
         <div>
           Page {page} of {pageCount}
-          <button
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Prev
-          </button>
-          <button
-            disabled={page >= pageCount}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </button>
+          <div className="btn-group">
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Prev
+            </GlassButton>
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              disabled={page >= pageCount}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </GlassButton>
+          </div>
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }
