@@ -2,6 +2,20 @@ import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { apiPost } from "../api";
+import { Shell } from "../components/Shell";
+import { GlassCard } from "../components/GlassCard";
+import { GlassInput } from "../components/GlassInput";
+import { GlassSelect } from "../components/GlassSelect";
+import { GlassButton } from "../components/GlassButton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
+import { PageHeader } from "../components/Shell";
 
 const PAYMENT_METHODS = ["Cash", "GCash", "Maya", "Bank transfer"];
 const DOC_TYPES = ["Sales Receipt", "Invoice"];
@@ -95,7 +109,6 @@ export default function NewSalePage() {
     event.preventDefault();
     setError("");
 
-    // Validate lines
     for (const line of form.lines) {
       if (!line.sku) {
         setError("Every line must have a SKU.");
@@ -159,14 +172,23 @@ export default function NewSalePage() {
   );
 
   return (
-    <div className="shell">
-      <h1>New Sale</h1>
-      {error && <p className="error">{error}</p>}
-      <form onSubmit={handleSubmit} className="form" style={{ maxWidth: "34rem" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-          <div>
-            <label>Document Type</label>
-            <select
+    <Shell maxWidth="lg" padding="md">
+      <PageHeader
+        title="New Sale"
+        actions={
+          <GlassButton variant="secondary" onClick={() => navigate("/receipts")}>
+            Back to Receipts
+          </GlassButton>
+        }
+      />
+
+      {error && <div className="error">{error}</div>}
+
+      <GlassCard padding="lg">
+        <form onSubmit={handleSubmit}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <GlassSelect
+              label="Document Type"
               value={form.docType}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, docType: e.target.value as "Sales Receipt" | "Invoice" }))
@@ -177,12 +199,9 @@ export default function NewSalePage() {
                   {dt}
                 </option>
               ))}
-            </select>
-          </div>
-          <div>
-            <label>Document Number (optional)</label>
-            <input
-              type="text"
+            </GlassSelect>
+            <GlassInput
+              label="Document Number (optional)"
               value={form.docNumber}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, docNumber: e.target.value }))
@@ -190,13 +209,10 @@ export default function NewSalePage() {
               maxLength={40}
             />
           </div>
-        </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
-          <div>
-            <label>Customer</label>
-            <input
-              type="text"
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
+            <GlassInput
+              label="Customer"
               value={form.customerId}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, customerId: e.target.value }))
@@ -204,10 +220,8 @@ export default function NewSalePage() {
               placeholder="e.g. WALK-IN or CUST-0001"
               required
             />
-          </div>
-          <div>
-            <label>Terms</label>
-            <select
+            <GlassSelect
+              label="Terms"
               value={form.terms}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, terms: e.target.value as string }))
@@ -218,24 +232,20 @@ export default function NewSalePage() {
                   {t}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
-        </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
-          <div>
-            <label>Document Date</label>
-            <input
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
+            <GlassInput
+              label="Document Date"
               type="date"
               value={form.docDate}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, docDate: e.target.value }))
               }
             />
-          </div>
-          <div>
-            <label>Due Date</label>
-            <input
+            <GlassInput
+              label="Due Date"
               type="date"
               value={form.dueDate}
               onChange={(e) =>
@@ -243,12 +253,10 @@ export default function NewSalePage() {
               }
             />
           </div>
-        </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
-          <div>
-            <label>Tax Mode</label>
-            <select
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
+            <GlassSelect
+              label="Tax Mode"
               value={form.taxMode}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, taxMode: e.target.value as "Non-VAT" | "VAT" }))
@@ -256,11 +264,9 @@ export default function NewSalePage() {
             >
               <option value="Non-VAT">Non-VAT</option>
               <option value="VAT">VAT 12%</option>
-            </select>
-          </div>
-          <div>
-            <label>Discount Type</label>
-            <select
+            </GlassSelect>
+            <GlassSelect
+              label="Discount Type"
               value={form.discountType}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, discountType: e.target.value as "amount" | "percent" }))
@@ -268,14 +274,12 @@ export default function NewSalePage() {
             >
               <option value="amount">Amount (PHP)</option>
               <option value="percent">Percent (%)</option>
-            </select>
+            </GlassSelect>
           </div>
-        </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
-          <div>
-            <label>Discount Value</label>
-            <input
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
+            <GlassInput
+              label="Discount Value"
               type="number"
               min="0"
               step="0.01"
@@ -284,11 +288,9 @@ export default function NewSalePage() {
                 setForm((prev) => ({ ...prev, discountValue: Number(e.target.value) || 0 }))
               }
             />
-          </div>
-          {form.docType === "Sales Receipt" && (
-            <div>
-              <label>Payment Method</label>
-              <select
+            {form.docType === "Sales Receipt" && (
+              <GlassSelect
+                label="Payment Method"
                 value={form.paymentMethod}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, paymentMethod: e.target.value as string }))
@@ -299,121 +301,129 @@ export default function NewSalePage() {
                     {pm}
                   </option>
                 ))}
-              </select>
-            </div>
-          )}
-        </div>
+              </GlassSelect>
+            )}
+          </div>
 
-        <div style={{ marginTop: "1rem" }}>
-          <h3>Line Items</h3>
-          <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "0.5rem" }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: "left" }}>SKU</th>
-                <th style={{ textAlign: "left" }}>Description</th>
-                <th style={{ textAlign: "right" }}>Qty</th>
-                {isAdmin && <th style={{ textAlign: "right" }}>Unit Price</th>}
-                <th style={{ textAlign: "right" }}>Tax Code</th>
-                <th style={{ textAlign: "right" }}>Line Total</th>
-                <th style={{ textAlign: "center" }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {form.lines.map((line, index) => (
-                <tr key={index}>
-                  <td>
-                    <input
-                      type="text"
-                      value={line.sku}
-                      onChange={(e) =>
-                        handleLineChange(index, "sku", e.target.value.toUpperCase())
-                      }
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      value={line.description}
-                      onChange={(e) =>
-                        handleLineChange(index, "description", e.target.value)
-                      }
-                      placeholder="Defaults to product name"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10000"
-                      value={line.qty}
-                      onChange={(e) =>
-                        handleLineChange(index, "qty", Number(e.target.value) || 1)
-                      }
-                    />
-                  </td>
-                  {isAdmin && (
-                    <td>
-                      <input
-                        type="number"
-                        min="0.01"
-                        max="1000000"
-                        step="0.01"
-                        value={line.unitPrice ?? ""}
+          <div style={{ marginTop: "1rem" }}>
+            <h3>Line Items</h3>
+            <GlassTable caption="Sale line items">
+              <GlassTableHead>
+                <GlassTableRow>
+                  <GlassTableHeader>SKU</GlassTableHeader>
+                  <GlassTableHeader>Description</GlassTableHeader>
+                  <GlassTableHeader>Qty</GlassTableHeader>
+                  {isAdmin && <GlassTableHeader>Unit Price</GlassTableHeader>}
+                  <GlassTableHeader>Tax Code</GlassTableHeader>
+                  <GlassTableHeader>Line Total</GlassTableHeader>
+                  <GlassTableHeader>Action</GlassTableHeader>
+                </GlassTableRow>
+              </GlassTableHead>
+              <GlassTableBody>
+                {form.lines.map((line, index) => (
+                  <GlassTableRow key={index}>
+                    <GlassTableCell>
+                      <GlassInput
+                        value={line.sku}
                         onChange={(e) =>
-                          handleLineChange(
-                            index,
-                            "unitPrice",
-                            Number(e.target.value) || 0,
-                          )
+                          handleLineChange(index, "sku", e.target.value.toUpperCase())
                         }
-                        placeholder="Catalog price"
+                        label=""
                       />
-                    </td>
-                  )}
-                  <td>
-                    <select
-                      value={line.taxCode}
-                      onChange={(e) =>
-                        handleLineChange(index, "taxCode", e.target.value as "VAT" | "Exempt")
-                      }
-                    >
-                      {TAX_CODES.map((tc) => (
-                        <option key={tc} value={tc}>
-                          {tc}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td style={{ textAlign: "right" }}>
-                    {(line.qty * (line.unitPrice ?? 0)).toFixed(2)}
-                  </td>
-                  <td style={{ textAlign: "center" }}>
-                    <button
-                      type="button"
-                      onClick={() => removeLine(index)}
-                      disabled={form.lines.length === 1}
-                      className="secondary"
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <button type="button" onClick={addLine} style={{ marginBottom: "0.5rem" }}>
-            Add Line
+                    </GlassTableCell>
+                    <GlassTableCell>
+                      <GlassInput
+                        value={line.description}
+                        onChange={(e) =>
+                          handleLineChange(index, "description", e.target.value)
+                        }
+                        label=""
+                        placeholder="Defaults to product name"
+                      />
+                    </GlassTableCell>
+                    <GlassTableCell>
+                      <GlassInput
+                        type="number"
+                        min="1"
+                        max="10000"
+                        value={line.qty}
+                        onChange={(e) =>
+                          handleLineChange(index, "qty", Number(e.target.value) || 1)
+                        }
+                        label=""
+                      />
+                    </GlassTableCell>
+                    {isAdmin && (
+                      <GlassTableCell>
+                        <GlassInput
+                          type="number"
+                          min="0.01"
+                          max="1000000"
+                          step="0.01"
+                          value={line.unitPrice ?? ""}
+                          onChange={(e) =>
+                            handleLineChange(
+                              index,
+                              "unitPrice",
+                              Number(e.target.value) || 0,
+                            )
+                          }
+                          label=""
+                          placeholder="Catalog price"
+                        />
+                      </GlassTableCell>
+                    )}
+                    <GlassTableCell>
+                      <GlassSelect
+                        value={line.taxCode}
+                        onChange={(e) =>
+                          handleLineChange(index, "taxCode", e.target.value as "VAT" | "Exempt")
+                        }
+                        label=""
+                      >
+                        {TAX_CODES.map((tc) => (
+                          <option key={tc} value={tc}>
+                            {tc}
+                          </option>
+                        ))}
+                      </GlassSelect>
+                    </GlassTableCell>
+                    <GlassTableCell style={{ textAlign: "right" }}>
+                      {(line.qty * (line.unitPrice ?? 0)).toFixed(2)}
+                    </GlassTableCell>
+                    <GlassTableCell style={{ textAlign: "center" }}>
+                      <GlassButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => removeLine(index)}
+                        disabled={form.lines.length === 1}
+                      >
+                        Remove
+                      </GlassButton>
+                    </GlassTableCell>
+                  </GlassTableRow>
+                ))}
+              </GlassTableBody>
+            </GlassTable>
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              onClick={addLine}
+              style={{ marginTop: "0.5rem" }}
+            >
+              Add Line
+            </GlassButton>
+          </div>
+
+          <div style={{ marginTop: "1rem", fontSize: "0.875rem", color: "#64748b" }}>
+            Subtotal: {subtotal.toFixed(2)} PHP
+          </div>
+
+          <button type="submit" disabled={submitting} style={{ marginTop: "1rem" }}>
+            {submitting ? "Saving…" : "Save Sale"}
           </button>
-        </div>
-
-        <div style={{ marginTop: "1rem", fontSize: "0.875rem", color: "#64748b" }}>
-          Subtotal: {subtotal.toFixed(2)} PHP
-        </div>
-
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Saving…" : "Save Sale"}
-        </button>
-      </form>
-    </div>
+        </form>
+      </GlassCard>
+    </Shell>
   );
 }
