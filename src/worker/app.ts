@@ -8,7 +8,9 @@ import { registerCustomerRoutes } from "./customers.ts";
 import { registerDashboardRoutes } from "./dashboard.ts";
 import { registerProductRoutes } from "./products.ts";
 import { registerSalesReadRoutes } from "./sales.ts";
+import { registerSalesWriteRoutes } from "./sales-write.ts";
 import { registerStockReadRoutes } from "./stock.ts";
+import { registerStockWriteRoutes } from "./stock-write.ts";
 
 export const app = new Hono<AppEnv>();
 
@@ -23,7 +25,9 @@ registerAuthRoutes(app);
 registerProductRoutes(app);
 registerCustomerRoutes(app);
 registerSalesReadRoutes(app);
+registerSalesWriteRoutes(app);
 registerStockReadRoutes(app);
+registerStockWriteRoutes(app);
 registerDashboardRoutes(app);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
