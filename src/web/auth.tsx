@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [navigate, location.pathname]);
+  }, [navigate]);
 
   const login = useCallback(
     async (username: string, pin: string) => {
