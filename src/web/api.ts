@@ -2,9 +2,15 @@ const API_BASE = "";
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
+interface RequestOptions {
+  method?: Method;
+  body?: unknown;
+  redirectOn401?: boolean;
+}
+
 async function request<T>(
   path: string,
-  { method = "GET", body }: { method?: Method; body?: unknown } = {},
+  { method = "GET", body, redirectOn401 = true }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) {
@@ -19,8 +25,10 @@ async function request<T>(
   });
 
   if (res.status === 401) {
-    // Session expired or missing; redirect to sign-in.
-    window.location.replace("/signin");
+    if (redirectOn401) {
+      // Session expired or missing; redirect to sign-in.
+      window.location.replace("/signin");
+    }
     throw new Error("Session expired");
   }
 
@@ -43,15 +51,19 @@ async function request<T>(
   return res.text() as unknown as T;
 }
 
-export function apiGet<T>(path: string): Promise<T> {
-  return request<T>(path, { method: "GET" });
+export function apiGet<T>(
+  path: string,
+  options?: RequestOptions,
+): Promise<T> {
+  return request<T>(path, { ...options, method: "GET" });
 }
 
 export function apiPost<T>(
   path: string,
   body: unknown,
+  options?: RequestOptions,
 ): Promise<T> {
-  return request<T>(path, { method: "POST", body });
+  return request<T>(path, { ...options, method: "POST", body });
 }
 
 export function apiPut<T>(

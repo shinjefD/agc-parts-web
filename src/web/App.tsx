@@ -3,7 +3,6 @@ import {
   Routes,
   Route,
   Navigate,
-  useNavigate,
 } from "react-router-dom";
 import "./styles.css";
 import { AuthProvider, useAuth, type Role } from "./auth";
@@ -17,20 +16,28 @@ import ReceiptsPage from "./pages/Receipts";
 import InvoicesPage from "./pages/Invoices";
 import NewSalePage from "./pages/NewSale";
 
-function RequireRole({ children, requiredRole }: { children: React.ReactNode; requiredRole: Role }) {
+function RequireRole({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode;
+  allowedRoles: Role[];
+}) {
   const { user, isLoading, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
 
   if (isLoading) return null;
 
   if (!isAuthenticated()) {
-    navigate("/signin", { replace: true });
-    return null;
+    return <Navigate to="/signin" replace />;
   }
 
-  if (requiredRole === "admin" && user?.role !== "admin") {
-    navigate("/unauthorized", { replace: true });
-    return null;
+  const role = user?.role;
+  if (!role) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  if (!allowedRoles.includes(role)) {
+    return <Navigate to="/unauthorized" replace />;
   }
 
   return <>{children}</>;
@@ -46,7 +53,7 @@ function App() {
           <Route
             path="/"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin"]}>
                 <DashboardPage />
               </RequireRole>
             }
@@ -54,7 +61,7 @@ function App() {
           <Route
             path="/pricelist"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin", "encoder"]}>
                 <ProductsPage />
               </RequireRole>
             }
@@ -62,7 +69,7 @@ function App() {
           <Route
             path="/stocks"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin", "encoder"]}>
                 <StocksPage />
               </RequireRole>
             }
@@ -70,7 +77,7 @@ function App() {
           <Route
             path="/customers"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin", "encoder"]}>
                 <CustomersPage />
               </RequireRole>
             }
@@ -78,7 +85,7 @@ function App() {
           <Route
             path="/receipts"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin"]}>
                 <ReceiptsPage />
               </RequireRole>
             }
@@ -86,7 +93,7 @@ function App() {
           <Route
             path="/invoices"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin"]}>
                 <InvoicesPage />
               </RequireRole>
             }
@@ -94,7 +101,7 @@ function App() {
           <Route
             path="/new-sale"
             element={
-              <RequireRole requiredRole="admin">
+              <RequireRole allowedRoles={["admin", "encoder"]}>
                 <NewSalePage />
               </RequireRole>
             }

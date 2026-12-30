@@ -1,9 +1,8 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import { apiPost } from "./api";
+import { useNavigate, useLocation } from "react-router-dom";
+import { apiGet, apiPost } from "./api";
 import {
   clearAuthUser,
-  getAuthUser,
   saveAuthUser,
 } from "./sessionStorage";
 
@@ -30,12 +29,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // Sync client auth state with the server session cookie (source of truth).
+  // A valid HttpOnly session restores the user even when sessionStorage is empty
+  // (new tab); an expired/revoked cookie clears local state and signs out.
   useEffect(() => {
-    const stored = getAuthUser();
-    setUser(stored);
-    setIsLoading(false);
-  }, []);
+    let cancelled = false;
+    async function bootstrap() {
+      try {
+        const me = await apiGet<AuthUser>("/api/auth/me", {
+          redirectOn401: false,
+        });
+        if (!cancelled) {
+          saveAuthUser(me);
+          setUser(me);
+        }
+      } catch {
+        if (!cancelled) {
+          clearAuthUser();
+          setUser(null);
+          if (location.pathname !== "/signin") {
+            navigate("/signin", { replace: true });
+          }
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+    bootstrap();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, location.pathname]);
 
   const login = useCallback(
     async (username: string, pin: string) => {
@@ -50,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
       saveAuthUser(authUser);
       setUser(authUser);
-      navigate("/");
+      navigate(authUser.role === "admin" ? "/" : "/new-sale");
     },
     [navigate, setUser],
   );
