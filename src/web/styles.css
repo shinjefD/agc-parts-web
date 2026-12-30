@@ -222,3 +222,18 @@ th {
   text-align: center;
   color: #64748b;
 }
+
+.metric-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: #ffffff;
+  margin-bottom: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .metric-card {
+    border-color: #334155;
+    background: #1e293b;
+  }
+}
