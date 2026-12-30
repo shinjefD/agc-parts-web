@@ -43,7 +43,7 @@ export default function LoginPage() {
   };
 
   return (
-    <Shell maxWidth="sm" padding="lg">
+    <Shell maxWidth="sm" padding="lg" showNav={false}>
       <PageHeader
         title="Sign In"
         subtitle="Enter your username and PIN to access AGC Parts."
