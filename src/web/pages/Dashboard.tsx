@@ -179,6 +179,8 @@ export default function DashboardPage() {
 
   const shouldShowSkeleton = isLoading || showLoading;
 
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+
   const d = data;
   if (!d) {
     return (
@@ -194,7 +196,6 @@ export default function DashboardPage() {
 
   const showCustom = period === "custom";
   const periodLabel = PERIODS.find((p) => p.value === period)?.label;
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   // Guard chart computations when data hasn't loaded yet.
   const trend: DashboardData["salesTrend"] = d?.salesTrend ?? [];
