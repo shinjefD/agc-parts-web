@@ -86,13 +86,6 @@ export default function ProductsPage() {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [showLoading, setShowLoading] = useState(false);
-  const loadingStartRef = useRef<number | null>(null);
-  const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Minimum perceptible loading time so the refresh animation is
-  // visible to human eyes even when the API responds instantly.
-  const MIN_REFRESH_MS = 1000;
 
   const allowedSorts = isAdmin
     ? ADMIN_SORT_COLUMNS.map((c) => c.key)
@@ -119,32 +112,9 @@ export default function ProductsPage() {
       apiGet<ProductsResponse>(`/api/products?${params.toString()}`),
   });
 
-  // Combined loading state: initial load, filter change, or manual refresh.
-  const isDataLoading = isFetching || showLoading;
-
-  // Guarantee the loading skeleton is visible for at least MIN_REFRESH_MS.
-  useEffect(() => {
-    if (loadingTimerRef.current) {
-      clearTimeout(loadingTimerRef.current);
-      loadingTimerRef.current = null;
-    }
-
-    if (isDataLoading) {
-      loadingStartRef.current = Date.now();
-      loadingTimerRef.current = setTimeout(() => setShowLoading(true), 150);
-    } else {
-      if (loadingStartRef.current) {
-        const elapsed = Date.now() - loadingStartRef.current;
-        const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
-        loadingTimerRef.current = setTimeout(() => {
-          setShowLoading(false);
-          loadingStartRef.current = null;
-        }, remaining);
-      } else {
-        setShowLoading(false);
-      }
-    }
-  }, [isDataLoading]);
+  // Show skeleton whenever React Query is fetching. Using isFetching directly
+  // avoids timer race conditions that could leave the skeleton stuck.
+  const isDataLoading = isFetching;
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);

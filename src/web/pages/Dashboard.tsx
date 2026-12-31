@@ -125,15 +125,18 @@ const deltaChip = (value: number | null) => {
 };
 
 const MIX_COLORS = [
-  "var(--chart-color-1)",
-  "var(--chart-color-2)",
-  "var(--chart-color-3)",
-  "var(--chart-color-4)",
-  "var(--chart-color-5)",
-  "var(--chart-color-6)",
-  "var(--chart-color-7)",
-  "var(--chart-color-8)",
-  "var(--chart-color-9)",
+  "var(--chart-color-1)", // blue
+  "var(--chart-color-2)", // teal
+  "var(--chart-color-3)", // amber
+  "var(--chart-color-4)", // violet
+  "var(--chart-color-5)", // red
+  "var(--chart-color-6)", // emerald
+  "var(--chart-color-7)", // pink
+  "var(--chart-color-8)", // cyan
+  "var(--chart-color-9)", // lime
+  "var(--chart-color-10)", // indigo
+  "var(--chart-color-11)", // orange
+  "var(--chart-color-12)", // rose
 ];
 
 export default function DashboardPage() {
@@ -502,7 +505,7 @@ export default function DashboardPage() {
                         const rect = e.currentTarget.getBoundingClientRect();
                         setTooltipPos({
                           x: e.clientX - rect.left + b.w / 2,
-                          y: e.clientY - rect.top - 12,
+                          y: -10,
                         });
                       }}
                     />
@@ -657,13 +660,48 @@ export default function DashboardPage() {
                       onMouseMove={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
                         setMixTooltipPos({
-                          x: e.clientX - rect.left,
-                          y: e.clientY - rect.top - 12,
+                          x: e.clientX - rect.left + rect.width / 2,
+                          y: -10,
                         });
                       }}
                     />
                   );
                 })}
+                {/* Invisible hover overlay for donut segments */}
+                <circle
+                  cx={60}
+                  cy={60}
+                  r={52}
+                  fill="transparent"
+                  pointerEvents="all"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const mx = e.clientX - rect.left;
+                    const my = e.clientY - rect.top;
+                    const dx = mx - 60;
+                    const dy = my - 60;
+                    let angle = Math.atan2(-dy, dx) * (180 / Math.PI);
+                    angle = (angle + 360) % 360;
+
+                    let cumulative = 0;
+                    let hoverIdx = null;
+                    for (let i = 0; i < paymentMix.length; i++) {
+                      const pct = mixTotal > 0 ? paymentMix[i].total / mixTotal : 0;
+                      if (angle < cumulative + pct * 360) {
+                        hoverIdx = i;
+                        break;
+                      }
+                      cumulative += pct;
+                    }
+
+                    setMixHoverIndex(hoverIdx);
+                    setMixTooltipPos({
+                      x: mx + rect.width / 2 - 60,
+                      y: -10,
+                    });
+                  }}
+                  onMouseLeave={() => setMixHoverIndex(null)}
+                />
               </svg>
               <div className="donut-center">
                 <div className="donut-total">{moneyShort(mixTotal)}</div>
@@ -721,8 +759,7 @@ export default function DashboardPage() {
             <span className="pnl-value">{money(inventoryRetailValue)}</span>
           </div>
           <div className="pnl-note">
-            {inventoryUnits.toLocaleString()} units ·
-            {products.toLocaleString()} SKUs
+            {inventoryUnits.toLocaleString()} units&nbsp;&middot;&nbsp;{products.toLocaleString()} SKUs
           </div>
           <div className="stat-pair">
             <div className="stat">
@@ -752,7 +789,7 @@ export default function DashboardPage() {
                   const rect = e.currentTarget.getBoundingClientRect();
                   setInvTooltipPos({
                     x: e.clientX - rect.left + rect.width / 2,
-                    y: e.clientY - rect.top - 12,
+                    y: -10,
                   });
                 }}
               />
@@ -879,13 +916,48 @@ export default function DashboardPage() {
                       onMouseMove={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
                         setCatTooltipPos({
-                          x: e.clientX - rect.left,
-                          y: e.clientY - rect.top - 12,
+                          x: e.clientX - rect.left + rect.width / 2,
+                          y: -10,
                         });
                       }}
                     />
                   );
                 })}
+                {/* Invisible hover overlay for donut segments */}
+                <circle
+                  cx={60}
+                  cy={60}
+                  r={52}
+                  fill="transparent"
+                  pointerEvents="all"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const mx = e.clientX - rect.left;
+                    const my = e.clientY - rect.top;
+                    const dx = mx - 60;
+                    const dy = my - 60;
+                    let angle = Math.atan2(-dy, dx) * (180 / Math.PI);
+                    angle = (angle + 360) % 360;
+
+                    let cumulative = 0;
+                    let hoverIdx = null;
+                    for (let i = 0; i < categorySales.length; i++) {
+                      const pct = catSalesTotal > 0 ? categorySales[i].revenue / catSalesTotal : 0;
+                      if (angle < cumulative + pct * 360) {
+                        hoverIdx = i;
+                        break;
+                      }
+                      cumulative += pct;
+                    }
+
+                    setCatHoverIndex(hoverIdx);
+                    setCatTooltipPos({
+                      x: mx + rect.width / 2 - 60,
+                      y: -10,
+                    });
+                  }}
+                  onMouseLeave={() => setCatHoverIndex(null)}
+                />
               </svg>
               <div className="donut-center">
                 <div className="donut-total">{moneyShort(catSalesTotal)}</div>

@@ -2636,6 +2636,7 @@ svg {
   font-size: 0.78rem;
   color: var(--text-1);
   min-width: 140px;
+  transform: translate(-50%, -100%);
 }
 
 .chart-tooltip .tooltip-month {
