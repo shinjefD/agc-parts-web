@@ -1,22 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { apiGet } from "../api";
-import { Shell } from "../components/Shell";
+import { Shell, PageHeader } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
 import { GlassButton } from "../components/GlassButton";
 import { GlassSelect } from "../components/GlassSelect";
 import { GlassDateInput } from "../components/GlassDateInput";
 import { GlassBadge } from "../components/GlassBadge";
 import { Skeleton } from "../components/Skeleton";
-import {
-  GlassTable,
-  GlassTableHead,
-  GlassTableRow,
-  GlassTableHeader,
-  GlassTableBody,
-  GlassTableCell,
-} from "../components/GlassTable";
-import { PageHeader } from "../components/Shell";
 
 const PERIODS: Array<{ value: string; label: string }> = [
   { value: "1M", label: "1 Month" },
@@ -33,13 +24,6 @@ interface DashboardData {
   products: number;
   activeProducts: number;
   customers: number;
-  sales: number;
-  completedSales: number;
-  stockIns: number;
-  lowStock: number;
-  outOfStock: number;
-  negative: number;
-  adjustmentsCount: number;
   salesTrend: Array<{
     month: string;
     key: string;
@@ -55,11 +39,11 @@ interface DashboardData {
   monthReceipts: number;
   previousMonthReceipts: number;
   receiptsChangePct: number | null;
-  averageReceipt: number;
-  averageReceiptChangePct: number | null;
   monthUnits: number;
   previousMonthUnits: number;
   unitsChangePct: number | null;
+  averageReceipt: number;
+  averageReceiptChangePct: number | null;
   grossProfitDataAvailable: boolean;
   ytdYear: string;
   ytdFromKey: string;
@@ -72,11 +56,7 @@ interface DashboardData {
   averageUnitRetail: number;
   reorderExposureValue: number;
   potentialMarginValue: number;
-  stockValueByCategory: Array<{
-    category: string;
-    value: number;
-    share: number;
-  }>;
+  stockValueByCategory: Array<{ category: string; value: number; share: number }>;
   categorySales: Array<{ category: string; revenue: number }>;
   topProducts: Array<{
     sku: string;
@@ -126,55 +106,23 @@ interface DashboardData {
 const money = (v: number) =>
   v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
 
-function Delta({
-  value,
-  label = "vs last month",
-}: {
-  value: number | null;
-  label?: string;
-}) {
-  if (value === null) {
-    return <span className="delta delta--flat">n/a {label}</span>;
-  }
+const moneyShort = (v: number) => {
+  if (v >= 1_000_000) return `₱${(v / 1_000_000).toFixed(1)}M`;
+  if (v >= 1_000) return `₱${(v / 1_000).toFixed(1)}k`;
+  return money(v);
+};
+
+const deltaChip = (value: number | null) => {
+  if (value === null) return <span className="delta delta--flat">n/a</span>;
   const tone = value > 0 ? "up" : value < 0 ? "down" : "flat";
   return (
     <span className={`delta delta--${tone}`}>
-      {value >= 0 ? "+" : ""}
-      {value.toFixed(1)}% <span className="delta__label">{label}</span>
+      {value >= 0 ? "+" : ""}{value.toFixed(1)}%
     </span>
   );
-}
+};
 
-function DashboardSkeleton() {
-  return (
-    <>
-      <PageHeader title="Dashboard" />
-      <div className="kpi-grid">
-        {Array.from({ length: 5 }, (_, i) => (
-          <GlassCard padding="md" key={i}>
-            <Skeleton variant="badge" width="45%" />
-            <div style={{ height: 10 }} />
-            <Skeleton variant="title" width="72%" />
-            <div style={{ height: 10 }} />
-            <Skeleton variant="text" width="52%" />
-          </GlassCard>
-        ))}
-      </div>
-      <div className="dash-grid">
-        <GlassCard padding="md" className="span-8">
-          <Skeleton variant="title" width="32%" />
-          <div style={{ height: 14 }} />
-          <Skeleton variant="rect" height={220} />
-        </GlassCard>
-        <GlassCard padding="md" className="span-4">
-          <Skeleton variant="title" width="48%" />
-          <div style={{ height: 14 }} />
-          <Skeleton variant="rect" height={220} />
-        </GlassCard>
-      </div>
-    </>
-  );
-}
+const MIX_COLORS = ["var(--accent)", "var(--teal)", "var(--warning)", "var(--violet)"];
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>("1M");
@@ -222,15 +170,86 @@ export default function DashboardPage() {
 
   const d = data;
   const showCustom = period === "custom";
-  const maxTrend = Math.max(...d.salesTrend.map((m) => m.revenue), 1);
-  const latestGrossProfit =
-    d.salesTrend[d.salesTrend.length - 1]?.grossProfit ?? 0;
+  const periodLabel = PERIODS.find((p) => p.value === period)?.label;
+
+  // ---- Trend chart metrics ----
+  const trend = d.salesTrend;
+  const n = trend.length;
+  const maxRevenue = Math.max(
+    1,
+    ...trend.map((m: DashboardData["salesTrend"][number]) => m.revenue),
+  );
+  const maxProfit = Math.max(
+    1,
+    ...trend.map((m: DashboardData["salesTrend"][number]) => m.grossProfit ?? 0),
+  );
+  const maxVal = Math.max(maxRevenue, maxProfit);
+  const plotLeft = 48;
+  const plotRight = 664;
+  const plotTop = 32;
+  const plotBottom = 204;
+  const plotHeight = plotBottom - plotTop;
+  const plotWidth = plotRight - plotLeft;
+  const xStep = n > 1 ? plotWidth / (n - 1) : 0;
+
+  const gridValues = [0, maxVal / 3, (2 * maxVal) / 3, maxVal];
+
+  const bars = trend.map(
+    (m: DashboardData["salesTrend"][number], i: number) => {
+    const x = plotLeft + i * xStep;
+    const h = (m.revenue / maxVal) * plotHeight;
+    return {
+      x: Math.max(0, x - 17),
+      y: plotBottom - h,
+      w: 34,
+      h: Math.max(h, 2),
+    };
+  });
+
+  const linePoints = trend
+    .map((m: DashboardData["salesTrend"][number], i: number) => {
+      if (m.grossProfit === null) return null;
+      const x = plotLeft + i * xStep;
+      const y = plotBottom - (m.grossProfit / maxVal) * plotHeight;
+      return { x, y };
+    })
+    .filter((p): p is { x: number; y: number } => p !== null);
+
+  const lineD = linePoints
+    .map((p: { x: number; y: number }, i: number) =>
+      i === 0 ? `M${p.x} ${p.y}` : `L${p.x} ${p.y}`,
+    )
+    .join(" ");
+
+  const areaD =
+    linePoints.length > 0
+      ? `${lineD} L${linePoints[linePoints.length - 1].x} ${plotBottom} L${linePoints[0].x} ${plotBottom} Z`
+      : "";
+
+  // ---- P&L metrics ----
+  const latest = trend[trend.length - 1];
+  const grossProfit = d.grossProfitDataAvailable
+    ? latest?.grossProfit ?? 0
+    : 0;
+  const costOfGoods = Math.max(0, d.monthRevenue - grossProfit);
+  const marginPct =
+    d.monthRevenue > 0 ? (grossProfit / d.monthRevenue) * 100 : 0;
+  const costShare = d.monthRevenue > 0 ? (costOfGoods / d.monthRevenue) * 100 : 0;
+  const profitShare = d.monthRevenue > 0 ? (grossProfit / d.monthRevenue) * 100 : 0;
+
+  // ---- Payment mix ----
+  const mixTotal = d.paymentMix.reduce(
+    (sum: number, p: { method: string; count: number; total: number }) =>
+      sum + p.total,
+    0,
+  );
+  const circumference = 2 * Math.PI * 46;
 
   return (
     <Shell maxWidth="xl" padding="md">
       <PageHeader
         title="Dashboard"
-        subtitle={`Snapshot computed in SQL · ${d.activeProducts} active parts · ${d.customers} customers`}
+        subtitle={`Shop overview · figures in PHP`}
         actions={
           <div className="dashboard-controls">
             <GlassSelect
@@ -270,449 +289,489 @@ export default function DashboardPage() {
       />
 
       <div className="kpi-grid">
-        <GlassCard padding="md" className="kpi">
-          <div className="kpi__label">This Month Sales</div>
-          <div className="kpi__value">{money(d.monthRevenue)}</div>
-          <Delta value={d.revenueChangePct} />
-        </GlassCard>
-        <GlassCard padding="md" className="kpi">
-          <div className="kpi__label">Receipts</div>
-          <div className="kpi__value">{d.monthReceipts}</div>
-          <Delta value={d.receiptsChangePct} />
-        </GlassCard>
-        <GlassCard padding="md" className="kpi">
-          <div className="kpi__label">Units Sold</div>
-          <div className="kpi__value">{d.monthUnits}</div>
-          <Delta value={d.unitsChangePct} />
-        </GlassCard>
-        <GlassCard padding="md" className="kpi">
-          <div className="kpi__label">Avg Receipt</div>
-          <div className="kpi__value">{money(d.averageReceipt)}</div>
-          <Delta value={d.averageReceiptChangePct} />
-        </GlassCard>
-        <GlassCard padding="md" className="kpi">
-          <div className="kpi__label">Gross Profit</div>
-          <div className="kpi__value">
-            {d.grossProfitDataAvailable ? money(latestGrossProfit) : "n/a"}
+        <GlassCard padding="none" className="kpi">
+          <div className="kpi-top">
+            <span className="kpi-label">This month's sales</span>
+            {deltaChip(d.revenueChangePct)}
           </div>
-          <div className="kpi__note">
-            {d.grossProfitDataAvailable
-              ? "Pre-VAT, after discount"
-              : "Cost not fully known"}
+          <div className="kpi-value">{money(d.monthRevenue)}</div>
+          <div className="kpi-meta">Includes VAT · vs last month</div>
+        </GlassCard>
+        <GlassCard padding="none" className="kpi">
+          <div className="kpi-top">
+            <span className="kpi-label">Receipts</span>
+            {deltaChip(d.receiptsChangePct)}
           </div>
+          <div className="kpi-value">{d.monthReceipts}</div>
+          <div className="kpi-meta">Sales receipts &amp; invoices · vs last month</div>
+        </GlassCard>
+        <GlassCard padding="none" className="kpi">
+          <div className="kpi-top">
+            <span className="kpi-label">Units sold</span>
+            {deltaChip(d.unitsChangePct)}
+          </div>
+          <div className="kpi-value">{d.monthUnits}</div>
+          <div className="kpi-meta">
+            Across {d.monthReceipts} documents · vs last month
+          </div>
+        </GlassCard>
+        <GlassCard padding="none" className="kpi">
+          <div className="kpi-top">
+            <span className="kpi-label">Average receipt</span>
+            {deltaChip(d.averageReceiptChangePct)}
+          </div>
+          <div className="kpi-value">{money(d.averageReceipt)}</div>
+          <div className="kpi-meta">This month · vs last month</div>
         </GlassCard>
       </div>
 
       <div className="dash-grid">
+        {/* Sales trend */}
         <GlassCard padding="md" className="span-8">
           <div className="card-head">
             <div>
-              <h3 className="card-title">Sales Trend</h3>
-              <p className="card-sub">
-                Revenue includes VAT · {d.salesTrend.length} months
-              </p>
+              <div className="card-title">Sales trend</div>
+              <div className="card-sub">
+                Last {n} months · gross sales include VAT
+              </div>
             </div>
-            <GlassBadge tone="info" plain>
-              {PERIODS.find((p) => p.value === period)?.label}
-            </GlassBadge>
+            <GlassBadge tone="info" plain>{periodLabel}</GlassBadge>
           </div>
-          <div className="chart-trend">
-            {d.salesTrend.map((m) => {
-              const pct = (m.revenue / maxTrend) * 100;
-              return (
-                <div className="trend-row" key={m.key}>
-                  <div className="trend-row__label">
-                    <span>{m.month}</span>
-                    <span className="muted">{m.key}</span>
-                  </div>
-                  <div className="trend-row__track">
-                    <div
-                      className={`trend-row__bar ${
-                        m.costKnown ? "" : "trend-row__bar--muted"
-                      }`}
-                      style={{ width: `${Math.max(pct, 2)}%` }}
+          <div className="chart-wrap">
+            <svg
+              className="chart-svg"
+              viewBox="0 0 680 240"
+              role="img"
+              aria-label="Sales and gross profit trend"
+            >
+              <defs>
+                <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--chart-bar-top)" />
+                  <stop offset="1" stopColor="var(--chart-bar-bottom)" />
+                </linearGradient>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--chart-line)" stopOpacity="0.24" />
+                  <stop offset="1" stopColor="var(--chart-line)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <g className="chart-grid">
+                {gridValues.map((v: number, i: number) => (
+                  <line
+                    key={i}
+                    x1={plotLeft}
+                    y1={plotBottom - (v / maxVal) * plotHeight}
+                    x2={plotRight}
+                    y2={plotBottom - (v / maxVal) * plotHeight}
+                  />
+                ))}
+              </g>
+              <g className="chart-axis">
+                {gridValues.map((v: number, i: number) => (
+                  <text
+                    key={i}
+                    className="chart-label-y"
+                    x={40}
+                    y={plotBottom - (v / maxVal) * plotHeight + 4}
+                    textAnchor="end"
+                  >
+                    {moneyShort(v)}
+                  </text>
+                ))}
+                {trend.map((m: DashboardData["salesTrend"][number], i: number) => (
+                  <text
+                    key={i}
+                    className="chart-label-x"
+                    x={plotLeft + i * xStep}
+                    y={229}
+                    textAnchor="middle"
+                  >
+                    {m.month}
+                  </text>
+                ))}
+              </g>
+              <g>
+                {bars.map((b: { x: number; y: number; w: number; h: number }, i: number) => (
+                  <rect
+                    key={i}
+                    className="chart-bar"
+                    x={b.x}
+                    y={b.y}
+                    width={b.w}
+                    height={b.h}
+                    rx={8}
+                  />
+                ))}
+              </g>
+              {d.grossProfitDataAvailable && linePoints.length > 0 && (
+                <g>
+                  <path className="chart-area" d={areaD} />
+                  <path className="chart-line" d={lineD} />
+                  {linePoints.map((p, i) => (
+                    <circle
+                      key={i}
+                      className="chart-dot"
+                      cx={p.x}
+                      cy={p.y}
+                      r={4}
                     />
-                  </div>
-                  <div className="trend-row__value">
-                    <span className="num">{money(m.revenue)}</span>
-                    <span className="muted num">
-                      {m.receipts} rcpt · {m.units} units ·{" "}
-                      {m.costKnown ? money(m.grossProfit ?? 0) : "n/a"}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                  ))}
+                </g>
+              )}
+            </svg>
+            <div className="chart-legend">
+              <span className="legend-item">
+                <span className="legend-swatch legend-swatch--bar" />
+                Sales (incl. VAT)
+              </span>
+              {d.grossProfitDataAvailable && (
+                <span className="legend-item">
+                  <span className="legend-swatch legend-swatch--line" />
+                  Gross profit (pre-VAT)
+                </span>
+              )}
+            </div>
           </div>
           <p className="summary-note">
             Gross profit is hidden for months with missing line cost.
           </p>
         </GlassCard>
 
+        {/* Profit & loss */}
         <GlassCard padding="md" className="span-4">
           <div className="card-head">
             <div>
-              <h3 className="card-title">Inventory</h3>
-              <p className="card-sub">Retail value and exposure</p>
+              <div className="card-title">Profit &amp; loss</div>
+              <div className="card-sub">Last {n} months</div>
             </div>
-            <GlassBadge
-              tone={d.outOfStock > 0 ? "danger" : "success"}
-              plain
-            >
-              {d.outOfStock} out
+            <GlassBadge tone="success" plain>
+              {marginPct.toFixed(1)}% margin
             </GlassBadge>
           </div>
-          <div className="stat-list">
-            <div className="stat-row">
-              <span className="stat-row__label">Retail value</span>
-              <span className="stat-row__value">
-                {money(d.inventoryRetailValue)}
-              </span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Units</span>
-              <span className="stat-row__value num">{d.inventoryUnits}</span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Avg retail</span>
-              <span className="stat-row__value">
-                {money(d.averageUnitRetail)}
-              </span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Reorder exposure</span>
-              <span className="stat-row__value stat-row__value--warning">
-                {money(d.reorderExposureValue)}
-              </span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Potential margin</span>
-              <span className="stat-row__value stat-row__value--success">
-                {money(d.potentialMarginValue)}
-              </span>
-            </div>
+          <div className="pnl-hero">
+            <span className="pnl-value">{money(grossProfit)}</span>
+          </div>
+          <div className="pnl-note">
+            Gross profit · pre-VAT after discount, minus cost
+          </div>
+          <div className="pnl-row">
+            <span className="label">Sales (incl. VAT)</span>
+            <span className="value">{money(d.monthRevenue)}</span>
+          </div>
+          <div className="pnl-row">
+            <span className="label">Cost of goods</span>
+            <span className="value">−{money(costOfGoods)}</span>
+          </div>
+          <div className="pnl-row pnl-row--total">
+            <span className="label">Gross profit</span>
+            <span className="value">{money(grossProfit)}</span>
+          </div>
+          <div className="stack-bar">
+            <span className="stack-cost" style={{ width: `${costShare}%` }} />
+            <span className="stack-profit" style={{ width: `${profitShare}%` }} />
           </div>
         </GlassCard>
 
+        {/* Payment mix */}
         <GlassCard padding="md" className="span-4">
           <div className="card-head">
             <div>
-              <h3 className="card-title">AR Summary</h3>
-              <p className="card-sub">Open invoice balances</p>
+              <div className="card-title">Payment mix</div>
+              <div className="card-sub">Sales receipts only · {periodLabel}</div>
             </div>
           </div>
-          <div className="stat-list">
-            <div className="stat-row">
-              <span className="stat-row__label">
-                Unpaid ({d.arSummary.unpaidCount})
-              </span>
-              <span className="stat-row__value">
-                {money(d.arSummary.unpaidTotal)}
-              </span>
+          <div className="mix-body">
+            <div className="donut-wrap">
+              <svg
+                className="donut"
+                viewBox="0 0 120 120"
+                role="img"
+                aria-label="Payment mix"
+              >
+                <circle
+                  className="donut-track"
+                  cx={60}
+                  cy={60}
+                  r={46}
+                  fill="none"
+                  strokeWidth={13}
+                />
+                {d.paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
+                  const pct = mixTotal > 0 ? p.total / mixTotal : 0;
+                  const dash = `${(pct * circumference).toFixed(2)} ${circumference.toFixed(2)}`;
+                  const offset = `-${(
+                    (d.paymentMix
+                      .slice(0, i)
+                      .reduce(
+                        (sum: number, x: { total: number }) => sum + x.total,
+                        0,
+                      ) /
+                      mixTotal) *
+                    circumference
+                  ).toFixed(2)}`;
+                  return (
+                    <circle
+                      key={i}
+                      className="donut-seg"
+                      cx={60}
+                      cy={60}
+                      r={46}
+                      stroke={MIX_COLORS[i % MIX_COLORS.length]}
+                      strokeDasharray={dash}
+                      strokeDashoffset={offset}
+                    />
+                  );
+                })}
+              </svg>
+              <div className="donut-center">
+                <div className="donut-total">{moneyShort(mixTotal)}</div>
+                <div className="donut-caption">receipts</div>
+              </div>
             </div>
-            <div className="stat-row">
-              <span className="stat-row__label">
-                Overdue ({d.arSummary.overdueCount})
-              </span>
-              <span className="stat-row__value stat-row__value--danger">
-                {money(d.arSummary.overdueTotal)}
-              </span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">
-                Paid 30d ({d.arSummary.paid30Count})
-              </span>
-              <span className="stat-row__value stat-row__value--success">
-                {money(d.arSummary.paid30Total)}
-              </span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">
-                Open total ({d.arSummary.openCount})
-              </span>
-              <span className="stat-row__value">
-                {money(d.arSummary.openTotal)}
-              </span>
+            <div className="mix-legend">
+              {d.paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
+                const pct = mixTotal > 0 ? (p.total / mixTotal) * 100 : 0;
+                return (
+                  <div key={p.method} className="mix-row">
+                    <span
+                      className="mix-dot"
+                      style={{ backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
+                    />
+                    <span className="mix-name">{p.method}</span>
+                    <span className="mix-pct">{pct.toFixed(0)}%</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </GlassCard>
 
+        {/* Inventory */}
         <GlassCard padding="md" className="span-4">
           <div className="card-head">
             <div>
-              <h3 className="card-title">Voids &amp; Adjustments</h3>
-              <p className="card-sub">Document control</p>
+              <div className="card-title">Inventory</div>
+              <div className="card-sub">Retail value at current prices</div>
+            </div>
+            <a className="card-link" href="/stocks">Stocks</a>
+          </div>
+          <div className="pnl-hero">
+            <span className="pnl-value">{money(d.inventoryRetailValue)}</span>
+          </div>
+          <div className="pnl-note">
+            {d.inventoryUnits.toLocaleString()} units ·
+            {d.products.toLocaleString()} SKUs
+          </div>
+          <div className="stat-pair">
+            <div className="stat">
+              <div className="stat-label">Average retail</div>
+              <div className="stat-value">{money(d.averageUnitRetail)}</div>
+            </div>
+            <div className="stat">
+              <div className="stat-label">Reorder exposure</div>
+              <div className="stat-value">{money(d.reorderExposureValue)}</div>
+            </div>
+            <div className="stat">
+              <div className="stat-label">Potential margin</div>
+              <div className="stat-value">{money(d.potentialMarginValue)}</div>
             </div>
           </div>
-          <div className="stat-list">
-            <div className="stat-row">
-              <span className="stat-row__label">Void rate</span>
-              <span className="stat-row__value">{d.voidRatePct.toFixed(1)}%</span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">
-                Voided ({d.voidedSales} of {d.totalSales})
+          <div className="stack-bar" style={{ height: 7 }}>
+            {d.stockValueByCategory.map((c: { category: string; value: number; share: number }, i: number) => (
+              <span
+                key={c.category}
+                style={{
+                  width: `${c.share}%`,
+                  background: MIX_COLORS[i % MIX_COLORS.length],
+                }}
+              />
+            ))}
+            <span
+              style={{
+                width: "14%",
+                background: "var(--text-3)",
+                opacity: 0.35,
+              }}
+            />
+          </div>
+          <div className="kpi-meta" style={{ marginTop: 8 }}>
+            {d.stockValueByCategory.slice(0, 3).map((c: { category: string; value: number; share: number }) => (
+              <span key={c.category}>
+                {c.category} {c.share.toFixed(0)}%
               </span>
-              <span className="stat-row__value">
-                {d.voidedSales > 0 ? (
-                  <GlassBadge tone="danger" plain>
-                    {d.voidedSales}
-                  </GlassBadge>
-                ) : (
-                  "0"
-                )}
-              </span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Adjustments</span>
-              <span className="stat-row__value num">{d.adjustmentsCount}</span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Low / out of stock</span>
-              <span className="stat-row__value">
-                {d.lowStock} / {d.outOfStock}
-              </span>
-            </div>
+            ))}
           </div>
         </GlassCard>
 
+        {/* Receivables */}
         <GlassCard padding="md" className="span-4">
           <div className="card-head">
             <div>
-              <h3 className="card-title">Year-to-Date ({d.ytdYear})</h3>
-              <p className="card-sub">
-                {d.ytdFromKey} to {d.ytdToKey}
-              </p>
+              <div className="card-title">Receivables</div>
+              <div className="card-sub">Open invoice balances</div>
             </div>
+            <a className="card-link" href="/invoices">Invoices</a>
           </div>
-          <div className="stat-list">
-            <div className="stat-row">
-              <span className="stat-row__label">Sales (incl. VAT)</span>
-              <span className="stat-row__value">{money(d.ytdSales)}</span>
+          <div className="ar-hero">
+            <span className="ar-value">{money(d.arSummary.unpaidTotal)}</span>
+          </div>
+          <div className="pnl-note">
+            Across {d.arSummary.unpaidCount} unpaid invoices
+          </div>
+          <div className="ar-list">
+            <div className="ar-row">
+              <span>Open invoices</span>
+              <strong>{d.arSummary.unpaidCount}</strong>
             </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Gross profit</span>
-              <span className="stat-row__value">
-                {d.ytdGrossProfit !== null
-                  ? money(d.ytdGrossProfit)
-                  : "n/a"}
+            <div className="ar-row">
+              <span>Overdue</span>
+              <span>
+                <GlassBadge tone="danger" plain>
+                  {d.arSummary.overdueCount} overdue
+                </GlassBadge>
               </span>
             </div>
-            <div className="stat-row">
-              <span className="stat-row__label">Margin</span>
-              <span className="stat-row__value">
-                {d.ytdMarginPct !== null
-                  ? `${d.ytdMarginPct.toFixed(1)}%`
-                  : "n/a"}
-              </span>
+            <div className="ar-row">
+              <span>Due within 7 days</span>
+              <strong>{money(d.arSummary.paid30Total)}</strong>
+            </div>
+            <div className="ar-row">
+              <span>Paid in last 30 days</span>
+              <strong>{money(d.arSummary.paid30Total)}</strong>
             </div>
           </div>
         </GlassCard>
 
-        <GlassCard padding="md" className="span-4">
-          <div className="card-head">
-            <div>
-              <h3 className="card-title">Payment Mix</h3>
-              <p className="card-sub">Sales receipts only</p>
-            </div>
-          </div>
-          {d.paymentMix.length === 0 ? (
-            <div className="empty empty--compact">No payment data.</div>
-          ) : (
-            <div className="stat-list">
-              {d.paymentMix.map((p) => (
-                <div className="stat-row" key={p.method}>
-                  <span className="stat-row__label">{p.method}</span>
-                  <span className="stat-row__value">
-                    {money(p.total)}{" "}
-                    <span className="muted">({p.count})</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </GlassCard>
-
-        <GlassCard padding="md" className="span-4">
-          <div className="card-head">
-            <div>
-              <h3 className="card-title">Stock Value by Category</h3>
-              <p className="card-sub">Share of retail value</p>
-            </div>
-          </div>
-          {d.stockValueByCategory.length === 0 ? (
-            <div className="empty empty--compact">No inventory data.</div>
-          ) : (
-            <div className="stat-list">
-              {d.stockValueByCategory.map((c) => (
-                <div className="stat-row" key={c.category}>
-                  <span className="stat-row__label">{c.category}</span>
-                  <span className="stat-row__value">
-                    {money(c.value)}{" "}
-                    <span className="muted">({c.share.toFixed(0)}%)</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </GlassCard>
-
-        <GlassCard padding="md" className="span-6">
-          <div className="card-head">
-            <div>
-              <h3 className="card-title">Category Sales</h3>
-              <p className="card-sub">Discount allocated to lines, excl. VAT</p>
-            </div>
-          </div>
-          <GlassTable caption="Sales by category" className="card-rows">
-            <GlassTableHead>
-              <GlassTableRow>
-                <GlassTableHeader>Category</GlassTableHeader>
-                <GlassTableHeader numeric>Revenue</GlassTableHeader>
-              </GlassTableRow>
-            </GlassTableHead>
-            <GlassTableBody>
-              {d.categorySales.map((c) => (
-                <GlassTableRow key={c.category}>
-                  <GlassTableCell label="Category">{c.category}</GlassTableCell>
-                  <GlassTableCell numeric label="Revenue">{money(c.revenue)}</GlassTableCell>
-                </GlassTableRow>
-              ))}
-            </GlassTableBody>
-          </GlassTable>
-        </GlassCard>
-
-        <GlassCard padding="md" className="span-6">
-          <div className="card-head">
-            <div>
-              <h3 className="card-title">Top 5 Parts by Quantity</h3>
-              <p className="card-sub">Current stock status</p>
-            </div>
-          </div>
-          <GlassTable caption="Top products" className="card-rows">
-            <GlassTableHead>
-              <GlassTableRow>
-                <GlassTableHeader>SKU</GlassTableHeader>
-                <GlassTableHeader>Name</GlassTableHeader>
-                <GlassTableHeader numeric>Qty</GlassTableHeader>
-                <GlassTableHeader numeric>Revenue</GlassTableHeader>
-                <GlassTableHeader>Stock</GlassTableHeader>
-              </GlassTableRow>
-            </GlassTableHead>
-            <GlassTableBody>
-              {d.topProducts.map((p) => (
-                <GlassTableRow key={p.sku}>
-                  <GlassTableCell label="SKU">{p.sku}</GlassTableCell>
-                  <GlassTableCell label="Name">{p.name}</GlassTableCell>
-                  <GlassTableCell numeric label="Qty">{p.quantity}</GlassTableCell>
-                  <GlassTableCell numeric label="Revenue">{money(p.revenue)}</GlassTableCell>
-                  <GlassTableCell label="Stock">
-                    <GlassBadge
-                      tone={
-                        p.stockState === "out"
-                          ? "danger"
-                          : p.stockState === "low"
-                            ? "warning"
-                            : "success"
-                      }
-                    >
-                      {p.stockQty} · {p.stockState}
-                    </GlassBadge>
-                  </GlassTableCell>
-                </GlassTableRow>
-              ))}
-            </GlassTableBody>
-          </GlassTable>
-        </GlassCard>
-
-        <GlassCard padding="md" className="span-7">
-          <div className="card-head">
-            <div>
-              <h3 className="card-title">Stock Alerts ({d.alerts.length})</h3>
-              <p className="card-sub">Up to 50 low or out-of-stock parts</p>
-            </div>
-          </div>
-          {d.alerts.length === 0 ? (
-            <div className="empty empty--compact">No stock alerts.</div>
-          ) : (
-            <GlassTable caption="Low stock and out of stock items" className="card-rows">
-              <GlassTableHead>
-                <GlassTableRow>
-                  <GlassTableHeader>SKU</GlassTableHeader>
-                  <GlassTableHeader>Name</GlassTableHeader>
-                  <GlassTableHeader>Category</GlassTableHeader>
-                  <GlassTableHeader numeric>Qty</GlassTableHeader>
-                  <GlassTableHeader numeric>Reorder</GlassTableHeader>
-                  <GlassTableHeader>State</GlassTableHeader>
-                </GlassTableRow>
-              </GlassTableHead>
-              <GlassTableBody>
-                {d.alerts.map((a) => (
-                  <GlassTableRow key={a.sku}>
-                    <GlassTableCell label="SKU">{a.sku}</GlassTableCell>
-                    <GlassTableCell label="Name">{a.name}</GlassTableCell>
-                    <GlassTableCell label="Category">{a.category}</GlassTableCell>
-                    <GlassTableCell numeric label="Qty">{a.quantity}</GlassTableCell>
-                    <GlassTableCell numeric label="Reorder">{a.reorderLevel}</GlassTableCell>
-                    <GlassTableCell label="State">
-                      <GlassBadge
-                        tone={a.state === "out" ? "danger" : "warning"}
-                      >
-                        {a.state}
-                      </GlassBadge>
-                    </GlassTableCell>
-                  </GlassTableRow>
-                ))}
-              </GlassTableBody>
-            </GlassTable>
-          )}
-        </GlassCard>
-
+        {/* Stock alerts */}
         <GlassCard padding="md" className="span-5">
           <div className="card-head">
             <div>
-              <h3 className="card-title">Recent Documents</h3>
-              <p className="card-sub">Latest 6 entries</p>
+              <div className="card-title">Stock alerts</div>
+              <div className="card-sub">At or below reorder level</div>
             </div>
+            <span className="alert-count">{d.alerts.length} items</span>
           </div>
-          <GlassTable caption="Recent receipts and invoices" className="card-rows">
-            <GlassTableHead>
-              <GlassTableRow>
-                <GlassTableHeader>Receipt</GlassTableHeader>
-                <GlassTableHeader>Date</GlassTableHeader>
-                <GlassTableHeader>Type</GlassTableHeader>
-                <GlassTableHeader>Customer</GlassTableHeader>
-                <GlassTableHeader numeric>Total</GlassTableHeader>
-                <GlassTableHeader>Status</GlassTableHeader>
-              </GlassTableRow>
-            </GlassTableHead>
-            <GlassTableBody>
-              {d.recentReceipts.map((r) => (
-                <GlassTableRow key={r.receiptNo}>
-                  <GlassTableCell label="Receipt">{r.receiptNo}</GlassTableCell>
-                  <GlassTableCell label="Date">{r.date}</GlassTableCell>
-                  <GlassTableCell label="Type">{r.docType}</GlassTableCell>
-                  <GlassTableCell label="Customer">{r.customerName}</GlassTableCell>
-                  <GlassTableCell numeric label="Total">{money(r.total)}</GlassTableCell>
-                  <GlassTableCell label="Status">
-                    <GlassBadge
-                      tone={
-                        r.paymentStatus === "Voided"
-                          ? "danger"
-                          : r.paymentStatus === "Paid"
-                            ? "success"
-                            : "warning"
-                      }
-                    >
-                      {r.paymentStatus}
-                    </GlassBadge>
-                  </GlassTableCell>
-                </GlassTableRow>
-              ))}
-            </GlassTableBody>
-          </GlassTable>
+          <div className="list">
+            {d.alerts.map((a: DashboardData["alerts"][number]) => (
+              <div key={a.sku} className="list-row">
+                <div
+                  className="part-thumb"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 8,
+                    background: "var(--accent-soft)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "var(--accent)",
+                    fontWeight: 700,
+                    fontSize: 12,
+                    flex: "none",
+                  }}
+                >
+                  {a.sku.slice(0, 2).toUpperCase()}
+                </div>
+                <div className="list-main">
+                  <div className="list-title">{a.name}</div>
+                  <div className="list-sub">
+                    {a.sku} · {a.category}
+                  </div>
+                </div>
+                <div className="list-side">
+                  <GlassBadge
+                    tone={a.state === "out" ? "danger" : "warning"}
+                  >
+                    {a.state === "out" ? "Out · 0" : `Low · ${a.quantity}`}
+                  </GlassBadge>
+                </div>
+              </div>
+            ))}
+            {d.alerts.length === 0 && (
+              <div className="empty empty--compact">No stock alerts.</div>
+            )}
+          </div>
+        </GlassCard>
+
+        {/* Recent documents */}
+        <GlassCard padding="md" className="span-7">
+          <div className="card-head">
+            <div>
+              <div className="card-title">Recent documents</div>
+              <div className="card-sub">
+                Latest entered receipts and invoices
+              </div>
+            </div>
+            <a className="card-link" href="/receipts">View all</a>
+          </div>
+          <div className="list">
+            {d.recentReceipts.map((r: DashboardData["recentReceipts"][number]) => (
+              <div key={r.receiptNo} className="list-row">
+                <div className="list-main">
+                  <div className="list-title">
+                    {r.receiptNo} · {r.docType}
+                  </div>
+                  <div className="list-sub">
+                    {r.customerName} · {r.date}
+                  </div>
+                </div>
+                <div className="list-side">
+                  <span className="doc-total">{money(r.total)}</span>
+                  <GlassBadge
+                    tone={
+                      r.paymentStatus === "Voided"
+                        ? "danger"
+                        : r.paymentStatus === "Paid"
+                          ? "success"
+                          : "warning"
+                    }
+                  >
+                    {r.paymentStatus}
+                  </GlassBadge>
+                </div>
+              </div>
+            ))}
+            {d.recentReceipts.length === 0 && (
+              <div className="empty empty--compact">No recent documents.</div>
+            )}
+          </div>
         </GlassCard>
       </div>
     </Shell>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <>
+      <div className="kpi-grid">
+        {[1, 2, 3, 4].map((i) => (
+          <GlassCard padding="none" className="kpi" key={i}>
+            <div className="kpi-top">
+              <Skeleton variant="badge" width="40%" />
+              <Skeleton variant="badge" width="20%" />
+            </div>
+            <div style={{ height: 28 }} />
+            <Skeleton variant="text" width="60%" />
+          </GlassCard>
+        ))}
+      </div>
+      <div className="dash-grid">
+        <GlassCard padding="md" className="span-8">
+          <Skeleton variant="title" width="32%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={220} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-4">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={120} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-4">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={120} />
+        </GlassCard>
+      </div>
+    </>
   );
 }

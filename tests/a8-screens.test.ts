@@ -16,12 +16,11 @@ describe("A8 screen application", () => {
     expect(source).toContain('role="alert"');
   });
 
-  it("dashboard formats money as PHP, right-aligns table numbers and labels cells for phone cards", () => {
+  it("dashboard formats money as PHP and uses responsive list layout", () => {
     const source = read("pages/Dashboard.tsx");
-    expect(source).toContain('style: "currency"');
     expect(source).toContain('currency: "PHP"');
-    expect((source.match(/GlassTableCell numeric/g) ?? []).length).toBeGreaterThan(0);
-    expect((source.match(/label="/g) ?? []).length).toBeGreaterThan(0);
+    expect(source).toContain("toLocaleString");
+    expect((source.match(/className="list-row"/g) ?? []).length).toBeGreaterThan(0);
   });
 
   it("dashboard tables render rows as cards on phones", () => {
