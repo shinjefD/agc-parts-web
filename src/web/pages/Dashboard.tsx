@@ -7,7 +7,15 @@ import { GlassButton } from "../components/GlassButton";
 import { GlassSelect } from "../components/GlassSelect";
 import { GlassDateInput } from "../components/GlassDateInput";
 import { GlassBadge } from "../components/GlassBadge";
-import { Skeleton } from "../components/Skeleton";
+import { Skeleton, SkeletonTable } from "../components/Skeleton";
+import {
+  GlassTable,
+  GlassTableHead,
+  GlassTableRow,
+  GlassTableHeader,
+  GlassTableBody,
+  GlassTableCell,
+} from "../components/GlassTable";
 
 const PERIODS: Array<{ value: string; label: string }> = [
   { value: "1M", label: "1 Month" },
@@ -128,6 +136,7 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>("1M");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   const queryKey = ["dashboard", period, customFrom, customTo];
   const { data, isLoading, error, refetch } = useQuery<DashboardData>({
@@ -190,28 +199,31 @@ export default function DashboardPage() {
   const plotBottom = 204;
   const plotHeight = plotBottom - plotTop;
   const plotWidth = plotRight - plotLeft;
-  const xStep = n > 1 ? plotWidth / (n - 1) : 0;
+  // Space per bar: centers first/last bars with natural padding from axes.
+  // When n === 1 the single bar sits in the middle of the plot area.
+  const xStep = plotWidth / n;
 
   const gridValues = [0, maxVal / 3, (2 * maxVal) / 3, maxVal];
 
   const bars = trend.map(
     (m: DashboardData["salesTrend"][number], i: number) => {
-    const x = plotLeft + i * xStep;
-    const h = (m.revenue / maxVal) * plotHeight;
-    return {
-      x: Math.max(0, x - 17),
-      y: plotBottom - h,
-      w: 34,
-      h: Math.max(h, 2),
-    };
-  });
+      const centerX = plotLeft + i * xStep + xStep / 2;
+      const h = (m.revenue / maxVal) * plotHeight;
+      return {
+        x: Math.max(0, centerX - 17),
+        y: plotBottom - h,
+        w: 34,
+        h: Math.max(h, 2),
+      };
+    },
+  );
 
   const linePoints = trend
     .map((m: DashboardData["salesTrend"][number], i: number) => {
       if (m.grossProfit === null) return null;
-      const x = plotLeft + i * xStep;
+      const centerX = plotLeft + i * xStep + xStep / 2;
       const y = plotBottom - (m.grossProfit / maxVal) * plotHeight;
-      return { x, y };
+      return { x: centerX, y };
     })
     .filter((p): p is { x: number; y: number } => p !== null);
 
@@ -280,7 +292,12 @@ export default function DashboardPage() {
             <GlassButton
               variant="secondary"
               icon="refresh"
-              onClick={() => refetch()}
+              onClick={() => {
+                setRefreshing(true);
+                refetch().then(() => setRefreshing(false));
+              }}
+              isLoading={refreshing}
+              className={refreshing ? "btn-refresh--spin" : ""}
             >
               Refresh
             </GlassButton>
@@ -381,7 +398,7 @@ export default function DashboardPage() {
                   <text
                     key={i}
                     className="chart-label-x"
-                    x={plotLeft + i * xStep}
+                    x={plotLeft + i * xStep + xStep / 2}
                     y={229}
                     textAnchor="middle"
                   >
@@ -642,7 +659,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Stock alerts */}
-        <GlassCard padding="md" className="span-5">
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Stock alerts</div>
@@ -693,7 +710,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Recent documents */}
-        <GlassCard padding="md" className="span-7">
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Recent documents</div>
@@ -735,6 +752,54 @@ export default function DashboardPage() {
             )}
           </div>
         </GlassCard>
+
+        {/* Category sales */}
+        <GlassCard padding="md" className="span-12 widget-rise widget-lift">
+          <div className="card-head">
+            <div>
+              <div className="card-title">Sales by category</div>
+              <div className="card-sub">
+                Discount allocated to lines, excl. VAT · {periodLabel}
+              </div>
+            </div>
+          </div>
+          <GlassTable caption="Revenue by product category">
+            <GlassTableHead>
+              <GlassTableRow>
+                <GlassTableHeader>Category</GlassTableHeader>
+                <GlassTableHeader numeric>Revenue</GlassTableHeader>
+                <GlassTableHeader numeric>Share</GlassTableHeader>
+              </GlassTableRow>
+            </GlassTableHead>
+            <GlassTableBody>
+              {d.categorySales.map((c) => {
+                const total = d.categorySales.reduce(
+                  (sum: number, x: { revenue: number }) => sum + x.revenue,
+                  0,
+                );
+                const share = total > 0 ? (c.revenue / total) * 100 : 0;
+                return (
+                  <GlassTableRow key={c.category}>
+                    <GlassTableCell label="Category">{c.category}</GlassTableCell>
+                    <GlassTableCell numeric label="Revenue">
+                      {money(c.revenue)}
+                    </GlassTableCell>
+                    <GlassTableCell numeric label="Share">
+                      {share.toFixed(0)}%
+                    </GlassTableCell>
+                  </GlassTableRow>
+                );
+              })}
+              {d.categorySales.length === 0 && (
+                <GlassTableRow>
+                  <GlassTableCell colSpan={3}>
+                    <div className="empty empty--compact">No category sales.</div>
+                  </GlassTableCell>
+                </GlassTableRow>
+              )}
+            </GlassTableBody>
+          </GlassTable>
+        </GlassCard>
       </div>
     </Shell>
   );
@@ -770,6 +835,26 @@ function DashboardSkeleton() {
           <Skeleton variant="title" width="48%" />
           <div style={{ height: 14 }} />
           <Skeleton variant="rect" height={120} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={120} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={200} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={200} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-12 widget-rise widget-lift">
+          <Skeleton variant="title" width="32%" />
+          <div style={{ height: 14 }} />
+          <SkeletonTable rows={4} columns={3} />
         </GlassCard>
       </div>
     </>

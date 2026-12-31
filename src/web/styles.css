@@ -2277,7 +2277,7 @@ svg {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 14px;
   margin-top: 14px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .card-head {
@@ -2956,6 +2956,16 @@ svg {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-refresh--spin {
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes skeleton-shimmer {
