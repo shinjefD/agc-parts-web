@@ -2559,20 +2559,6 @@ svg {
   flex: none;
 }
 
-/* Legend percentage bar - right aligned */
-.mix-bar {
-  margin-left: auto;
-  min-width: 70px;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--inset-bg);
-}
-
-.mix-bar-fill {
-  height: 100%;
-  border-radius: 4px;
-}
 .stat-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

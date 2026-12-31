@@ -162,6 +162,8 @@ export default function DashboardPage() {
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
   const [mixHoverIndex, setMixHoverIndex] = useState<number | null>(null);
   const [mixTooltipPos, setMixTooltipPos] = useState<{ x: number; y: number } | null>(null);
+  const [invHoverIndex, setInvHoverIndex] = useState<number | null>(null);
+  const [invTooltipPos, setInvTooltipPos] = useState<{ x: number; y: number } | null>(null);
   const [catHoverIndex, setCatHoverIndex] = useState<number | null>(null);
   const [catTooltipPos, setCatTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
@@ -744,6 +746,15 @@ export default function DashboardPage() {
                   width: `${c.share}%`,
                   background: MIX_COLORS[i % MIX_COLORS.length],
                 }}
+                onMouseEnter={() => setInvHoverIndex(i)}
+                onMouseLeave={() => setInvHoverIndex(null)}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setInvTooltipPos({
+                    x: e.clientX - rect.left + rect.width / 2,
+                    y: e.clientY - rect.top - 12,
+                  });
+                }}
               />
             ))}
             <span
@@ -761,6 +772,21 @@ export default function DashboardPage() {
               </span>
             ))}
           </div>
+          {invHoverIndex !== null && stockValueByCategory[invHoverIndex] && invTooltipPos && (
+            <div className="chart-tooltip" style={{ left: invTooltipPos.x, top: invTooltipPos.y }}>
+              <div className="tooltip-month">{stockValueByCategory[invHoverIndex].category}</div>
+              <div className="tooltip-row">
+                <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[invHoverIndex % MIX_COLORS.length] }} />
+                <span className="tooltip-label">Value</span>
+                <span className="tooltip-value">{money(stockValueByCategory[invHoverIndex].value)}</span>
+              </div>
+              <div className="tooltip-row">
+                <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[invHoverIndex % MIX_COLORS.length] }} />
+                <span className="tooltip-label">Share</span>
+                <span className="tooltip-value">{stockValueByCategory[invHoverIndex].share.toFixed(0)}%</span>
+              </div>
+            </div>
+          )}
         </GlassCard>
 
         {/* Receivables */}
@@ -803,7 +829,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Category sales standalone row */}
-        <GlassCard padding="md" className="span-6 widget-rise widget-lift mix-fill">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift mix-fill">
           <div className="card-head">
             <div>
               <div className="card-title">Sales by category</div>
@@ -892,12 +918,6 @@ export default function DashboardPage() {
                     />
                     <span className="mix-name">{c.category}</span>
                     <span className="mix-pct">{money(c.revenue)} ({pct.toFixed(0)}%)</span>
-                    <span className="mix-bar">
-                      <span
-                        className="mix-bar-fill"
-                        style={{ width: `${pct}%`, backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
-                      ></span>
-                    </span>
                   </div>
                 );
               })}
@@ -906,7 +926,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Top customers by sales (period) */}
-        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Top customers by sales</div>
@@ -936,7 +956,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Top customers by sales (all time) */}
-        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Top customers by sales</div>
