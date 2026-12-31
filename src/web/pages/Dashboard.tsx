@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { apiGet } from "../api";
 import { Shell, PageHeader } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
@@ -137,6 +137,11 @@ export default function DashboardPage() {
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const refreshStartRef = useRef<number | null>(null);
+
+  // Minimum perceptible loading time so the refresh animation is
+  // visible to human eyes even when the API responds instantly.
+  const MIN_REFRESH_MS = 1000;
 
   const queryKey = ["dashboard", period, customFrom, customTo];
   const { data, isLoading, error, refetch } = useQuery<DashboardData>({
@@ -292,20 +297,30 @@ export default function DashboardPage() {
             <GlassButton
               variant="secondary"
               icon="refresh"
-              onClick={() => {
+              disabled={refreshing}
+              onClick={async () => {
                 setRefreshing(true);
-                refetch().then(() => setRefreshing(false));
+                refreshStartRef.current = Date.now();
+                try {
+                  await refetch();
+                } finally {
+                  const elapsed = Date.now() - (refreshStartRef.current ?? 0);
+                  const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
+                  await new Promise((r) => setTimeout(r, remaining));
+                  setRefreshing(false);
+                }
               }}
-              isLoading={refreshing}
-              className={refreshing ? "btn-refresh--spin" : ""}
             >
               Refresh
             </GlassButton>
           </div>
         }
       />
-
-      <div className="kpi-grid">
+      {refreshing ? (
+        <DashboardSkeleton />
+      ) : (
+        <>
+        <div className="kpi-grid">
         <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">This month's sales</span>
@@ -801,6 +816,8 @@ export default function DashboardPage() {
           </GlassTable>
         </GlassCard>
       </div>
+        </>
+      )}
     </Shell>
   );
 }

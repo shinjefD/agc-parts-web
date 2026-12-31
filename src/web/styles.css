@@ -2958,15 +2958,9 @@ svg {
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.btn-refresh--spin {
-  animation: spin 0.8s linear infinite;
-}
+/* --------------------------------------------------------------------------
+ * Responsive
+ * ------------------------------------------------------------------------ */
 
 @keyframes skeleton-shimmer {
   from {
