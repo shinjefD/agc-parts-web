@@ -1,5 +1,8 @@
 import type { Hono } from "hono";
 import {
+  customerCreateSchema,
+} from "../shared/writes.ts";
+import {
   customerQuerySchema,
   normalizeCustomerId,
 } from "../shared/reads.ts";
@@ -379,6 +382,37 @@ export function registerCustomerRoutes(app: Hono<AppEnv>): void {
           lineTotal: Number(item.line_total),
         })),
       })),
+    });
+  });
+
+  app.post("/api/customers", requireUser, async (c) => {
+    const sql = getDb(c.env);
+    const username = c.get("user").username;
+    const parsed = customerCreateSchema.safeParse(await c.req.json());
+    if (!parsed.success) {
+      return c.json({ error: "Invalid customer input." }, 400);
+    }
+    const { clientRequestId, name, type, mobile, address } = parsed.data;
+
+    const rows = await query<any>(
+      sql,
+      `SELECT * FROM customer_create($1, $2, $3, $4, $5, $6)`,
+      [username, clientRequestId, name, type, mobile, address],
+    );
+    const row = rows[0];
+    if (!row?.out_ok) {
+      return c.json({ error: row?.out_reason ?? "Customer not created." }, 400);
+    }
+    return c.json({
+      ok: true,
+      customer: {
+        customerId: row.out_id,
+        name: row.out_name,
+        mobile: row.out_mobile,
+        address: row.out_address,
+        type: row.out_type,
+        dateAdded: new Date().toISOString(),
+      },
     });
   });
 }

@@ -12,6 +12,85 @@ import {
   safeDelta,
 } from "./read-utils.ts";
 import { mapSaleListRow, type SaleListRow } from "./sales.ts";
+import { z } from "zod";
+
+const PeriodSchema = z.enum(["1M", "3M", "6M", "12M", "YTD", "custom"]);
+
+interface PeriodBounds {
+  from: Date;
+  to: Date;
+  label: string;
+}
+
+function computePeriodBounds(period: string, from?: string, to?: string): PeriodBounds {
+  const manilaNow = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" }),
+  );
+  const manilaDate = new Date(manilaNow);
+  manilaDate.setHours(0, 0, 0, 0);
+
+  const startOfDay = (d: Date) => {
+    const r = new Date(d);
+    r.setHours(0, 0, 0, 0);
+    return r;
+  };
+  const endOfDay = (d: Date) => {
+    const r = new Date(d);
+    r.setHours(23, 59, 59, 999);
+    return r;
+  };
+
+  let fromDate: Date;
+  let toDate: Date;
+  let label: string;
+
+  const addMonths = (d: Date, m: number) => {
+    const r = new Date(d);
+    r.setMonth(r.getMonth() + m);
+    return r;
+  };
+
+  if (period === "custom" && from && to) {
+    fromDate = startOfDay(new Date(from));
+    toDate = endOfDay(new Date(to));
+    label = `Custom ${fromDate.toISOString().slice(0, 10)} to ${toDate.toISOString().slice(0, 10)}`;
+  } else {
+    toDate = endOfDay(manilaDate);
+    switch (period) {
+      case "1M":
+        fromDate = startOfDay(addMonths(manilaDate, -1));
+        fromDate.setDate(1);
+        label = "1 Month";
+        break;
+      case "3M":
+        fromDate = startOfDay(addMonths(manilaDate, -3));
+        fromDate.setDate(1);
+        label = "3 Months";
+        break;
+      case "6M":
+        fromDate = startOfDay(addMonths(manilaDate, -6));
+        fromDate.setDate(1);
+        label = "6 Months";
+        break;
+      case "12M":
+        fromDate = startOfDay(addMonths(manilaDate, -12));
+        fromDate.setDate(1);
+        label = "12 Months";
+        break;
+      case "YTD":
+        fromDate = new Date(manilaDate.getFullYear(), 0, 1);
+        label = "Year to Date";
+        break;
+      default:
+        fromDate = startOfDay(addMonths(manilaDate, -1));
+        fromDate.setDate(1);
+        label = "1 Month";
+        break;
+    }
+  }
+
+  return { from: fromDate, to: toDate, label };
+}
 
 interface CountsRow {
   products: number;
@@ -95,17 +174,18 @@ interface PaymentMixRow {
 /**
  * Shared discount-allocation CTE. Discount cents are distributed across lines
  * by floor share, with the remainder on the last line, matching the old app.
+ * `boundsSql` is a complete SELECT expression producing from_date/to_date columns.
  */
-function allocationCtes(trendOnly: boolean): string {
-  const boundsCte = trendOnly
+function allocationCtes(boundsSql: string): string {
+  const boundsCte = boundsSql
     ? `bounds AS (
-         SELECT date_trunc('month', now() AT TIME ZONE 'Asia/Manila') AS current_month
+         ${boundsSql}
        ),`
     : "";
-  const boundsJoin = trendOnly ? "CROSS JOIN bounds b" : "";
-  const boundsFilter = trendOnly
-    ? `AND s.doc_date >= ((b.current_month - interval '23 months')::timestamp AT TIME ZONE 'Asia/Manila')
-       AND s.doc_date < ((b.current_month + interval '1 month')::timestamp AT TIME ZONE 'Asia/Manila')`
+  const boundsJoin = boundsSql ? "CROSS JOIN bounds b" : "";
+  const boundsFilter = boundsSql
+    ? `AND s.doc_date >= b.from_date
+       AND s.doc_date <= b.to_date`
     : "";
 
   return `WITH
@@ -222,6 +302,17 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
   app.get("/api/dashboard", requireUser, requireAdmin, async (c) => {
     const sql = getDb(c.env);
 
+    const periodParam = c.req.query("period");
+    const fromParam = c.req.query("from");
+    const toParam = c.req.query("to");
+    const parsed = PeriodSchema.safeParse(periodParam);
+    const period = parsed.success ? parsed.data : "1M";
+    const bounds = computePeriodBounds(period, fromParam, toParam);
+
+    const fromTs = Math.floor(bounds.from.getTime() / 1000);
+    const toTs = Math.floor(bounds.to.getTime() / 1000);
+    const boundsCteSql = `(SELECT to_timestamp(${fromTs}) AT TIME ZONE 'Asia/Manila' AS from_date, to_timestamp(${toTs}) AT TIME ZONE 'Asia/Manila' AS to_date)`;
+
     const countsQuery = query<CountsRow>(
       sql,
       `SELECT
@@ -292,34 +383,34 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
 
     const trendQuery = query<TrendRow>(
       sql,
-      `WITH bounds AS (
-         SELECT date_trunc('month', now() AT TIME ZONE 'Asia/Manila') AS current_month
-       ),
+      `WITH bounds AS ${boundsCteSql},
        months AS (
          SELECT generate_series(
-           (SELECT current_month - interval '23 months' FROM bounds),
-           (SELECT current_month FROM bounds),
+           date_trunc('month', b.from_date AT TIME ZONE 'Asia/Manila'),
+           date_trunc('month', b.to_date AT TIME ZONE 'Asia/Manila'),
            interval '1 month'
          )::date AS month_start
-       ),
-       units_by_receipt AS (
-         SELECT receipt_no, sum(qty)::int AS units
-           FROM sale_items
-          GROUP BY receipt_no
-       ),
-       sales_month AS (
-         SELECT date_trunc('month', s.doc_date AT TIME ZONE 'Asia/Manila')::date AS month_start,
-                round(sum(s.total), 2)::float8 AS revenue,
-                count(*)::int AS receipts,
-                COALESCE(sum(u.units), 0)::int AS units
-           FROM sales s
-           CROSS JOIN bounds b
-           LEFT JOIN units_by_receipt u ON u.receipt_no = s.receipt_no
-          WHERE s.status <> 'Voided'
-            AND s.doc_date >= ((b.current_month - interval '23 months')::timestamp AT TIME ZONE 'Asia/Manila')
-            AND s.doc_date < ((b.current_month + interval '1 month')::timestamp AT TIME ZONE 'Asia/Manila')
-          GROUP BY 1
-       )
+          FROM (SELECT 1 AS dummy) _
+          CROSS JOIN bounds b
+        ),
+        units_by_receipt AS (
+          SELECT receipt_no, sum(qty)::int AS units
+            FROM sale_items
+           GROUP BY receipt_no
+        ),
+        sales_month AS (
+          SELECT date_trunc('month', s.doc_date AT TIME ZONE 'Asia/Manila')::date AS month_start,
+                 round(sum(s.total), 2)::float8 AS revenue,
+                 count(*)::int AS receipts,
+                 COALESCE(sum(u.units), 0)::int AS units
+            FROM sales s
+            CROSS JOIN bounds b
+            LEFT JOIN units_by_receipt u ON u.receipt_no = s.receipt_no
+           WHERE s.status <> 'Voided'
+             AND s.doc_date >= b.from_date
+             AND s.doc_date <= b.to_date
+           GROUP BY 1
+        )
        SELECT to_char(m.month_start, 'YYYY-MM') AS key,
               to_char(m.month_start, 'Mon') AS month,
               COALESCE(sm.revenue, 0)::float8 AS revenue,
@@ -332,7 +423,7 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
 
     const profitQuery = query<ProfitRow>(
       sql,
-      `${allocationCtes(true)}
+      `${allocationCtes(boundsCteSql)}
        SELECT to_char(a.month_start, 'YYYY-MM') AS key,
               round(sum(a.net_revenue - (a.effective_cost * a.qty)), 2)::float8 AS gross_profit,
               bool_and(a.effective_cost IS NOT NULL) AS cost_known
@@ -343,7 +434,7 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
 
     const categoryRevenueQuery = query<CategoryRevenueRow>(
       sql,
-      `${allocationCtes(false)}
+      `${allocationCtes(boundsCteSql)}
        SELECT category,
               round(sum(net_revenue), 2)::float8 AS revenue
          FROM final_lines
@@ -353,7 +444,7 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
 
     const topProductQuery = query<TopProductRow>(
       sql,
-      `${allocationCtes(false)}
+      `${allocationCtes(boundsCteSql)}
        SELECT sku,
               name,
               category,
@@ -409,40 +500,40 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
                 ) AS is_overdue
            FROM sales s
           WHERE s.status = 'Completed'
-       )
-       SELECT round(COALESCE(sum(
-                CASE
-                  WHEN is_open AND NOT is_overdue
-                    THEN CASE WHEN balance_due > 0 THEN balance_due ELSE total END
-                  ELSE 0
-                END
-              ), 0), 2)::float8 AS unpaid_total,
-              count(*) FILTER (WHERE is_open AND NOT is_overdue)::int AS unpaid_count,
-              round(COALESCE(sum(
-                CASE
-                  WHEN is_open AND is_overdue
-                    THEN CASE WHEN balance_due > 0 THEN balance_due ELSE total END
-                  ELSE 0
-                END
-              ), 0), 2)::float8 AS overdue_total,
-              count(*) FILTER (WHERE is_open AND is_overdue)::int AS overdue_count,
-              round(COALESCE(sum(
-                CASE
-                  WHEN doc_type = 'Invoice'
-                   AND NOT is_open
-                   AND payment_status = 'Paid'
-                   AND doc_date_manila >= ((now() AT TIME ZONE 'Asia/Manila')::date - 30)
-                    THEN total
-                  ELSE 0
-                END
-              ), 0), 2)::float8 AS paid30_total,
-              count(*) FILTER (
-                WHERE doc_type = 'Invoice'
-                  AND NOT is_open
-                  AND payment_status = 'Paid'
-                  AND doc_date_manila >= ((now() AT TIME ZONE 'Asia/Manila')::date - 30)
-              )::int AS paid30_count
-         FROM classified`,
+     )
+     SELECT round(COALESCE(sum(
+              CASE
+                WHEN is_open AND NOT is_overdue
+                  THEN CASE WHEN balance_due > 0 THEN balance_due ELSE total END
+                ELSE 0
+              END
+            ), 0), 2)::float8 AS unpaid_total,
+            count(*) FILTER (WHERE is_open AND NOT is_overdue)::int AS unpaid_count,
+            round(COALESCE(sum(
+              CASE
+                WHEN is_open AND is_overdue
+                  THEN CASE WHEN balance_due > 0 THEN balance_due ELSE total END
+                ELSE 0
+              END
+            ), 0), 2)::float8 AS overdue_total,
+            count(*) FILTER (WHERE is_open AND is_overdue)::int AS overdue_count,
+            round(COALESCE(sum(
+              CASE
+                WHEN doc_type = 'Invoice'
+                 AND NOT is_open
+                 AND payment_status = 'Paid'
+                 AND doc_date_manila >= ((now() AT TIME ZONE 'Asia/Manila')::date - 30)
+                  THEN total
+                ELSE 0
+              END
+            ), 0), 2)::float8 AS paid30_total,
+            count(*) FILTER (
+              WHERE doc_type = 'Invoice'
+                AND NOT is_open
+                AND payment_status = 'Paid'
+                AND doc_date_manila >= ((now() AT TIME ZONE 'Asia/Manila')::date - 30)
+            )::int AS paid30_count
+       FROM classified`,
     );
 
     const paymentMixQuery = query<PaymentMixRow>(

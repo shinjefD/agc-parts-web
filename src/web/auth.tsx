@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { apiGet, apiPost } from "./api";
 import {
   clearAuthUser,
@@ -29,11 +29,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Sync client auth state with the server session cookie (source of truth).
   // A valid HttpOnly session restores the user even when sessionStorage is empty
   // (new tab); an expired/revoked cookie clears local state and signs out.
+  // This only runs once on mount; route changes do not re-fetch /api/auth/me.
   useEffect(() => {
     let cancelled = false;
     async function bootstrap() {
@@ -49,9 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!cancelled) {
           clearAuthUser();
           setUser(null);
-          if (location.pathname !== "/signin") {
-            navigate("/signin", { replace: true });
-          }
+          navigate("/signin", { replace: true });
         }
       } finally {
         if (!cancelled) setIsLoading(false);

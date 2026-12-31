@@ -29,62 +29,78 @@ const ENCODER_LINKS = [
 function Nav({ isAdmin }: { isAdmin: boolean }) {
   const { logout } = useAuth();
   const links = isAdmin ? ADMIN_LINKS : ENCODER_LINKS;
+  const [isOpen, setIsOpen] = React.useState(false);
 
   const handleLogout = async () => {
     await logout();
   };
 
   return (
-    <nav
-      style={{
-        background: "#0f172a",
-        borderBottom: "1px solid #334155",
-        position: "sticky",
-        top: 0,
-        zIndex: 40,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "0.75rem 1rem", flexWrap: "wrap" }}>
-        <span style={{ fontWeight: "600", color: "#f8fafc", fontSize: "1.1rem" }}>
-          AGC Parts
-        </span>
-        {links.map((link) => (
-          <NavLink
-            key={link.to}
-            to={link.to}
-            end={link.to === "/"}
-            className={({ isActive }) =>
-              isActive
-                ? "text-blue-400 font-medium"
-                : "text-slate-300 hover:text-white"
-            }
-            style={{
-              textDecoration: "none",
-              padding: "0.5rem 0.75rem",
-              borderRadius: "0.5rem",
-              fontSize: "0.9rem",
-            }}
-          >
-            {link.label}
-          </NavLink>
-        ))}
+    <nav className="shell-nav">
+      <div className="shell-nav__bar">
+        <span className="shell-nav__brand">AGC Parts</span>
+        <div className="shell-nav__links">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === "/"}
+              className={({ isActive }) =>
+                isActive
+                  ? "shell-nav__link shell-nav__link--active"
+                  : "shell-nav__link"
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </div>
         <button
           onClick={handleLogout}
-          style={{
-            marginLeft: "auto",
-            color: "#94a3b8",
-            textDecoration: "none",
-            padding: "0.5rem 0.75rem",
-            borderRadius: "0.5rem",
-            fontSize: "0.9rem",
-            border: "1px solid #334155",
-            background: "rgba(255, 255, 255, 0.05)",
-            cursor: "pointer",
-          }}
+          className="shell-nav__logout"
         >
           Sign out
         </button>
+        <button
+          className="shell-nav__menu-toggle"
+          aria-label="Toggle menu"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+          style={{ display: "none" }}
+        >
+          <span className="shell-nav__menu-icon" />
+        </button>
       </div>
+      {isOpen && (
+        <div className="shell-nav__drawer" onClick={() => setIsOpen(false)}>
+          <div className="shell-nav__drawer-panel" onClick={(e) => e.stopPropagation()}>
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === "/"}
+                className={({ isActive }) =>
+                  isActive
+                    ? "shell-nav__drawer-link shell-nav__drawer-link--active"
+                    : "shell-nav__drawer-link"
+                }
+                onClick={() => setIsOpen(false)}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleLogout();
+              }}
+              className="shell-nav__drawer-logout"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

@@ -86,3 +86,20 @@ export const stockAdjustSchema = z.object({
     .refine((v) => v >= -10000 && v <= 10000, "Quantity change within +/-10,000."),
   reason: z.string().min(3).max(160),
 });
+
+export const customerCreateSchema = z.object({
+  clientRequestId: uuidQuery,
+  name: z.string().min(2).max(100),
+  type: z.enum(["walk-in", "mechanic", "reseller"]),
+  mobile: z
+    .string()
+    .max(30)
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim() : "N/A")),
+  address: z
+    .string()
+    .max(200)
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim() : "Not provided")),
+});
+

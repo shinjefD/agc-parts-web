@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api";
 import { useAuth } from "../auth";
@@ -42,6 +42,22 @@ interface ProductsResponse {
 
 const PAGE_SIZES = [30, 50];
 
+const ALL_SORT_COLUMNS: Array<{ key: string; label: string }> = [
+  { key: "sku", label: "SKU" },
+  { key: "name", label: "Name" },
+  { key: "category", label: "Category" },
+  { key: "sellingPrice", label: "Price" },
+  { key: "quantity", label: "Qty" },
+  { key: "reorderLevel", label: "Reorder" },
+  { key: "status", label: "Status" },
+];
+
+const ADMIN_SORT_COLUMNS = [
+  ...ALL_SORT_COLUMNS,
+  { key: "costPrice", label: "Cost" },
+  { key: "margin", label: "Margin" },
+];
+
 export default function ProductsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
@@ -51,6 +67,15 @@ export default function ProductsPage() {
   const [stock, setStock] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(30);
+  const [sortBy, setSortBy] = useState("");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const allowedSorts = isAdmin
+    ? ADMIN_SORT_COLUMNS.map((c) => c.key)
+    : ALL_SORT_COLUMNS.map((c) => c.key);
+  const validSort = allowedSorts.includes(sortBy) ? sortBy : "";
 
   const params = new URLSearchParams();
   if (query) params.set("query", query);
@@ -59,6 +84,10 @@ export default function ProductsPage() {
   if (stock !== "all") params.set("stock", stock);
   params.set("page", String(page));
   params.set("pageSize", String(pageSize));
+  if (validSort) {
+    params.set("sortBy", validSort);
+    params.set("sortDir", sortDir);
+  }
 
   const queryKey = ["products", params.toString()];
 
@@ -67,10 +96,24 @@ export default function ProductsPage() {
     queryFn: () => apiGet<ProductsResponse>(`/api/products?${params.toString()}`),
   });
 
+  // Debounced search
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => setPage(1), 300);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [query]);
+
   const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
-    setPage(1);
   }, []);
+
+  const handleSort = useCallback((key: string) => {
+    if (!allowedSorts.includes(key)) return;
+    setSortDir(sortBy === key && sortDir === "asc" ? "desc" : "asc");
+    setSortBy(key);
+  }, [sortBy, sortDir, allowedSorts]);
 
   if (isLoading) {
     return (
@@ -94,6 +137,18 @@ export default function ProductsPage() {
   const rows = data?.rows ?? [];
   const total = data?.total ?? 0;
   const pageCount = data?.pageCount ?? 1;
+
+  const statusLabel = (p: Product) => {
+    if (!p.active) return "Inactive";
+    if (p.quantity <= 0) return "Out of stock";
+    if (p.quantity <= p.reorderLevel) return "Low";
+    return "In stock";
+  };
+
+  const marginPct = (p: Product) => {
+    if (!isAdmin || !p.costPrice || p.costPrice <= 0) return null;
+    return ((p.sellingPrice - p.costPrice) / p.sellingPrice) * 100;
+  };
 
   return (
     <Shell maxWidth="xl" padding="md">
@@ -173,16 +228,41 @@ export default function ProductsPage() {
         <GlassTable caption="Product catalogue">
           <GlassTableHead>
             <GlassTableRow>
-              <GlassTableHeader>SKU</GlassTableHeader>
-              <GlassTableHeader>Name</GlassTableHeader>
-              <GlassTableHeader>Category</GlassTableHeader>
-              <GlassTableHeader>Brand</GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("sku")} style={{ cursor: "pointer" }}>
+                SKU{sortBy === "sku" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("name")} style={{ cursor: "pointer" }}>
+                Name{sortBy === "name" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("category")} style={{ cursor: "pointer" }}>
+                Category{sortBy === "category" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("brand")} style={{ cursor: "pointer" }}>
+                Brand{sortBy === "brand" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
               <GlassTableHeader>Models</GlassTableHeader>
-              <GlassTableHeader>Price</GlassTableHeader>
-              <GlassTableHeader>Qty</GlassTableHeader>
-              <GlassTableHeader>Reorder</GlassTableHeader>
-              <GlassTableHeader>Status</GlassTableHeader>
-              {isAdmin && <GlassTableHeader>Cost</GlassTableHeader>}
+              <GlassTableHeader onClick={() => handleSort("sellingPrice")} style={{ cursor: "pointer" }}>
+                Price{sortBy === "sellingPrice" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("quantity")} style={{ cursor: "pointer" }}>
+                Qty{sortBy === "quantity" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("reorderLevel")} style={{ cursor: "pointer" }}>
+                Reorder{sortBy === "reorderLevel" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              <GlassTableHeader onClick={() => handleSort("status")} style={{ cursor: "pointer" }}>
+                Status{sortBy === "status" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              </GlassTableHeader>
+              {isAdmin && (
+                <>
+                  <GlassTableHeader onClick={() => handleSort("costPrice")} style={{ cursor: "pointer" }}>
+                    Cost{sortBy === "costPrice" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  </GlassTableHeader>
+                  <GlassTableHeader onClick={() => handleSort("margin")} style={{ cursor: "pointer" }}>
+                    Margin{sortBy === "margin" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  </GlassTableHeader>
+                </>
+              )}
             </GlassTableRow>
           </GlassTableHead>
           <GlassTableBody>
@@ -196,19 +276,16 @@ export default function ProductsPage() {
                 <GlassTableCell>{product.sellingPrice.toFixed(2)}</GlassTableCell>
                 <GlassTableCell>{product.quantity}</GlassTableCell>
                 <GlassTableCell>{product.reorderLevel}</GlassTableCell>
-                <GlassTableCell>
-                  {!product.active
-                    ? "Inactive"
-                    : product.quantity <= 0
-                      ? "Out of stock"
-                      : product.quantity <= product.reorderLevel
-                        ? "Low"
-                        : "In stock"}
+                <GlassTableCell style={{ color: statusLabel(product).includes("Out") ? "#dc2626" : statusLabel(product).includes("Low") ? "#ca8a04" : "inherit" }}>
+                  {statusLabel(product)}
                 </GlassTableCell>
                 {isAdmin && (
-                  <GlassTableCell>
-                    {product.costPrice?.toFixed(2) ?? "—"}
-                  </GlassTableCell>
+                  <>
+                    <GlassTableCell>{product.costPrice?.toFixed(2) ?? "—"}</GlassTableCell>
+                    <GlassTableCell>
+                      {marginPct(product) !== null ? marginPct(product)!.toFixed(1) + "%" : "—"}
+                    </GlassTableCell>
+                  </>
                 )}
               </GlassTableRow>
             ))}

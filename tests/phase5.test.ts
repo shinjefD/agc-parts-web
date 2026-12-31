@@ -814,3 +814,115 @@ describe("Phase 5 POST /api/stock/adjust", () => {
     expect(status).toBe(403);
   });
 });
+
+describe("Phase 5 POST /api/customers", () => {
+  function makeCustomerPayload(overrides: Record<string, unknown> = {}) {
+    return {
+      clientRequestId: "11111111-1111-4111-8111-111111111501",
+      name: "Test Customer",
+      type: "walk-in",
+      mobile: "0912-345-6789",
+      address: "123 Test Street",
+      ...overrides,
+    };
+  }
+
+  it("creates a customer as encoder", async () => {
+    const response = await postJson("/api/customers", makeCustomerPayload(), encoderToken);
+    expect(response.status).toBe(200);
+    expect(response.body.ok).toBe(true);
+    expect(response.body.customer.customerId).toMatch(/^CUST-\d{4}$/);
+    expect(response.body.customer.name).toBe("Test Customer");
+    expect(response.body.customer.mobile).toBe("0912-345-6789");
+    expect(response.body.customer.address).toBe("123 Test Street");
+    expect(response.body.customer.type).toBe("walk-in");
+
+    // Verify in DB
+    const rows = await query<{ id: string }>(
+      "SELECT id FROM customers WHERE id = $1",
+      [response.body.customer.customerId],
+    );
+    expect(rows.length).toBe(1);
+  });
+
+  it("creates a customer as admin", async () => {
+    const response = await postJson(
+      "/api/customers",
+      { ...makeCustomerPayload(), clientRequestId: "11111111-1111-4111-8111-111111111502", name: "Admin Customer" },
+      adminToken,
+    );
+    expect(response.status).toBe(200);
+    expect(response.body.ok).toBe(true);
+  });
+
+  it("stores mobile as N/A when blank", async () => {
+    const response = await postJson(
+      "/api/customers",
+      {
+        ...makeCustomerPayload(),
+        clientRequestId: "11111111-1111-4111-8111-111111111503",
+        name: "Mobile NA Customer",
+        mobile: "",
+      },
+      encoderToken,
+    );
+    expect(response.status).toBe(200);
+    expect(response.body.customer.mobile).toBe("N/A");
+  });
+
+  it("stores address as Not provided when blank", async () => {
+    const response = await postJson(
+      "/api/customers",
+      {
+        ...makeCustomerPayload(),
+        clientRequestId: "11111111-1111-4111-8111-111111111504",
+        name: "Address NA Customer",
+        address: "",
+      },
+      encoderToken,
+    );
+    expect(response.status).toBe(200);
+    expect(response.body.customer.address).toBe("Not provided");
+  });
+
+  it("rejects name under 2 chars", async () => {
+    const { status } = await postJson(
+      "/api/customers",
+      { ...makeCustomerPayload(), clientRequestId: "11111111-1111-4111-8111-111111111505", name: "X" },
+      encoderToken,
+    );
+    expect(status).toBe(400);
+  });
+
+  it("rejects invalid customer type", async () => {
+    const { status } = await postJson(
+      "/api/customers",
+      { ...makeCustomerPayload(), clientRequestId: "11111111-1111-4111-8111-111111111506", type: "vip" as string },
+      encoderToken,
+    );
+    expect(status).toBe(400);
+  });
+
+  it("rejects invalid mobile format", async () => {
+    const { status } = await postJson(
+      "/api/customers",
+      { ...makeCustomerPayload(), clientRequestId: "11111111-1111-4111-8111-111111111507", mobile: "abc" },
+      encoderToken,
+    );
+    expect(status).toBe(400);
+  });
+
+  it("supports idempotency: repeated request ID returns same result", async () => {
+    const idemId = "11111111-1111-4111-8111-111111111508";
+    const payload = { ...makeCustomerPayload(), clientRequestId: idemId, name: "Idem Customer" };
+
+    const response1 = await postJson("/api/customers", payload, encoderToken);
+    expect(response1.status).toBe(200);
+    const id1 = response1.body.customer.customerId;
+
+    const response2 = await postJson("/api/customers", { ...payload, name: "Different Name" }, encoderToken);
+    expect(response2.status).toBe(200);
+    expect(response2.body.customer.customerId).toBe(id1);
+    expect(response2.body.customer.name).toBe("Idem Customer");
+  });
+});
