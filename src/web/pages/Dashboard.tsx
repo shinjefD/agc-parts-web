@@ -658,11 +658,16 @@ export default function DashboardPage() {
                   fill="transparent"
                   pointerEvents="all"
                   onMouseMove={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const mx = e.clientX - rect.left;
-                    const my = e.clientY - rect.top;
-                    const dx = mx - rect.width / 2;
-                    const dy = my - rect.height / 2;
+                    const svg = e.currentTarget.ownerSVGElement;
+                    if (!svg) return;
+                    const pt = svg.createSVGPoint();
+                    pt.x = e.clientX;
+                    pt.y = e.clientY;
+                    const ctm = svg.getScreenCTM();
+                    if (!ctm) return;
+                    const svgP = pt.matrixTransform(ctm.inverse());
+                    const dx = svgP.x - 60;
+                    const dy = svgP.y - 60;
                     let angle = Math.atan2(dy, dx) * (180 / Math.PI);
                     angle = (angle + 360) % 360;
 
@@ -897,11 +902,16 @@ export default function DashboardPage() {
                   fill="transparent"
                   pointerEvents="all"
                   onMouseMove={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const mx = e.clientX - rect.left;
-                    const my = e.clientY - rect.top;
-                    const dx = mx - rect.width / 2;
-                    const dy = my - rect.height / 2;
+                    const svg = e.currentTarget.ownerSVGElement;
+                    if (!svg) return;
+                    const pt = svg.createSVGPoint();
+                    pt.x = e.clientX;
+                    pt.y = e.clientY;
+                    const ctm = svg.getScreenCTM();
+                    if (!ctm) return;
+                    const svgP = pt.matrixTransform(ctm.inverse());
+                    const dx = svgP.x - 60;
+                    const dy = svgP.y - 60;
                     let angle = Math.atan2(dy, dx) * (180 / Math.PI);
                     angle = (angle + 360) % 360;
 
