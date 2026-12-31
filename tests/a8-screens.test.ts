@@ -36,4 +36,11 @@ describe("A8 screen application", () => {
     expect(source).toContain("toLocaleString");
     expect(source).not.toMatch(/\.toFixed\(2\)/);
   });
+
+  it("stocks right-aligns numbers, labels cells and formats money as PHP", () => {
+    const source = read("pages/Stocks.tsx");
+    expect((source.match(/GlassTableCell numeric/g) ?? []).length).toBeGreaterThan(0);
+    expect((source.match(/label="/g) ?? []).length).toBeGreaterThan(0);
+    expect(source).toContain("currency: \"PHP\"");
+  });
 });

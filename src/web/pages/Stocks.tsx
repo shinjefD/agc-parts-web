@@ -44,6 +44,9 @@ interface ProductOption {
   active: boolean;
 }
 
+const money = (v: number) =>
+  v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
+
 interface DialogState {
   type: "receive" | "adjust" | null;
   sku: string;
@@ -251,7 +254,7 @@ export default function StocksPage() {
             <SkeletonTable rows={7} columns={6} />
           </>
         ) : (
-          <GlassTable caption="Stock movements ledger">
+          <GlassTable caption="Stock movements ledger" className="card-rows">
             <GlassTableHead>
               <GlassTableRow>
                 <GlassTableHeader>Date</GlassTableHeader>
@@ -267,21 +270,21 @@ export default function StocksPage() {
             <GlassTableBody>
               {rows.map((row: Movement) => (
                 <GlassTableRow key={`${row.id}-${row.dateKey}`}>
-                  <GlassTableCell>{row.date}</GlassTableCell>
-                  <GlassTableCell>{row.sku}</GlassTableCell>
-                  <GlassTableCell>{row.name}</GlassTableCell>
-                  <GlassTableCell>
+                  <GlassTableCell label="Date">{row.date}</GlassTableCell>
+                  <GlassTableCell label="SKU">{row.sku}</GlassTableCell>
+                  <GlassTableCell label="Part">{row.name}</GlassTableCell>
+                  <GlassTableCell label="Type">
                     <GlassBadge
                       tone={row.type === "Delivery" ? "info" : "warning"}
                     >
                       {row.type}
                     </GlassBadge>
                   </GlassTableCell>
-                  <GlassTableCell numeric>{row.quantity}</GlassTableCell>
-                  <GlassTableCell>{row.detail}</GlassTableCell>
-                  <GlassTableCell>{row.userName}</GlassTableCell>
+                  <GlassTableCell numeric label="Qty">{row.quantity}</GlassTableCell>
+                  <GlassTableCell label="Detail">{row.detail}</GlassTableCell>
+                  <GlassTableCell label="User">{row.userName}</GlassTableCell>
                   {isAdmin && (
-                    <GlassTableCell>
+                    <GlassTableCell label="Action">
                       <div className="row-actions">
                         <GlassButton
                           variant="secondary"
@@ -398,6 +401,14 @@ export default function StocksPage() {
                 currency="₱"
               />
             </div>
+            {receiveQty.trim() && receiveUnitCost.trim() && (
+              <div className="summary-row">
+                <span className="summary-row__label">Total cost</span>
+                <span className="summary-row__value">
+                  {money(Number(receiveQty) * Number(receiveUnitCost))}
+                </span>
+              </div>
+            )}
             <GlassInput
               label="Supplier"
               value={receiveSupplier}
