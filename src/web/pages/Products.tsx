@@ -7,6 +7,9 @@ import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
 import { GlassSelect } from "../components/GlassSelect";
 import { GlassButton } from "../components/GlassButton";
+import { GlassBadge } from "../components/GlassBadge";
+import { Pagination } from "../components/Pagination";
+import { SkeletonTable } from "../components/Skeleton";
 import {
   GlassTable,
   GlassTableHead,
@@ -58,6 +61,15 @@ const ADMIN_SORT_COLUMNS = [
   { key: "margin", label: "Margin" },
 ];
 
+function sortIndicator(active: boolean, dir: "asc" | "desc") {
+  if (!active) return null;
+  return (
+    <span className="sort-indicator" aria-hidden="true">
+      {dir === "asc" ? "▲" : "▼"}
+    </span>
+  );
+}
+
 export default function ProductsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
@@ -92,11 +104,11 @@ export default function ProductsPage() {
   const queryKey = ["products", params.toString()];
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: queryKey,
-    queryFn: () => apiGet<ProductsResponse>(`/api/products?${params.toString()}`),
+    queryKey,
+    queryFn: () =>
+      apiGet<ProductsResponse>(`/api/products?${params.toString()}`),
   });
 
-  // Debounced search
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => setPage(1), 300);
@@ -109,23 +121,30 @@ export default function ProductsPage() {
     setQuery(e.target.value);
   }, []);
 
-  const handleSort = useCallback((key: string) => {
-    if (!allowedSorts.includes(key)) return;
-    setSortDir(sortBy === key && sortDir === "asc" ? "desc" : "asc");
-    setSortBy(key);
-  }, [sortBy, sortDir, allowedSorts]);
+  const handleSort = useCallback(
+    (key: string) => {
+      if (!allowedSorts.includes(key)) return;
+      setSortDir(sortBy === key && sortDir === "asc" ? "desc" : "asc");
+      setSortBy(key);
+    },
+    [allowedSorts, sortBy, sortDir],
+  );
 
   if (isLoading) {
     return (
-      <Shell maxWidth="md" padding="md">
-        <div className="loading">Loading products…</div>
+      <Shell maxWidth="xl" padding="md">
+        <PageHeader title="Pricelist" />
+        <GlassCard padding="md">
+          <span className="sr-only">Loading products…</span>
+          <SkeletonTable rows={7} columns={6} />
+        </GlassCard>
       </Shell>
     );
   }
 
   if (error) {
     return (
-      <Shell maxWidth="md" padding="md">
+      <Shell maxWidth="xl" padding="md">
         <div className="error">Error: {(error as Error).message}</div>
         <GlassButton variant="secondary" onClick={() => refetch()}>
           Retry
@@ -145,6 +164,13 @@ export default function ProductsPage() {
     return "In stock";
   };
 
+  const statusTone = (p: Product) => {
+    if (!p.active) return "neutral" as const;
+    if (p.quantity <= 0) return "danger" as const;
+    if (p.quantity <= p.reorderLevel) return "warning" as const;
+    return "success" as const;
+  };
+
   const marginPct = (p: Product) => {
     if (!isAdmin || !p.costPrice || p.costPrice <= 0) return null;
     return ((p.sellingPrice - p.costPrice) / p.sellingPrice) * 100;
@@ -154,8 +180,13 @@ export default function ProductsPage() {
     <Shell maxWidth="xl" padding="md">
       <PageHeader
         title="Pricelist"
+        subtitle={`${total.toLocaleString("en-PH")} parts`}
         actions={
-          <GlassButton variant="secondary" onClick={() => refetch()}>
+          <GlassButton
+            variant="secondary"
+            icon="refresh"
+            onClick={() => refetch()}
+          >
             Refresh
           </GlassButton>
         }
@@ -168,6 +199,7 @@ export default function ProductsPage() {
             placeholder="SKU, name, category, brand, models…"
             value={query}
             onChange={handleSearch}
+            startIcon="search"
           />
           <GlassSelect
             label="Category"
@@ -215,6 +247,7 @@ export default function ProductsPage() {
           {!isAdmin && (
             <GlassButton
               variant="secondary"
+              icon="filter"
               onClick={() => {
                 setStock("attention");
                 setPage(1);
@@ -228,38 +261,73 @@ export default function ProductsPage() {
         <GlassTable caption="Product catalogue">
           <GlassTableHead>
             <GlassTableRow>
-              <GlassTableHeader onClick={() => handleSort("sku")} style={{ cursor: "pointer" }}>
-                SKU{sortBy === "sku" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                className="sortable"
+                onClick={() => handleSort("sku")}
+              >
+                SKU{sortIndicator(sortBy === "sku", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("name")} style={{ cursor: "pointer" }}>
-                Name{sortBy === "name" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                className="sortable"
+                onClick={() => handleSort("name")}
+              >
+                Name{sortIndicator(sortBy === "name", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("category")} style={{ cursor: "pointer" }}>
-                Category{sortBy === "category" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                className="sortable"
+                onClick={() => handleSort("category")}
+              >
+                Category{sortIndicator(sortBy === "category", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("brand")} style={{ cursor: "pointer" }}>
-                Brand{sortBy === "brand" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                className="sortable"
+                onClick={() => handleSort("brand")}
+              >
+                Brand{sortIndicator(sortBy === "brand", sortDir)}
               </GlassTableHeader>
               <GlassTableHeader>Models</GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("sellingPrice")} style={{ cursor: "pointer" }}>
-                Price{sortBy === "sellingPrice" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                numeric
+                className="sortable"
+                onClick={() => handleSort("sellingPrice")}
+              >
+                Price{sortIndicator(sortBy === "sellingPrice", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("quantity")} style={{ cursor: "pointer" }}>
-                Qty{sortBy === "quantity" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                numeric
+                className="sortable"
+                onClick={() => handleSort("quantity")}
+              >
+                Qty{sortIndicator(sortBy === "quantity", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("reorderLevel")} style={{ cursor: "pointer" }}>
-                Reorder{sortBy === "reorderLevel" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                numeric
+                className="sortable"
+                onClick={() => handleSort("reorderLevel")}
+              >
+                Reorder{sortIndicator(sortBy === "reorderLevel", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("status")} style={{ cursor: "pointer" }}>
-                Status{sortBy === "status" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                className="sortable"
+                onClick={() => handleSort("status")}
+              >
+                Status{sortIndicator(sortBy === "status", sortDir)}
               </GlassTableHeader>
               {isAdmin && (
                 <>
-                  <GlassTableHeader onClick={() => handleSort("costPrice")} style={{ cursor: "pointer" }}>
-                    Cost{sortBy === "costPrice" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  <GlassTableHeader
+                    numeric
+                    className="sortable"
+                    onClick={() => handleSort("costPrice")}
+                  >
+                    Cost{sortIndicator(sortBy === "costPrice", sortDir)}
                   </GlassTableHeader>
-                  <GlassTableHeader onClick={() => handleSort("margin")} style={{ cursor: "pointer" }}>
-                    Margin{sortBy === "margin" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  <GlassTableHeader
+                    numeric
+                    className="sortable"
+                    onClick={() => handleSort("margin")}
+                  >
+                    Margin{sortIndicator(sortBy === "margin", sortDir)}
                   </GlassTableHeader>
                 </>
               )}
@@ -273,17 +341,25 @@ export default function ProductsPage() {
                 <GlassTableCell>{product.category}</GlassTableCell>
                 <GlassTableCell>{product.brand}</GlassTableCell>
                 <GlassTableCell>{product.models}</GlassTableCell>
-                <GlassTableCell>{product.sellingPrice.toFixed(2)}</GlassTableCell>
-                <GlassTableCell>{product.quantity}</GlassTableCell>
-                <GlassTableCell>{product.reorderLevel}</GlassTableCell>
-                <GlassTableCell style={{ color: statusLabel(product).includes("Out") ? "var(--danger)" : statusLabel(product).includes("Low") ? "var(--warning)" : "inherit" }}>
-                  {statusLabel(product)}
+                <GlassTableCell numeric>
+                  {product.sellingPrice.toFixed(2)}
+                </GlassTableCell>
+                <GlassTableCell numeric>{product.quantity}</GlassTableCell>
+                <GlassTableCell numeric>{product.reorderLevel}</GlassTableCell>
+                <GlassTableCell>
+                  <GlassBadge tone={statusTone(product)}>
+                    {statusLabel(product)}
+                  </GlassBadge>
                 </GlassTableCell>
                 {isAdmin && (
                   <>
-                    <GlassTableCell>{product.costPrice?.toFixed(2) ?? "—"}</GlassTableCell>
-                    <GlassTableCell>
-                      {marginPct(product) !== null ? marginPct(product)!.toFixed(1) + "%" : "—"}
+                    <GlassTableCell numeric>
+                      {product.costPrice?.toFixed(2) ?? "—"}
+                    </GlassTableCell>
+                    <GlassTableCell numeric>
+                      {marginPct(product) !== null
+                        ? `${marginPct(product)!.toFixed(1)}%`
+                        : "—"}
                     </GlassTableCell>
                   </>
                 )}
@@ -291,49 +367,23 @@ export default function ProductsPage() {
             ))}
           </GlassTableBody>
         </GlassTable>
+        {rows.length === 0 && <div className="empty">No products found.</div>}
       </GlassCard>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
-        <div>Showing {rows.length} of {total} products</div>
-        <div>
-          <label>Page size: </label>
-          <GlassSelect
-            label="Page size"
-            value={String(pageSize)}
-            onChange={(e) => {
-              setPageSize(Number(e.target.value));
-              setPage(1);
-            }}
-          >
-            {PAGE_SIZES.map((ps) => (
-              <option key={ps} value={String(ps)}>
-                {ps}
-              </option>
-            ))}
-          </GlassSelect>
-        </div>
-        <div>
-          Page {page} of {pageCount}
-          <div className="btn-group">
-            <GlassButton
-              variant="secondary"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage(page - 1)}
-            >
-              Prev
-            </GlassButton>
-            <GlassButton
-              variant="secondary"
-              size="sm"
-              disabled={page >= pageCount}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </GlassButton>
-          </div>
-        </div>
-      </div>
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        total={total}
+        shown={rows.length}
+        pageSize={pageSize}
+        pageSizeOptions={PAGE_SIZES}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        itemLabel="products"
+      />
     </Shell>
   );
 }

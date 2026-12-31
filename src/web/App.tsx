@@ -15,6 +15,7 @@ import CustomersPage from "./pages/Customers";
 import ReceiptsPage from "./pages/Receipts";
 import InvoicesPage from "./pages/Invoices";
 import NewSalePage from "./pages/NewSale";
+import { IconSprite } from "./components/Icon";
 
 function RequireRole({
   children,
@@ -46,6 +47,7 @@ function RequireRole({
 function App() {
   return (
     <BrowserRouter>
+      <IconSprite />
       <AuthProvider>
         <Routes>
           <Route path="/signin" element={<LoginPage />} />

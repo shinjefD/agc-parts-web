@@ -5,7 +5,12 @@ import { useAuth } from "../auth";
 import { Shell } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
+import { GlassTextarea } from "../components/GlassTextarea";
 import { GlassButton } from "../components/GlassButton";
+import { GlassBadge } from "../components/GlassBadge";
+import { GlassDialog } from "../components/GlassDialog";
+import { SkeletonTable } from "../components/Skeleton";
+import { useToast } from "../components/Toast";
 import {
   GlassTable,
   GlassTableHead,
@@ -47,6 +52,7 @@ interface DialogState {
 export default function StocksPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const toast = useToast();
 
   const [dialog, setDialog] = useState<DialogState>({ type: null, sku: "" });
   const [receiveError, setReceiveError] = useState("");
@@ -64,7 +70,7 @@ export default function StocksPage() {
 
   const [products, setProducts] = useState<ProductOption[]>([]);
 
-  const { data, refetch } = useQuery<MovementsResponse>({
+  const { data, isLoading, refetch } = useQuery<MovementsResponse>({
     queryKey: ["stock-movements"],
     queryFn: () => apiGet<MovementsResponse>("/api/stock/movements"),
   });
@@ -73,39 +79,61 @@ export default function StocksPage() {
     let cancelled = false;
     async function load() {
       try {
-        const data = await apiGet<{ rows: ProductOption[] }>(
-          `/api/products?page=1&pageSize=500`
-        );
-        if (!cancelled) setProducts(data.rows);
+        const data = await apiGet<{
+          rows: Array<{
+            sku: string;
+            name: string;
+            onHand?: number;
+            quantity?: number;
+            active: boolean;
+          }>;
+        }>(`/api/products?page=1&pageSize=500`);
+        if (!cancelled) {
+          setProducts(
+            data.rows.map((p) => ({
+              sku: p.sku,
+              name: p.name,
+              onHand: Number(p.onHand ?? p.quantity ?? 0),
+              active: p.active,
+            })),
+          );
+        }
       } catch {
         // Ignore; pickers will be empty
       }
     }
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const closeDialog = () => setDialog({ type: null, sku: "" });
 
   const handleSubmitReceive = async (e: React.FormEvent) => {
     e.preventDefault();
     setReceiveError("");
     setReceiveSubmitting(true);
     try {
-      const result = await apiPost<{ id: string; qty: number; unitCost: number; supplier: string }>(
-        "/api/stock/receive",
-        {
-          clientRequestId: crypto.randomUUID(),
-          sku: receiveSku.toUpperCase(),
-          qty: Number(receiveQty),
-          unitCost: Number(receiveUnitCost),
-          supplier: receiveSupplier.trim(),
-        },
-      );
+      const result = await apiPost<{
+        id: string;
+        qty: number;
+        unitCost: number;
+        supplier: string;
+      }>("/api/stock/receive", {
+        clientRequestId: crypto.randomUUID(),
+        sku: receiveSku.toUpperCase(),
+        qty: Number(receiveQty),
+        unitCost: Number(receiveUnitCost),
+        supplier: receiveSupplier.trim(),
+      });
       if (result.id) {
-        setDialog({ type: null, sku: "" });
+        closeDialog();
         setReceiveSku("");
         setReceiveQty("");
         setReceiveUnitCost("");
         setReceiveSupplier("");
+        toast.success("Stock received.", "Delivery recorded");
         refetch();
       }
     } catch (err) {
@@ -122,20 +150,22 @@ export default function StocksPage() {
     setAdjustError("");
     setAdjustSubmitting(true);
     try {
-      const result = await apiPost<{ id: string; qtyChange: number; reason: string }>(
-        "/api/stock/adjust",
-        {
-          clientRequestId: crypto.randomUUID(),
-          sku: adjustSku.toUpperCase(),
-          qtyChange: Number(adjustQtyChange),
-          reason: adjustReason.trim(),
-        },
-      );
+      const result = await apiPost<{
+        id: string;
+        qtyChange: number;
+        reason: string;
+      }>("/api/stock/adjust", {
+        clientRequestId: crypto.randomUUID(),
+        sku: adjustSku.toUpperCase(),
+        qtyChange: Number(adjustQtyChange),
+        reason: adjustReason.trim(),
+      });
       if (result.id) {
-        setDialog({ type: null, sku: "" });
+        closeDialog();
         setAdjustSku("");
         setAdjustQtyChange("");
         setAdjustReason("");
+        toast.success("Stock adjusted.", "Adjustment recorded");
         refetch();
       }
     } catch (err) {
@@ -148,133 +178,206 @@ export default function StocksPage() {
   };
 
   const openReceive = (sku = "") => {
+    setReceiveError("");
     setReceiveSku(sku);
     setDialog({ type: "receive", sku });
   };
 
   const openAdjust = (sku = "") => {
+    setAdjustError("");
     setAdjustSku(sku);
     setDialog({ type: "adjust", sku });
   };
 
   const rows = data?.movements ?? [];
 
+  const suggestionsFor = (value: string) => {
+    const needle = value.trim().toUpperCase();
+    const matches = needle
+      ? products.filter(
+          (p) =>
+            p.sku.toUpperCase().includes(needle) ||
+            p.name.toUpperCase().includes(needle),
+        )
+      : products;
+    return matches.slice(0, 8);
+  };
+
   return (
     <Shell maxWidth="xl" padding="md">
       <PageHeader
         title="Stock Movements"
+        subtitle="Newest 80 deliveries and adjustments"
         actions={
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <>
             {isAdmin && (
               <>
-                <GlassButton variant="secondary" onClick={() => openReceive()}>
+                <GlassButton
+                  variant="primary"
+                  icon="plus"
+                  onClick={() => openReceive()}
+                >
                   Receive Stock
                 </GlassButton>
-                <GlassButton variant="secondary" onClick={() => openAdjust()}>
+                <GlassButton
+                  variant="secondary"
+                  icon="edit"
+                  onClick={() => openAdjust()}
+                >
                   Adjust Stock
                 </GlassButton>
               </>
             )}
-            <GlassButton variant="secondary" onClick={() => refetch()}>
+            <GlassButton
+              variant="secondary"
+              icon="refresh"
+              onClick={() => refetch()}
+            >
               Refresh
             </GlassButton>
-          </div>
+          </>
         }
       />
 
       <GlassCard padding="md">
-        <p className="hint">
+        <p className="hint hint--flush">
           Shows the newest 80 deliveries and adjustments.{" "}
           {!isAdmin && "Inactive part names are hidden."}
         </p>
 
-        <GlassTable caption="Stock movements ledger">
-          <GlassTableHead>
-            <GlassTableRow>
-              <GlassTableHeader>Date</GlassTableHeader>
-              <GlassTableHeader>SKU</GlassTableHeader>
-              <GlassTableHeader>Part</GlassTableHeader>
-              <GlassTableHeader>Type</GlassTableHeader>
-              <GlassTableHeader>Qty</GlassTableHeader>
-              <GlassTableHeader>Detail</GlassTableHeader>
-              <GlassTableHeader>User</GlassTableHeader>
-              {isAdmin && <GlassTableHeader>Action</GlassTableHeader>}
-            </GlassTableRow>
-          </GlassTableHead>
-          <GlassTableBody>
-            {rows.map((row: Movement) => (
-              <GlassTableRow key={`${row.id}-${row.dateKey}`}>
-                <GlassTableCell>{row.date}</GlassTableCell>
-                <GlassTableCell>{row.sku}</GlassTableCell>
-                <GlassTableCell>{row.name}</GlassTableCell>
-                <GlassTableCell>{row.type}</GlassTableCell>
-                <GlassTableCell style={{ textAlign: "right" }}>
-                  {row.quantity}
-                </GlassTableCell>
-                <GlassTableCell>{row.detail}</GlassTableCell>
-                <GlassTableCell>{row.userName}</GlassTableCell>
-                {isAdmin && (
-                  <GlassTableCell style={{ display: "flex", gap: "0.25rem" }}>
-                    <GlassButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => openAdjust(row.sku)}
-                    >
-                      Adjust
-                    </GlassButton>
-                    {row.type === "Delivery" && (
-                      <GlassButton
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => openReceive(row.sku)}
-                      >
-                        Receive
-                      </GlassButton>
-                    )}
-                  </GlassTableCell>
-                )}
+        {isLoading ? (
+          <>
+            <span className="sr-only">Loading stock movements…</span>
+            <SkeletonTable rows={7} columns={6} />
+          </>
+        ) : (
+          <GlassTable caption="Stock movements ledger">
+            <GlassTableHead>
+              <GlassTableRow>
+                <GlassTableHeader>Date</GlassTableHeader>
+                <GlassTableHeader>SKU</GlassTableHeader>
+                <GlassTableHeader>Part</GlassTableHeader>
+                <GlassTableHeader>Type</GlassTableHeader>
+                <GlassTableHeader numeric>Qty</GlassTableHeader>
+                <GlassTableHeader>Detail</GlassTableHeader>
+                <GlassTableHeader>User</GlassTableHeader>
+                {isAdmin && <GlassTableHeader>Action</GlassTableHeader>}
               </GlassTableRow>
-            ))}
-          </GlassTableBody>
-        </GlassTable>
+            </GlassTableHead>
+            <GlassTableBody>
+              {rows.map((row: Movement) => (
+                <GlassTableRow key={`${row.id}-${row.dateKey}`}>
+                  <GlassTableCell>{row.date}</GlassTableCell>
+                  <GlassTableCell>{row.sku}</GlassTableCell>
+                  <GlassTableCell>{row.name}</GlassTableCell>
+                  <GlassTableCell>
+                    <GlassBadge
+                      tone={row.type === "Delivery" ? "info" : "warning"}
+                    >
+                      {row.type}
+                    </GlassBadge>
+                  </GlassTableCell>
+                  <GlassTableCell numeric>{row.quantity}</GlassTableCell>
+                  <GlassTableCell>{row.detail}</GlassTableCell>
+                  <GlassTableCell>{row.userName}</GlassTableCell>
+                  {isAdmin && (
+                    <GlassTableCell>
+                      <div className="row-actions">
+                        <GlassButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => openAdjust(row.sku)}
+                        >
+                          Adjust
+                        </GlassButton>
+                        {row.type === "Delivery" && (
+                          <GlassButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => openReceive(row.sku)}
+                          >
+                            Receive
+                          </GlassButton>
+                        )}
+                      </div>
+                    </GlassTableCell>
+                  )}
+                </GlassTableRow>
+              ))}
+            </GlassTableBody>
+          </GlassTable>
+        )}
 
-        {rows.length === 0 && (
+        {!isLoading && rows.length === 0 && (
           <div className="empty">No stock movements.</div>
         )}
       </GlassCard>
 
-      {/* Receive Stock Dialog */}
       {dialog.type === "receive" && (
-        <div className="dialog-overlay" onClick={() => setDialog({ type: null, sku: "" })}>
-          <GlassCard padding="lg" style={{ width: "420px", maxWidth: "90vw" }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>Receive Stock</h2>
-            {receiveError && <div className="error" style={{ marginBottom: "0.75rem" }}>{receiveError}</div>}
-            <form onSubmit={handleSubmitReceive}>
-              <GlassInput
-                label="SKU"
-                value={receiveSku}
-                onChange={(e) => setReceiveSku(e.target.value.toUpperCase())}
-                required
-              />
-              {products.length > 0 && (
-                <div style={{ maxHeight: "160px", overflowY: "auto", marginBottom: "0.75rem", border: "1px solid var(--glass-border)", borderRadius: "0.375rem" }}>
-                  {products.slice(0, 8).map((p) => (
-                    <div
-                      key={p.sku}
-                      onClick={() => {
-                        setReceiveSku(p.sku);
-                        setReceiveUnitCost("");
-                      }}
-                      style={{ padding: "0.5rem 0.75rem", fontSize: "0.875rem", cursor: "pointer", borderBottom: "1px solid var(--border-subtle)" }}
-                    >
-                      <div style={{ fontWeight: "500" }}>{p.name}</div>
-                      <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>
-                        {p.sku} · On hand: {p.onHand}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+        <GlassDialog
+          title="Receive Stock"
+          subtitle="Record a supplier delivery. Cost price is unchanged."
+          icon="box"
+          size="md"
+          onClose={closeDialog}
+          closeLabel="Close receive stock dialog"
+          footer={
+            <>
+              <GlassButton
+                variant="secondary"
+                onClick={closeDialog}
+                disabled={receiveSubmitting}
+              >
+                Cancel
+              </GlassButton>
+              <GlassButton
+                type="submit"
+                form="receive-stock-form"
+                icon="plus"
+                isLoading={receiveSubmitting}
+              >
+                {receiveSubmitting ? "Receiving…" : "Receive Stock"}
+              </GlassButton>
+            </>
+          }
+        >
+          {receiveError && (
+            <div className="dialog-callout" role="alert">
+              {receiveError}
+            </div>
+          )}
+          <form
+            id="receive-stock-form"
+            onSubmit={handleSubmitReceive}
+            className="dialog-form-stack"
+          >
+            <GlassInput
+              label="SKU"
+              value={receiveSku}
+              onChange={(e) => setReceiveSku(e.target.value.toUpperCase())}
+              required
+            />
+            {receiveSku.trim() && products.length > 0 && (
+              <div className="suggestion-list" role="listbox" aria-label="Product suggestions">
+                {suggestionsFor(receiveSku).map((p) => (
+                  <button
+                    type="button"
+                    key={p.sku}
+                    className="suggestion"
+                    onClick={() => {
+                      setReceiveSku(p.sku);
+                      setReceiveUnitCost("");
+                    }}
+                  >
+                    <span className="suggestion__title">{p.name}</span>
+                    <span className="suggestion__meta">
+                      {p.sku} · On hand: {p.onHand}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="field-row field-row--2">
               <GlassInput
                 label="Quantity (1–10,000)"
                 type="number"
@@ -292,82 +395,102 @@ export default function StocksPage() {
                 value={receiveUnitCost}
                 onChange={(e) => setReceiveUnitCost(e.target.value)}
                 required
+                currency="₱"
               />
-              <GlassInput
-                label="Supplier"
-                value={receiveSupplier}
-                onChange={(e) => setReceiveSupplier(e.target.value)}
-                required
-                maxLength={100}
-              />
-              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", marginTop: "1rem" }}>
-                <GlassButton variant="secondary" onClick={() => setDialog({ type: null, sku: "" })} disabled={receiveSubmitting}>
-                  Cancel
-                </GlassButton>
-                <button type="submit" disabled={receiveSubmitting} style={{ width: "110px" }}>
-                  {receiveSubmitting ? "Receiving…" : "Receive Stock"}
-                </button>
-              </div>
-            </form>
-          </GlassCard>
-        </div>
+            </div>
+            <GlassInput
+              label="Supplier"
+              value={receiveSupplier}
+              onChange={(e) => setReceiveSupplier(e.target.value)}
+              required
+              maxLength={100}
+            />
+          </form>
+        </GlassDialog>
       )}
 
-      {/* Adjust Stock Dialog */}
       {dialog.type === "adjust" && (
-        <div className="dialog-overlay" onClick={() => setDialog({ type: null, sku: "" })}>
-          <GlassCard padding="lg" style={{ width: "420px", maxWidth: "90vw" }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>Adjust Stock</h2>
-            {adjustError && <div className="error" style={{ marginBottom: "0.75rem" }}>{adjustError}</div>}
-            <form onSubmit={handleSubmitAdjust}>
-              <GlassInput
-                label="SKU"
-                value={adjustSku}
-                onChange={(e) => setAdjustSku(e.target.value.toUpperCase())}
-                required
-              />
-              {products.length > 0 && (
-                <div style={{ maxHeight: "160px", overflowY: "auto", marginBottom: "0.75rem", border: "1px solid var(--glass-border)", borderRadius: "0.375rem" }}>
-                  {products.slice(0, 8).map((p) => (
-                    <div
-                      key={p.sku}
-                      onClick={() => setAdjustSku(p.sku)}
-                      style={{ padding: "0.5rem 0.75rem", fontSize: "0.875rem", cursor: "pointer", borderBottom: "1px solid var(--border-subtle)" }}
-                    >
-                      <div style={{ fontWeight: "500" }}>{p.name}</div>
-                      <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>
-                        {p.sku} · On hand: {p.onHand}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <GlassInput
-                label="Quantity Change (-10,000 to 10,000)"
-                type="number"
-                step="1"
-                value={adjustQtyChange}
-                onChange={(e) => setAdjustQtyChange(e.target.value)}
-                required
-              />
-              <GlassInput
-                label="Reason (3–160 chars)"
-                value={adjustReason}
-                onChange={(e) => setAdjustReason(e.target.value)}
-                required
-                maxLength={160}
-              />
-              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", marginTop: "1rem" }}>
-                <GlassButton variant="secondary" onClick={() => setDialog({ type: null, sku: "" })} disabled={adjustSubmitting}>
-                  Cancel
-                </GlassButton>
-                <button type="submit" disabled={adjustSubmitting} style={{ width: "110px" }}>
-                  {adjustSubmitting ? "Adjusting…" : "Adjust Stock"}
-                </button>
+        <GlassDialog
+          title="Adjust Stock"
+          subtitle="Use a negative number to reduce stock."
+          icon="edit"
+          tone="warning"
+          size="md"
+          onClose={closeDialog}
+          closeLabel="Close adjust stock dialog"
+          footer={
+            <>
+              <GlassButton
+                variant="secondary"
+                onClick={closeDialog}
+                disabled={adjustSubmitting}
+              >
+                Cancel
+              </GlassButton>
+              <GlassButton
+                type="submit"
+                form="adjust-stock-form"
+                icon="check"
+                isLoading={adjustSubmitting}
+              >
+                {adjustSubmitting ? "Adjusting…" : "Adjust Stock"}
+              </GlassButton>
+            </>
+          }
+        >
+          {adjustError && (
+            <div className="dialog-callout" role="alert">
+              {adjustError}
+            </div>
+          )}
+          <form
+            id="adjust-stock-form"
+            onSubmit={handleSubmitAdjust}
+            className="dialog-form-stack"
+          >
+            <GlassInput
+              label="SKU"
+              value={adjustSku}
+              onChange={(e) => setAdjustSku(e.target.value.toUpperCase())}
+              required
+            />
+            {adjustSku.trim() && products.length > 0 && (
+              <div className="suggestion-list" role="listbox" aria-label="Product suggestions">
+                {suggestionsFor(adjustSku).map((p) => (
+                  <button
+                    type="button"
+                    key={p.sku}
+                    className="suggestion"
+                    onClick={() => setAdjustSku(p.sku)}
+                  >
+                    <span className="suggestion__title">{p.name}</span>
+                    <span className="suggestion__meta">
+                      {p.sku} · On hand: {p.onHand}
+                    </span>
+                  </button>
+                ))}
               </div>
-            </form>
-          </GlassCard>
-        </div>
+            )}
+            <GlassInput
+              label="Quantity Change (-10,000 to 10,000)"
+              type="number"
+              step="1"
+              value={adjustQtyChange}
+              onChange={(e) => setAdjustQtyChange(e.target.value)}
+              required
+            />
+            <GlassTextarea
+              label="Reason (3–160 chars)"
+              hint={`${adjustReason.length}/160`}
+              value={adjustReason}
+              onChange={(e) => setAdjustReason(e.target.value)}
+              required
+              minLength={3}
+              maxLength={160}
+              rows={3}
+            />
+          </form>
+        </GlassDialog>
       )}
     </Shell>
   );

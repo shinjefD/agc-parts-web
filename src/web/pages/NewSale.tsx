@@ -6,7 +6,11 @@ import { Shell } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
 import { GlassSelect } from "../components/GlassSelect";
+import { GlassDateInput } from "../components/GlassDateInput";
 import { GlassButton } from "../components/GlassButton";
+import { GlassBadge } from "../components/GlassBadge";
+import { GlassDialog } from "../components/GlassDialog";
+import { useToast } from "../components/Toast";
 import {
   GlassTable,
   GlassTableHead,
@@ -74,10 +78,16 @@ const emptyLine: LineItem = {
   taxCode: "VAT",
 };
 
+const peso = (v: number) =>
+  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
+    v,
+  );
+
 export default function NewSalePage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const navigate = useNavigate();
+  const toast = useToast();
   const [form, setForm] = useState<SaleForm>({
     docType: "Sales Receipt",
     docNumber: "",
@@ -94,13 +104,19 @@ export default function NewSalePage() {
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [savedDoc, setSavedDoc] = useState<{ receiptNo: string; total: number; docType: string } | null>(null);
+  const [savedDoc, setSavedDoc] = useState<{
+    receiptNo: string;
+    total: number;
+    docType: string;
+  } | null>(null);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
   const [customerSearch, setCustomerSearch] = useState("");
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [quickAddName, setQuickAddName] = useState("");
-  const [quickAddType, setQuickAddType] = useState<"walk-in" | "mechanic" | "reseller">("walk-in");
+  const [quickAddType, setQuickAddType] = useState<
+    "walk-in" | "mechanic" | "reseller"
+  >("walk-in");
   const [quickAddMobile, setQuickAddMobile] = useState("");
   const [quickAddAddress, setQuickAddAddress] = useState("");
   const [quickAddError, setQuickAddError] = useState("");
@@ -108,30 +124,43 @@ export default function NewSalePage() {
 
   const today = new Date().toISOString().split("T")[0];
 
-  // Initialize dates on mount
   useEffect(() => {
     if (!form.docDate) {
       setForm((prev) => ({ ...prev, docDate: today }));
     }
     if (!form.dueDate && form.terms !== "Custom") {
-      setForm((prev) => ({ ...prev, dueDate: computeDueDate(today, prev.terms) }));
+      setForm((prev) => ({
+        ...prev,
+        dueDate: computeDueDate(today, prev.terms),
+      }));
     }
+    // Run only on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Recompute due date when terms or docDate changes
   useEffect(() => {
     if (form.terms !== "Custom" && form.docDate) {
-      setForm((prev) => ({ ...prev, dueDate: computeDueDate(prev.docDate, prev.terms) }));
+      setForm((prev) => ({
+        ...prev,
+        dueDate: computeDueDate(prev.docDate, prev.terms),
+      }));
     }
   }, [form.terms, form.docDate]);
 
   const computeDueDate = (docDate: string, terms: string): string => {
     const d = new Date(docDate + "T00:00:00");
     switch (terms) {
-      case "Net 7": d.setDate(d.getDate() + 7); break;
-      case "Net 15": d.setDate(d.getDate() + 15); break;
-      case "Net 30": d.setDate(d.getDate() + 30); break;
-      default: break;
+      case "Net 7":
+        d.setDate(d.getDate() + 7);
+        break;
+      case "Net 15":
+        d.setDate(d.getDate() + 15);
+        break;
+      case "Net 30":
+        d.setDate(d.getDate() + 30);
+        break;
+      default:
+        break;
     }
     return d.toISOString().split("T")[0];
   };
@@ -140,51 +169,74 @@ export default function NewSalePage() {
     return TERMS_BY_CUSTOMER_TYPE[customerType] ?? "Due on receipt";
   }, []);
 
-  // Load products for SKU picker
   useEffect(() => {
     let cancelled = false;
     async function loadProducts() {
       try {
-        const data = await apiGet<{ rows: Array<{ sku: string; name: string; selling_price: number }> }>(
-          `/api/products?page=1&pageSize=500`
-        );
+        const data = await apiGet<{
+          rows: Array<{
+            sku: string;
+            name: string;
+            sellingPrice?: number;
+            selling_price?: number;
+          }>;
+        }>(`/api/products?page=1&pageSize=500`);
         if (!cancelled) {
-          setProducts(data.rows.map((p) => ({
-            sku: p.sku,
-            name: p.name,
-            sellingPrice: p.selling_price,
-          })));
+          setProducts(
+            data.rows.map((p) => ({
+              sku: p.sku,
+              name: p.name,
+              sellingPrice: Number(p.sellingPrice ?? p.selling_price ?? 0),
+            })),
+          );
         }
       } catch {
         // Ignore product load errors; picker will be empty
       }
     }
     loadProducts();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Load customers for picker
   useEffect(() => {
     let cancelled = false;
     async function loadCustomers() {
       try {
-        const data = await apiGet<{ rows: Array<{ id: string; name: string; type: string; mobile: string }> }>(
-          `/api/customers?page=1&pageSize=500`
-        );
+        const data = await apiGet<{
+          rows: Array<{
+            customerId?: string;
+            id?: string;
+            name: string;
+            type: string;
+            mobile: string;
+          }>;
+        }>(`/api/customers?page=1&pageSize=500`);
         if (!cancelled) {
-          setCustomers(data.rows);
+          setCustomers(
+            data.rows.map((c) => ({
+              id: c.customerId ?? c.id ?? "",
+              name: c.name,
+              type: c.type,
+              mobile: c.mobile,
+            })),
+          );
         }
       } catch {
         // Ignore customer load errors
       }
     }
     loadCustomers();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const filteredCustomers = customers.filter((c) =>
-    c.id.toLowerCase().includes(customerSearch.toLowerCase()) ||
-    c.name.toLowerCase().includes(customerSearch.toLowerCase())
+  const filteredCustomers = customers.filter(
+    (c) =>
+      c.id.toLowerCase().includes(customerSearch.toLowerCase()) ||
+      c.name.toLowerCase().includes(customerSearch.toLowerCase()),
   );
 
   const handleLineChange = useCallback(
@@ -198,14 +250,18 @@ export default function NewSalePage() {
     [],
   );
 
-  const handleCustomerSelect = useCallback((customer: CustomerOption) => {
-    setForm((prev) => ({
-      ...prev,
-      customerId: customer.id,
-      customerName: customer.name,
-      terms: suggestTerms(customer.type),
-    }));
-  }, [suggestTerms]);
+  const handleCustomerSelect = useCallback(
+    (customer: CustomerOption) => {
+      setForm((prev) => ({
+        ...prev,
+        customerId: customer.id,
+        customerName: customer.name,
+        terms: suggestTerms(customer.type),
+      }));
+      setCustomerSearch(`${customer.name} (${customer.id})`);
+    },
+    [suggestTerms],
+  );
 
   const addLine = useCallback(() => {
     setForm((prev) => ({ ...prev, lines: [...prev.lines, { ...emptyLine }] }));
@@ -274,9 +330,12 @@ export default function NewSalePage() {
         total: result.total,
         docType: form.docType,
       });
+      toast.success(`${result.receiptNo} saved.`, "Sale completed");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not create sales document.",
+        err instanceof Error
+          ? err.message
+          : "Could not create sales document.",
       );
     } finally {
       setSubmitting(false);
@@ -288,23 +347,36 @@ export default function NewSalePage() {
     setQuickAddError("");
     setQuickAddSubmitting(true);
     try {
-      const result = await apiPost<{ ok: boolean; customer: CustomerOption }>(
-        "/api/customers",
-        {
-          clientRequestId: crypto.randomUUID(),
-          name: quickAddName.trim(),
-          type: quickAddType,
-          mobile: quickAddMobile.trim() || undefined,
-          address: quickAddAddress.trim() || undefined,
-        },
-      );
+      const result = await apiPost<{
+        ok: boolean;
+        customer: {
+          customerId?: string;
+          id?: string;
+          name: string;
+          type: string;
+          mobile: string;
+        };
+      }>("/api/customers", {
+        clientRequestId: crypto.randomUUID(),
+        name: quickAddName.trim(),
+        type: quickAddType,
+        mobile: quickAddMobile.trim() || undefined,
+        address: quickAddAddress.trim() || undefined,
+      });
       if (result.ok) {
-        setCustomers((prev) => [result.customer, ...prev]);
-        handleCustomerSelect(result.customer);
+        const created: CustomerOption = {
+          id: result.customer.customerId ?? result.customer.id ?? "",
+          name: result.customer.name,
+          type: result.customer.type,
+          mobile: result.customer.mobile,
+        };
+        setCustomers((prev) => [created, ...prev]);
+        handleCustomerSelect(created);
         setShowQuickAdd(false);
         setQuickAddName("");
         setQuickAddMobile("");
         setQuickAddAddress("");
+        toast.success("Customer added and selected.", "Customer created");
       }
     } catch (err) {
       setQuickAddError(
@@ -336,6 +408,7 @@ export default function NewSalePage() {
 
   const resetSale = () => {
     setSavedDoc(null);
+    setCustomerSearch("");
     setForm((prev) => ({
       ...prev,
       docNumber: "",
@@ -352,55 +425,68 @@ export default function NewSalePage() {
       {savedDoc ? (
         <>
           <PageHeader title="Sale Saved" />
-          <div style={{ textAlign: "center", padding: "2rem 0" }}>
-            <GlassCard padding="lg">
-              <h2 style={{ margin: "0 0 1rem", fontSize: "1.25rem" }}>
-                {savedDoc.docType} Saved
-              </h2>
-              <p style={{ fontSize: "1.125rem", color: "var(--text-3)", margin: "0 0 1.5rem" }}>
-                Receipt <strong>{savedDoc.receiptNo}</strong> — Total:
-                <strong style={{ fontSize: "1.5rem" }}>{new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(savedDoc.total)}</strong>
-              </p>
-              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center", flexWrap: "wrap" }}>
-                <GlassButton onClick={() => window.print()}>
-                  Print / PDF
-                </GlassButton>
-                <GlassButton variant="secondary" onClick={resetSale}>
-                  Start New Sale
-                </GlassButton>
-                {isAdmin && (
-                  <GlassButton variant="secondary" onClick={() => {
+          <GlassCard padding="lg" className="saved-sale-card">
+            <span className="saved-sale-icon" aria-hidden="true">
+              ✓
+            </span>
+            <h2 className="saved-sale-title">{savedDoc.docType} Saved</h2>
+            <p className="saved-sale-meta">
+              Receipt <strong>{savedDoc.receiptNo}</strong>
+            </p>
+            <div className="saved-sale-total">{peso(savedDoc.total)}</div>
+            <div className="saved-sale-actions">
+              <GlassButton icon="print" onClick={() => window.print()}>
+                Print / PDF
+              </GlassButton>
+              <GlassButton variant="secondary" onClick={resetSale}>
+                Start New Sale
+              </GlassButton>
+              {isAdmin && (
+                <GlassButton
+                  variant="secondary"
+                  onClick={() => {
                     setSavedDoc(null);
                     navigate(`/receipts`);
-                  }}>
-                    View in Receipts
-                  </GlassButton>
-                )}
-              </div>
-            </GlassCard>
-          </div>
+                  }}
+                >
+                  View in Receipts
+                </GlassButton>
+              )}
+            </div>
+          </GlassCard>
         </>
       ) : (
         <>
           <PageHeader
             title="New Sale"
+            subtitle="Sales receipt or invoice · lines and totals are checked on save"
             actions={
-              <GlassButton variant="secondary" onClick={() => navigate("/receipts")}>
+              <GlassButton
+                variant="secondary"
+                onClick={() => navigate("/receipts")}
+              >
                 Back to Receipts
               </GlassButton>
             }
           />
 
-          {error && <div className="error">{error}</div>}
+          {error && (
+            <div className="dialog-callout" role="alert">
+              {error}
+            </div>
+          )}
 
           <GlassCard padding="lg">
-            <form onSubmit={handleSubmit}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <form onSubmit={handleSubmit} className="sale-form">
+              <div className="field-row field-row--2">
                 <GlassSelect
                   label="Document Type"
                   value={form.docType}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, docType: e.target.value as "Sales Receipt" | "Invoice" }))
+                    setForm((prev) => ({
+                      ...prev,
+                      docType: e.target.value as "Sales Receipt" | "Invoice",
+                    }))
                   }
                 >
                   {DOC_TYPES.map((dt) => (
@@ -413,71 +499,64 @@ export default function NewSalePage() {
                   label="Document Number (optional)"
                   value={form.docNumber}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, docNumber: e.target.value }))
+                    setForm((prev) => ({
+                      ...prev,
+                      docNumber: e.target.value,
+                    }))
                   }
                   maxLength={40}
+                  placeholder="Defaults to receipt number"
                 />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
-                <div style={{ position: "relative" }}>
-                  <label style={{ display: "block", fontSize: "0.875rem", color: "var(--text-3)", marginBottom: "0.25rem" }}>Customer</label>
-                  <input
-                    type="text"
+              <div className="field-row field-row--2">
+                <div className="customer-picker">
+                  <GlassInput
+                    label="Customer"
                     value={customerSearch}
-                    onChange={(e) => setCustomerSearch(e.target.value)}
-                    placeholder="Search customer (e.g. WALK-IN, CUST-0001)"
-                    style={{
-                      width: "100%",
-                      padding: "0.5rem 0.75rem",
-                      fontSize: "0.875rem",
-                      border: "1px solid var(--border)",
-                      borderRadius: "0.5rem",
-                      background: "var(--input-bg)",
+                    onChange={(e) => {
+                      setCustomerSearch(e.target.value);
+                      setForm((prev) => ({
+                        ...prev,
+                        customerId: "",
+                        customerName: "",
+                      }));
                     }}
+                    placeholder="Search customer (e.g. WALK-IN, CUST-0001)"
+                    startIcon="search"
+                    helper={
+                      form.customerName
+                        ? `Selected: ${form.customerName}`
+                        : "Leave blank for WALK-IN."
+                    }
                   />
                   {filteredCustomers.length > 0 && customerSearch.trim() && (
-                    <div style={{
-                      position: "absolute",
-                      top: "100%",
-                      left: 0,
-                      right: 0,
-                      background: "var(--popover-bg)",
-                      border: "1px solid var(--border)",
-                      borderTop: "none",
-                      borderRadius: "0 0 0.5rem 0.5rem",
-                      zIndex: 50,
-                      maxHeight: "200px",
-                      overflowY: "auto",
-                    }}>
+                    <div
+                      className="popover suggestion-list"
+                      role="listbox"
+                      aria-label="Customer suggestions"
+                    >
                       {filteredCustomers.slice(0, 8).map((c) => (
-                        <div
+                        <button
+                          type="button"
                           key={c.id}
+                          className="suggestion"
                           onClick={() => handleCustomerSelect(c)}
-                          style={{
-                            padding: "0.5rem 0.75rem",
-                            fontSize: "0.875rem",
-                            cursor: "pointer",
-                            borderBottom: "1px solid var(--border-subtle)",
-                          }}
                         >
-                          <div style={{ fontWeight: "500" }}>{c.name}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>
+                          <span className="suggestion__title">{c.name}</span>
+                          <span className="suggestion__meta">
                             {c.id} · {c.type}
-                          </div>
-                        </div>
+                          </span>
+                        </button>
                       ))}
                     </div>
                   )}
                   <GlassButton
-                    variant="secondary"
+                    variant="ghost"
                     size="sm"
+                    icon="plus"
+                    className="customer-picker__add"
                     onClick={() => setShowQuickAdd(true)}
-                    style={{
-                      marginTop: "0.5rem",
-                      fontSize: "0.75rem",
-                      padding: "0.25rem 0.75rem",
-                    }}
                   >
                     Quick-Add Customer
                   </GlassButton>
@@ -486,7 +565,7 @@ export default function NewSalePage() {
                   label="Terms"
                   value={form.terms}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, terms: e.target.value as string }))
+                    setForm((prev) => ({ ...prev, terms: e.target.value }))
                   }
                 >
                   {TERMS.map((t) => (
@@ -497,18 +576,16 @@ export default function NewSalePage() {
                 </GlassSelect>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
-                <GlassInput
+              <div className="field-row field-row--2">
+                <GlassDateInput
                   label="Document Date"
-                  type="date"
                   value={form.docDate}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, docDate: e.target.value }))
                   }
                 />
-                <GlassInput
+                <GlassDateInput
                   label="Due Date"
-                  type="date"
                   value={form.dueDate}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, dueDate: e.target.value }))
@@ -516,12 +593,15 @@ export default function NewSalePage() {
                 />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
+              <div className="field-row field-row--2">
                 <GlassSelect
                   label="Tax Mode"
                   value={form.taxMode}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, taxMode: e.target.value as "Non-VAT" | "VAT" }))
+                    setForm((prev) => ({
+                      ...prev,
+                      taxMode: e.target.value as "Non-VAT" | "VAT",
+                    }))
                   }
                 >
                   <option value="Non-VAT">Non-VAT</option>
@@ -531,7 +611,10 @@ export default function NewSalePage() {
                   label="Discount Type"
                   value={form.discountType}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, discountType: e.target.value as "amount" | "percent" }))
+                    setForm((prev) => ({
+                      ...prev,
+                      discountType: e.target.value as "amount" | "percent",
+                    }))
                   }
                 >
                   <option value="amount">Amount (PHP)</option>
@@ -539,7 +622,7 @@ export default function NewSalePage() {
                 </GlassSelect>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
+              <div className="field-row field-row--2">
                 <GlassInput
                   label="Discount Value"
                   type="number"
@@ -547,7 +630,10 @@ export default function NewSalePage() {
                   step="0.01"
                   value={form.discountValue}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, discountValue: Number(e.target.value) || 0 }))
+                    setForm((prev) => ({
+                      ...prev,
+                      discountValue: Number(e.target.value) || 0,
+                    }))
                   }
                 />
                 {form.docType === "Sales Receipt" && (
@@ -555,7 +641,10 @@ export default function NewSalePage() {
                     label="Payment Method"
                     value={form.paymentMethod}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, paymentMethod: e.target.value as string }))
+                      setForm((prev) => ({
+                        ...prev,
+                        paymentMethod: e.target.value,
+                      }))
                     }
                   >
                     {PAYMENT_METHODS.map((pm) => (
@@ -567,16 +656,23 @@ export default function NewSalePage() {
                 )}
               </div>
 
-              <div style={{ marginTop: "1rem" }}>
-                <h3>Line Items</h3>
+              <div className="sale-lines">
+                <div className="sale-lines__head">
+                  <h3 className="dialog-section-title">Line Items</h3>
+                  <GlassBadge tone="neutral" plain>
+                    {form.lines.length} / 40 lines
+                  </GlassBadge>
+                </div>
                 <GlassTable caption="Sale line items">
                   <GlassTableHead>
                     <GlassTableRow>
-                      <GlassTableHeader>SKU</GlassTableHeader>
+                      <GlassTableHeader>SKU / Qty</GlassTableHeader>
                       <GlassTableHeader>Product Name</GlassTableHeader>
-                      {isAdmin && <GlassTableHeader>Unit Price</GlassTableHeader>}
+                      {isAdmin && (
+                        <GlassTableHeader numeric>Unit Price</GlassTableHeader>
+                      )}
                       <GlassTableHeader>Tax Code</GlassTableHeader>
-                      <GlassTableHeader>Line Total</GlassTableHeader>
+                      <GlassTableHeader numeric>Line Total</GlassTableHeader>
                       <GlassTableHeader>Action</GlassTableHeader>
                     </GlassTableRow>
                   </GlassTableHead>
@@ -584,48 +680,68 @@ export default function NewSalePage() {
                     {form.lines.map((line, index) => (
                       <GlassTableRow key={index}>
                         <GlassTableCell>
-                          <GlassInput
-                            value={line.sku}
-                            onChange={(e) => {
-                              const val = e.target.value.toUpperCase();
-                              handleLineChange(index, "sku", val);
-                              const match = products.find((p) => p.sku === val);
-                              if (match) {
-                                handleLineChange(index, "name", match.name);
-                                handleLineChange(index, "description", match.name);
-                                if (!isAdmin) {
-                                  handleLineChange(index, "unitPrice", match.sellingPrice);
+                          <div className="line-qty-group">
+                            <GlassInput
+                              aria-label={`Line ${index + 1} SKU`}
+                              className="sale-line-field"
+                              value={line.sku}
+                              onChange={(e) => {
+                                const val = e.target.value.toUpperCase();
+                                handleLineChange(index, "sku", val);
+                                const match = products.find(
+                                  (p) => p.sku === val,
+                                );
+                                if (match) {
+                                  handleLineChange(index, "name", match.name);
+                                  handleLineChange(
+                                    index,
+                                    "description",
+                                    match.name,
+                                  );
+                                  if (!isAdmin) {
+                                    handleLineChange(
+                                      index,
+                                      "unitPrice",
+                                      match.sellingPrice,
+                                    );
+                                  }
                                 }
+                              }}
+                              placeholder="SKU"
+                            />
+                            <GlassInput
+                              aria-label={`Line ${index + 1} quantity`}
+                              className="sale-line-field sale-line-field--qty"
+                              type="number"
+                              min="1"
+                              max="10000"
+                              value={line.qty}
+                              onChange={(e) =>
+                                handleLineChange(
+                                  index,
+                                  "qty",
+                                  Number(e.target.value) || 1,
+                                )
                               }
-                            }}
-                            label=""
-                          />
+                            />
+                          </div>
                         </GlassTableCell>
                         <GlassTableCell>
                           <GlassInput
+                            aria-label={`Line ${index + 1} product name`}
+                            className="sale-line-field"
                             value={line.name}
                             onChange={(e) =>
                               handleLineChange(index, "name", e.target.value)
                             }
-                            label=""
                             placeholder="Product name"
                           />
                         </GlassTableCell>
-                        <GlassTableCell>
-                          <GlassInput
-                            type="number"
-                            min="1"
-                            max="10000"
-                            value={line.qty}
-                            onChange={(e) =>
-                              handleLineChange(index, "qty", Number(e.target.value) || 1)
-                            }
-                            label=""
-                          />
-                        </GlassTableCell>
                         {isAdmin && (
-                          <GlassTableCell>
+                          <GlassTableCell numeric>
                             <GlassInput
+                              aria-label={`Line ${index + 1} unit price`}
+                              className="sale-line-field"
                               type="number"
                               min="0.01"
                               max="1000000"
@@ -638,25 +754,21 @@ export default function NewSalePage() {
                                   Number(e.target.value) || 0,
                                 )
                               }
-                              label=""
                               placeholder="Catalog price"
                             />
                           </GlassTableCell>
                         )}
-                        {!isAdmin && line.unitPrice !== undefined && (
-                          <GlassTableCell>
-                            <span style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>
-                              {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(line.unitPrice)}
-                            </span>
-                          </GlassTableCell>
-                        )}
                         <GlassTableCell>
                           <GlassSelect
+                            aria-label={`Line ${index + 1} tax code`}
                             value={line.taxCode}
                             onChange={(e) =>
-                              handleLineChange(index, "taxCode", e.target.value as "VAT" | "Exempt")
+                              handleLineChange(
+                                index,
+                                "taxCode",
+                                e.target.value as "VAT" | "Exempt",
+                              )
                             }
-                            label=""
                           >
                             {TAX_CODES.map((tc) => (
                               <option key={tc} value={tc}>
@@ -665,13 +777,15 @@ export default function NewSalePage() {
                             ))}
                           </GlassSelect>
                         </GlassTableCell>
-                        <GlassTableCell style={{ textAlign: "right" }}>
+                        <GlassTableCell numeric>
                           {(line.qty * (line.unitPrice ?? 0)).toFixed(2)}
                         </GlassTableCell>
-                        <GlassTableCell style={{ textAlign: "center" }}>
+                        <GlassTableCell>
                           <GlassButton
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
+                            icon="trash"
+                            aria-label={`Remove line ${index + 1}`}
                             onClick={() => removeLine(index)}
                             disabled={form.lines.length === 1}
                           >
@@ -682,87 +796,131 @@ export default function NewSalePage() {
                     ))}
                   </GlassTableBody>
                 </GlassTable>
+                <div className="dialog-inline-actions">
+                  <GlassButton
+                    variant="secondary"
+                    size="sm"
+                    icon="plus"
+                    onClick={addLine}
+                  >
+                    Add Line
+                  </GlassButton>
+                </div>
+              </div>
+
+              <div className="summary-box summary-box--right">
+                <div className="summary-row">
+                  <span className="summary-row__label">Subtotal</span>
+                  <span className="summary-row__value">{peso(subtotal)}</span>
+                </div>
+                <div className="summary-row">
+                  <span className="summary-row__label">Discount</span>
+                  <span className="summary-row__value">
+                    − {peso(discountAmount)}
+                  </span>
+                </div>
+                <div className="summary-row">
+                  <span className="summary-row__label">VAT (12%)</span>
+                  <span className="summary-row__value">{peso(taxAmount)}</span>
+                </div>
+                <div className="summary-row summary-row--total">
+                  <span className="summary-row__label">Total</span>
+                  <span className="summary-row__value">{peso(total)}</span>
+                </div>
+                <p className="summary-note">
+                  Demo tax calculation — not a BIR-compliant invoice.
+                </p>
+              </div>
+
+              <div className="sale-actions">
                 <GlassButton
-                  variant="secondary"
-                  size="sm"
-                  onClick={addLine}
-                  style={{ marginTop: "0.5rem" }}
+                  type="submit"
+                  size="lg"
+                  icon="check"
+                  isLoading={submitting}
                 >
-                  Add Line
+                  {submitting ? "Saving…" : "Save Sale"}
                 </GlassButton>
               </div>
-
-              <div style={{ marginTop: "1rem", fontSize: "0.875rem", color: "var(--text-3)", display: "grid", gridTemplateColumns: "1fr auto", gap: "0.5rem" }}>
-                <div>Subtotal: <span style={{ fontWeight: "600" }}>{subtotal.toFixed(2)} PHP</span></div>
-                <div style={{ textAlign: "right" }}>
-                  Discount: {discountAmount.toFixed(2)} PHP
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  VAT (12%): {taxAmount.toFixed(2)} PHP
-                </div>
-                <div style={{ textAlign: "right", fontWeight: "600", fontSize: "1rem" }}>
-                  Total: {total.toFixed(2)} PHP
-                </div>
-              </div>
-
-              <button type="submit" disabled={submitting} style={{ marginTop: "1rem" }}>
-                {submitting ? "Saving…" : "Save Sale"}
-              </button>
             </form>
           </GlassCard>
         </>
       )}
+
       {showQuickAdd && (
-        <div style={{
-          position: "fixed",
-          inset: 0,
-          background: "var(--overlay-scrim)",
-          zIndex: 100,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}>
-          <GlassCard padding="lg" style={{ width: "400px", maxWidth: "90vw", background: "var(--surface-dialog)" }}>
-            <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>Add Customer</h2>
-            {quickAddError && <div className="error" style={{ marginBottom: "0.75rem" }}>{quickAddError}</div>}
-            <form onSubmit={handleQuickAddSubmit}>
-              <GlassInput
-                label="Name (required)"
-                value={quickAddName}
-                onChange={(e) => setQuickAddName(e.target.value)}
-                required
-              />
-              <GlassSelect
-                label="Type"
-                value={quickAddType}
-                onChange={(e) => setQuickAddType(e.target.value as "walk-in" | "mechanic" | "reseller")}
+        <GlassDialog
+          title="Add Customer"
+          subtitle="Quickly add a customer and select them on this sale."
+          icon="users"
+          size="md"
+          onClose={() => setShowQuickAdd(false)}
+          closeLabel="Close quick-add customer dialog"
+          footer={
+            <>
+              <GlassButton
+                variant="secondary"
+                onClick={() => setShowQuickAdd(false)}
+                disabled={quickAddSubmitting}
               >
-                <option value="walk-in">Walk-in</option>
-                <option value="mechanic">Mechanic</option>
-                <option value="reseller">Reseller</option>
-              </GlassSelect>
-              <GlassInput
-                label="Mobile (optional)"
-                value={quickAddMobile}
-                onChange={(e) => setQuickAddMobile(e.target.value)}
-                placeholder="0912-345-6789"
-              />
-              <GlassInput
-                label="Address (optional)"
-                value={quickAddAddress}
-                onChange={(e) => setQuickAddAddress(e.target.value)}
-              />
-              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", marginTop: "1rem" }}>
-                <GlassButton variant="secondary" onClick={() => setShowQuickAdd(false)} disabled={quickAddSubmitting}>
-                  Cancel
-                </GlassButton>
-                <button type="submit" disabled={quickAddSubmitting} style={{ width: "100px" }}>
-                  {quickAddSubmitting ? "Saving…" : "Create Customer"}
-                </button>
-              </div>
-            </form>
-          </GlassCard>
-        </div>
+                Cancel
+              </GlassButton>
+              <GlassButton
+                type="submit"
+                form="quick-add-customer-form"
+                icon="plus"
+                isLoading={quickAddSubmitting}
+              >
+                {quickAddSubmitting ? "Saving…" : "Create Customer"}
+              </GlassButton>
+            </>
+          }
+        >
+          {quickAddError && (
+            <div className="dialog-callout" role="alert">
+              {quickAddError}
+            </div>
+          )}
+          <form
+            id="quick-add-customer-form"
+            onSubmit={handleQuickAddSubmit}
+            className="dialog-form-stack"
+          >
+            <GlassInput
+              label="Name (2–100 chars)"
+              value={quickAddName}
+              onChange={(e) => setQuickAddName(e.target.value)}
+              required
+              minLength={2}
+              maxLength={100}
+            />
+            <GlassSelect
+              label="Type"
+              value={quickAddType}
+              onChange={(e) =>
+                setQuickAddType(
+                  e.target.value as "walk-in" | "mechanic" | "reseller",
+                )
+              }
+            >
+              <option value="walk-in">Walk-in</option>
+              <option value="mechanic">Mechanic</option>
+              <option value="reseller">Reseller</option>
+            </GlassSelect>
+            <GlassInput
+              label="Mobile (optional, 7–30 chars)"
+              value={quickAddMobile}
+              onChange={(e) => setQuickAddMobile(e.target.value)}
+              placeholder="0912-345-6789"
+              maxLength={30}
+            />
+            <GlassInput
+              label="Address (optional, max 200 chars)"
+              value={quickAddAddress}
+              onChange={(e) => setQuickAddAddress(e.target.value)}
+              maxLength={200}
+            />
+          </form>
+        </GlassDialog>
       )}
     </Shell>
   );

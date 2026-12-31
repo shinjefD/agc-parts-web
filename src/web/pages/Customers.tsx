@@ -7,6 +7,12 @@ import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
 import { GlassSelect } from "../components/GlassSelect";
 import { GlassButton } from "../components/GlassButton";
+import { GlassBadge } from "../components/GlassBadge";
+import { GlassCheckbox } from "../components/GlassCheckbox";
+import { GlassDialog } from "../components/GlassDialog";
+import { Pagination } from "../components/Pagination";
+import { SkeletonTable } from "../components/Skeleton";
+import { useToast } from "../components/Toast";
 import {
   GlassTable,
   GlassTableHead,
@@ -88,9 +94,19 @@ const ADMIN_SORT_COLUMNS = [
   { key: "lastPurchase", label: "Last Purchase" },
 ];
 
+function sortIndicator(active: boolean, dir: "asc" | "desc") {
+  if (!active) return null;
+  return (
+    <span className="sort-indicator" aria-hidden="true">
+      {dir === "asc" ? "▲" : "▼"}
+    </span>
+  );
+}
+
 export default function CustomersPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const toast = useToast();
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [hideWalkIn, setHideWalkIn] = useState(false);
@@ -98,6 +114,23 @@ export default function CustomersPage() {
   const [pageSize, setPageSize] = useState(30);
   const [sortBy, setSortBy] = useState("");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+
+  const [newCustomerOpen, setNewCustomerOpen] = useState(false);
+  const [newCustomerError, setNewCustomerError] = useState("");
+  const [newCustomerSubmitting, setNewCustomerSubmitting] = useState(false);
+  const [ncName, setNcName] = useState("");
+  const [ncType, setNcType] = useState<"walk-in" | "mechanic" | "reseller">(
+    "walk-in",
+  );
+  const [ncMobile, setNcMobile] = useState("");
+  const [ncAddress, setNcAddress] = useState("");
+
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyCustomer, setHistoryCustomer] = useState<CustomerRow | null>(
+    null,
+  );
+  const [historyData, setHistoryData] = useState<HistoryResponse | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -121,10 +154,11 @@ export default function CustomersPage() {
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey,
-    queryFn: () => apiGet<CustomersResponse>(`/api/customers?${params.toString()}`),
+    queryFn: () =>
+      apiGet<CustomersResponse>(`/api/customers?${params.toString()}`),
   });
 
-  // Debounced search: only trigger fetch after user stops typing
+  // Debounced search: only reset to page 1 after the user stops typing.
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
@@ -135,51 +169,21 @@ export default function CustomersPage() {
     };
   }, [query]);
 
-  const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  }, []);
+  const handleSearch = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setQuery(e.target.value);
+    },
+    [],
+  );
 
-  const handleSort = useCallback((key: string) => {
-    if (!allowedSorts.includes(key)) return;
-    setSortDir(sortBy === key && sortDir === "asc" ? "desc" : "asc");
-    setSortBy(key);
-  }, [sortBy, sortDir, allowedSorts]);
-
-  if (isLoading) {
-    return (
-      <Shell maxWidth="md" padding="md">
-        <div className="loading">Loading customers…</div>
-      </Shell>
-    );
-  }
-
-  if (error) {
-    return (
-      <Shell maxWidth="md" padding="md">
-        <div className="error">Error: {(error as Error).message}</div>
-        <GlassButton variant="secondary" onClick={() => refetch()}>
-          Retry
-        </GlassButton>
-      </Shell>
-    );
-  }
-
-  const rows = data?.rows ?? [];
-  const total = data?.total ?? 0;
-  const pageCount = data?.pageCount ?? 1;
-
-  const [newCustomerOpen, setNewCustomerOpen] = useState(false);
-  const [newCustomerError, setNewCustomerError] = useState("");
-  const [newCustomerSubmitting, setNewCustomerSubmitting] = useState(false);
-  const [ncName, setNcName] = useState("");
-  const [ncType, setNcType] = useState<"walk-in" | "mechanic" | "reseller">("walk-in");
-  const [ncMobile, setNcMobile] = useState("");
-  const [ncAddress, setNcAddress] = useState("");
-
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [historyCustomer, setHistoryCustomer] = useState<CustomerRow | null>(null);
-  const [historyData, setHistoryData] = useState<HistoryResponse | null>(null);
-  const [historyLoading, setHistoryLoading] = useState(false);
+  const handleSort = useCallback(
+    (key: string) => {
+      if (!allowedSorts.includes(key)) return;
+      setSortDir(sortBy === key && sortDir === "asc" ? "desc" : "asc");
+      setSortBy(key);
+    },
+    [allowedSorts, sortBy, sortDir],
+  );
 
   const handleNewCustomerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,6 +205,7 @@ export default function CustomersPage() {
         setNcName("");
         setNcMobile("");
         setNcAddress("");
+        toast.success("Customer added.", "Customer created");
         refetch();
       }
     } catch (err) {
@@ -219,34 +224,71 @@ export default function CustomersPage() {
     setHistoryOpen(true);
     try {
       const data = await apiGet<HistoryResponse>(
-        `/api/customers/${customer.customerId}/history`
+        `/api/customers/${customer.customerId}/history`,
       );
       setHistoryData(data);
-    } catch {
-      // Ignore
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not load history.",
+        "Purchase history",
+      );
     } finally {
       setHistoryLoading(false);
     }
   };
 
-  const money = (v: number) => v.toLocaleString("en-PH", {
-    style: "currency",
-    currency: "PHP",
-  });
+  const money = (v: number) =>
+    v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
+
+  if (isLoading) {
+    return (
+      <Shell maxWidth="xl" padding="md">
+        <PageHeader title="Customers" />
+        <GlassCard padding="md">
+          <span className="sr-only">Loading customers…</span>
+          <SkeletonTable rows={7} columns={6} />
+        </GlassCard>
+      </Shell>
+    );
+  }
+
+  if (error) {
+    return (
+      <Shell maxWidth="xl" padding="md">
+        <div className="error">Error: {(error as Error).message}</div>
+        <GlassButton variant="secondary" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
+    );
+  }
+
+  const rows = data?.rows ?? [];
+  const total = data?.total ?? 0;
+  const pageCount = data?.pageCount ?? 1;
 
   return (
     <Shell maxWidth="xl" padding="md">
       <PageHeader
         title="Customers"
+        subtitle={`${total} customers`}
         actions={
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <GlassButton variant="secondary" onClick={() => setNewCustomerOpen(true)}>
+          <>
+            <GlassButton
+              variant="primary"
+              icon="plus"
+              onClick={() => setNewCustomerOpen(true)}
+            >
               New Customer
             </GlassButton>
-            <GlassButton variant="secondary" onClick={() => refetch()}>
+            <GlassButton
+              variant="secondary"
+              icon="refresh"
+              onClick={() => refetch()}
+            >
               Refresh
             </GlassButton>
-          </div>
+          </>
         }
       />
 
@@ -257,6 +299,7 @@ export default function CustomersPage() {
             placeholder="Customer ID, name, mobile, address, type…"
             value={query}
             onChange={handleSearch}
+            startIcon="search"
           />
           <GlassSelect
             label="Type"
@@ -271,46 +314,74 @@ export default function CustomersPage() {
             <option value="mechanic">Mechanic</option>
             <option value="reseller">Reseller</option>
           </GlassSelect>
-          <label style={{ display: "flex", alignItems: "center", gap: "0.25rem", marginBottom: "0" }}>
-            <input
-              type="checkbox"
-              checked={hideWalkIn}
-              onChange={(e) => { setHideWalkIn(e.target.checked); setPage(1); }}
-            />
-            Hide walk-in
-          </label>
+          <GlassCheckbox
+            label="Hide walk-in"
+            checked={hideWalkIn}
+            onChange={(e) => {
+              setHideWalkIn(e.target.checked);
+              setPage(1);
+            }}
+          />
         </div>
 
         <GlassTable caption="Customer list">
           <GlassTableHead>
             <GlassTableRow>
-              <GlassTableHeader onClick={() => handleSort("customer")} style={{ cursor: "pointer" }}>
-                Customer ID{sortBy === "customer" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                onClick={() => handleSort("customer")}
+                className="sortable"
+              >
+                Customer ID{sortIndicator(sortBy === "customer", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("customer")} style={{ cursor: "pointer" }}>
-                Name{sortBy === "customer" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                onClick={() => handleSort("customer")}
+                className="sortable"
+              >
+                Name{sortIndicator(sortBy === "customer", sortDir)}
               </GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("contact")} style={{ cursor: "pointer" }}>
-                Mobile{sortBy === "contact" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                onClick={() => handleSort("contact")}
+                className="sortable"
+              >
+                Mobile{sortIndicator(sortBy === "contact", sortDir)}
               </GlassTableHeader>
               <GlassTableHeader>Address</GlassTableHeader>
-              <GlassTableHeader onClick={() => handleSort("type")} style={{ cursor: "pointer" }}>
-                Type{sortBy === "type" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+              <GlassTableHeader
+                onClick={() => handleSort("type")}
+                className="sortable"
+              >
+                Type{sortIndicator(sortBy === "type", sortDir)}
               </GlassTableHeader>
               <GlassTableHeader>Date Added</GlassTableHeader>
               {isAdmin && (
                 <>
-                  <GlassTableHeader onClick={() => handleSort("receipts")} style={{ cursor: "pointer" }}>
-                    Receipts{sortBy === "receipts" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  <GlassTableHeader
+                    numeric
+                    onClick={() => handleSort("receipts")}
+                    className="sortable"
+                  >
+                    Receipts{sortIndicator(sortBy === "receipts", sortDir)}
                   </GlassTableHeader>
-                  <GlassTableHeader onClick={() => handleSort("spent")} style={{ cursor: "pointer" }}>
-                    Total Spent{sortBy === "spent" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  <GlassTableHeader
+                    numeric
+                    onClick={() => handleSort("spent")}
+                    className="sortable"
+                  >
+                    Total Spent{sortIndicator(sortBy === "spent", sortDir)}
                   </GlassTableHeader>
-                  <GlassTableHeader onClick={() => handleSort("arBalance")} style={{ cursor: "pointer" }}>
-                    AR Balance{sortBy === "arBalance" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  <GlassTableHeader
+                    numeric
+                    onClick={() => handleSort("arBalance")}
+                    className="sortable"
+                  >
+                    AR Balance{sortIndicator(sortBy === "arBalance", sortDir)}
                   </GlassTableHeader>
-                  <GlassTableHeader onClick={() => handleSort("lastPurchase")} style={{ cursor: "pointer" }}>
-                    Last Purchase{sortBy === "lastPurchase" ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
+                  <GlassTableHeader
+                    onClick={() => handleSort("lastPurchase")}
+                    className="sortable"
+                  >
+                    Last Purchase
+                    {sortIndicator(sortBy === "lastPurchase", sortDir)}
                   </GlassTableHeader>
                 </>
               )}
@@ -322,24 +393,34 @@ export default function CustomersPage() {
                 <GlassTableCell>{row.customerId}</GlassTableCell>
                 <GlassTableCell>
                   {isAdmin ? (
-                    <span style={{ cursor: "pointer", color: "var(--accent)", textDecoration: "underline" }} onClick={() => openHistory(row)}>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => openHistory(row)}
+                    >
                       {row.name}
-                    </span>
+                    </button>
                   ) : (
                     row.name
                   )}
                 </GlassTableCell>
                 <GlassTableCell>{row.mobile}</GlassTableCell>
                 <GlassTableCell>{row.address}</GlassTableCell>
-                <GlassTableCell>{row.type}</GlassTableCell>
+                <GlassTableCell>
+                  <GlassBadge tone="neutral" plain>
+                    {row.type}
+                  </GlassBadge>
+                </GlassTableCell>
                 <GlassTableCell>{row.dateAdded}</GlassTableCell>
                 {isAdmin && (
                   <>
-                    <GlassTableCell>{row.receiptCount}</GlassTableCell>
-                    <GlassTableCell>
-                      {row.totalSpent?.toFixed(2) ?? 0}
+                    <GlassTableCell numeric>{row.receiptCount}</GlassTableCell>
+                    <GlassTableCell numeric>
+                      {row.totalSpent?.toFixed(2) ?? "0.00"}
                     </GlassTableCell>
-                    <GlassTableCell>{row.arBalance?.toFixed(2) ?? 0}</GlassTableCell>
+                    <GlassTableCell numeric>
+                      {row.arBalance?.toFixed(2) ?? "0.00"}
+                    </GlassTableCell>
                     <GlassTableCell>{row.lastPurchase ?? "—"}</GlassTableCell>
                   </>
                 )}
@@ -347,68 +428,64 @@ export default function CustomersPage() {
             ))}
           </GlassTableBody>
         </GlassTable>
+        {rows.length === 0 && <div className="empty">No customers found.</div>}
       </GlassCard>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
-        <div>Showing {rows.length} of {total} customers</div>
-        <div>
-          <label>Page size: </label>
-          <GlassSelect
-            label="Page size"
-            value={String(pageSize)}
-            onChange={(e) => {
-              setPageSize(Number(e.target.value));
-              setPage(1);
-            }}
-          >
-            {PAGE_SIZES.map((ps) => (
-              <option key={ps} value={String(ps)}>
-                {ps}
-              </option>
-            ))}
-          </GlassSelect>
-        </div>
-        <div>
-          Page {page} of {pageCount}
-          <div className="btn-group">
-            <GlassButton
-              variant="secondary"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage(page - 1)}
-            >
-              Prev
-            </GlassButton>
-            <GlassButton
-              variant="secondary"
-              size="sm"
-              disabled={page >= pageCount}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </GlassButton>
-          </div>
-        </div>
-      </div>
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        total={total}
+        shown={rows.length}
+        pageSize={pageSize}
+        pageSizeOptions={PAGE_SIZES}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        itemLabel="customers"
+      />
 
-      {/* New Customer Dialog */}
       {newCustomerOpen && (
-        <div className="dialog-overlay" onClick={() => setNewCustomerOpen(false)}>
-          <GlassCard padding="lg" style={{ width: "420px", maxWidth: "90vw" }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>New Customer</h2>
-            {newCustomerError && <div className="error" style={{ marginBottom: "0.75rem" }}>{newCustomerError}</div>}
-            <form onSubmit={handleNewCustomerSubmit}>
-              <GlassInput
-                label="Name (2–100 chars)"
-                value={ncName}
-                onChange={(e) => setNcName(e.target.value)}
-                required
-                maxLength={100}
-              />
+        <GlassDialog
+          title="New Customer"
+          subtitle="Walk-in is permanent and used for anonymous counter sales."
+          icon="users"
+          size="md"
+          onClose={() => setNewCustomerOpen(false)}
+          closeLabel="Close new customer dialog"
+        >
+          {newCustomerError && (
+            <div className="dialog-callout" role="alert">
+              {newCustomerError}
+            </div>
+          )}
+          <form
+            onSubmit={handleNewCustomerSubmit}
+            className="dialog-form-stack"
+          >
+            <GlassInput
+              label="Name (2–100 chars)"
+              value={ncName}
+              onChange={(e) => setNcName(e.target.value)}
+              required
+              minLength={2}
+              maxLength={100}
+              error={
+                newCustomerError && ncName.trim().length < 2
+                  ? "Name must be 2 to 100 characters."
+                  : undefined
+              }
+            />
+            <div className="field-row field-row--2">
               <GlassSelect
                 label="Type"
                 value={ncType}
-                onChange={(e) => setNcType(e.target.value as "walk-in" | "mechanic" | "reseller")}
+                onChange={(e) =>
+                  setNcType(
+                    e.target.value as "walk-in" | "mechanic" | "reseller",
+                  )
+                }
               >
                 <option value="walk-in">Walk-in</option>
                 <option value="mechanic">Mechanic</option>
@@ -421,73 +498,129 @@ export default function CustomersPage() {
                 placeholder="0912-345-6789"
                 maxLength={30}
               />
-              <GlassInput
-                label="Address (optional, max 200 chars)"
-                value={ncAddress}
-                onChange={(e) => setNcAddress(e.target.value)}
-                maxLength={200}
-              />
-              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", marginTop: "1rem" }}>
-                <GlassButton variant="secondary" onClick={() => setNewCustomerOpen(false)} disabled={newCustomerSubmitting}>
-                  Cancel
-                </GlassButton>
-                <button type="submit" disabled={newCustomerSubmitting} style={{ width: "110px" }}>
-                  {newCustomerSubmitting ? "Creating…" : "Create Customer"}
-                </button>
-              </div>
-            </form>
-          </GlassCard>
-        </div>
+            </div>
+            <GlassInput
+              label="Address (optional, max 200 chars)"
+              value={ncAddress}
+              onChange={(e) => setNcAddress(e.target.value)}
+              maxLength={200}
+            />
+            <div className="dialog-actions">
+              <GlassButton
+                variant="secondary"
+                onClick={() => setNewCustomerOpen(false)}
+                disabled={newCustomerSubmitting}
+              >
+                Cancel
+              </GlassButton>
+              <GlassButton
+                type="submit"
+                icon="plus"
+                isLoading={newCustomerSubmitting}
+              >
+                {newCustomerSubmitting ? "Creating…" : "Create Customer"}
+              </GlassButton>
+            </div>
+          </form>
+        </GlassDialog>
       )}
 
-      {/* Purchase History Dialog */}
       {historyOpen && historyCustomer && (
-        <div className="dialog-overlay" onClick={() => setHistoryOpen(false)}>
-          <GlassCard padding="lg" style={{ width: "600px", maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-              <h2 style={{ margin: 0, fontSize: "1.125rem" }}>{historyCustomer.name} — Purchase History</h2>
-              <GlassButton variant="secondary" size="sm" onClick={() => setHistoryOpen(false)}>Close</GlassButton>
+        <GlassDialog
+          title={`${historyCustomer.name} — Purchase History`}
+          subtitle={`${historyCustomer.customerId} · latest 100 sales, voids marked`}
+          icon="receipt"
+          size="xl"
+          onClose={() => setHistoryOpen(false)}
+          closeLabel="Close purchase history"
+        >
+          <div className="dialog-summary">
+            <div className="dialog-summary__item">
+              <div className="dialog-summary__label">Completed</div>
+              <div className="dialog-summary__value">
+                {historyData?.receiptCount ?? 0}
+              </div>
             </div>
-            <div style={{ fontSize: "0.875rem", marginBottom: "0.75rem" }}>
-              <div><strong>Completed:</strong> {historyData?.receiptCount ?? 0}</div>
-              <div><strong>Total Spent:</strong> {historyData ? money(historyData.totalSpent) : "—"}</div>
+            <div className="dialog-summary__item">
+              <div className="dialog-summary__label">Total Spent</div>
+              <div className="dialog-summary__value">
+                {historyData ? money(historyData.totalSpent) : "—"}
+              </div>
             </div>
-            {historyLoading ? (
-              <div className="loading">Loading history…</div>
-            ) : (
-              <GlassTable caption={`Latest ${historyData?.receipts.length ?? 0} sales (voids marked)`}>
-                <GlassTableHead>
-                  <GlassTableRow>
-                    <GlassTableHeader>Receipt</GlassTableHeader>
-                    <GlassTableHeader>Date</GlassTableHeader>
-                    <GlassTableHeader>Type</GlassTableHeader>
-                    <GlassTableHeader>Terms</GlassTableHeader>
-                    <GlassTableHeader>Units</GlassTableHeader>
-                    <GlassTableHeader>Total</GlassTableHeader>
-                    <GlassTableHeader>Status</GlassTableHeader>
+            <div className="dialog-summary__item">
+              <div className="dialog-summary__label">Type</div>
+              <div className="dialog-summary__value">
+                {historyCustomer.type}
+              </div>
+            </div>
+            <div className="dialog-summary__item">
+              <div className="dialog-summary__label">Mobile</div>
+              <div className="dialog-summary__value">
+                {historyCustomer.mobile}
+              </div>
+            </div>
+          </div>
+
+          {historyLoading ? (
+            <div className="empty">Loading history…</div>
+          ) : (
+            <GlassTable
+              caption={`Latest ${historyData?.receipts.length ?? 0} sales (voids marked)`}
+            >
+              <GlassTableHead>
+                <GlassTableRow>
+                  <GlassTableHeader>Receipt</GlassTableHeader>
+                  <GlassTableHeader>Date</GlassTableHeader>
+                  <GlassTableHeader>Type</GlassTableHeader>
+                  <GlassTableHeader>Terms</GlassTableHeader>
+                  <GlassTableHeader numeric>Units</GlassTableHeader>
+                  <GlassTableHeader numeric>Total</GlassTableHeader>
+                  <GlassTableHeader>Status</GlassTableHeader>
+                </GlassTableRow>
+              </GlassTableHead>
+              <GlassTableBody>
+                {(historyData?.receipts ?? []).map((r: HistorySale) => (
+                  <GlassTableRow key={r.receiptNo}>
+                    <GlassTableCell>{r.receiptNo}</GlassTableCell>
+                    <GlassTableCell>{r.date}</GlassTableCell>
+                    <GlassTableCell>{r.docType}</GlassTableCell>
+                    <GlassTableCell>{r.terms}</GlassTableCell>
+                    <GlassTableCell numeric>{r.units}</GlassTableCell>
+                    <GlassTableCell numeric>
+                      {r.voidedAt ? (
+                        <span className="void-cell">
+                          {money(r.total)} (VOIDED)
+                        </span>
+                      ) : (
+                        money(r.total)
+                      )}
+                    </GlassTableCell>
+                    <GlassTableCell>
+                      {r.voidedAt ? (
+                        <span>
+                          <GlassBadge tone="danger">
+                            Voided
+                          </GlassBadge>{" "}
+                          <span className="muted">
+                            by {r.voidedBy}
+                          </span>
+                        </span>
+                      ) : (
+                        <GlassBadge
+                          tone={
+                            r.paymentStatus === "Paid" ? "success" : "warning"
+                          }
+                        >
+                          {r.paymentStatus}
+                        </GlassBadge>
+                      )}
+                    </GlassTableCell>
                   </GlassTableRow>
-                </GlassTableHead>
-                <GlassTableBody>
-                  {(historyData?.receipts ?? []).map((r: HistorySale) => (
-                    <GlassTableRow key={r.receiptNo}>
-                      <GlassTableCell>{r.receiptNo}</GlassTableCell>
-                      <GlassTableCell>{r.date}</GlassTableCell>
-                      <GlassTableCell>{r.docType}</GlassTableCell>
-                      <GlassTableCell>{r.terms}</GlassTableCell>
-                      <GlassTableCell>{r.units}</GlassTableCell>
-                      <GlassTableCell style={{ color: r.voidedAt ? "var(--danger)" : "inherit" }}>
-                        {money(r.total)}{r.voidedAt ? " (VOIDED)" : ""}
-                      </GlassTableCell>
-                      <GlassTableCell>
-                        {r.paymentStatus}{r.voidedAt ? " · Voided by " + r.voidedBy : ""}
-                      </GlassTableCell>
-                    </GlassTableRow>
-                  ))}
-                </GlassTableBody>
-              </GlassTable>
-            )}
-          </GlassCard>
-        </div>
+                ))}
+              </GlassTableBody>
+            </GlassTable>
+          )}
+        </GlassDialog>
       )}
     </Shell>
   );

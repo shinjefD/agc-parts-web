@@ -1,9 +1,14 @@
 import { useTheme, type ThemeChoice } from "../theme";
+import { Icon, type IconName } from "./Icon";
 
-const OPTIONS: Array<{ value: ThemeChoice; label: string }> = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
+const OPTIONS: Array<{
+  value: ThemeChoice;
+  label: string;
+  icon: IconName;
+}> = [
+  { value: "light", label: "Light", icon: "sun" },
+  { value: "dark", label: "Dark", icon: "moon" },
+  { value: "system", label: "System", icon: "auto" },
 ];
 
 export function ThemeSwitch({ className }: { className?: string }) {
@@ -21,16 +26,15 @@ export function ThemeSwitch({ className }: { className?: string }) {
           <button
             key={option.value}
             type="button"
-            className={[
-              "theme-switch__btn",
-              active && "theme-switch__btn--active",
-            ]
+            className={["theme-btn", active && "is-active"]
               .filter(Boolean)
               .join(" ")}
             aria-pressed={active}
+            title={`${option.label} theme`}
             onClick={() => setChoice(option.value)}
           >
-            {option.label}
+            <Icon name={option.icon} size={14} />
+            <span>{option.label}</span>
           </button>
         );
       })}

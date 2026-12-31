@@ -4,7 +4,8 @@ import { Shell } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
 import { GlassInput } from "../components/GlassInput";
 import { GlassButton } from "../components/GlassButton";
-import { PageHeader } from "../components/Shell";
+import { ThemeSwitch } from "../components/ThemeSwitch";
+import { Icon } from "../components/Icon";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -43,48 +44,73 @@ export default function LoginPage() {
   };
 
   return (
-    <Shell maxWidth="sm" padding="lg" showNav={false}>
-      <PageHeader
-        title="Sign In"
-        subtitle="Enter your username and PIN to access AGC Parts."
-      />
-      <GlassCard padding="lg">
-        <form onSubmit={handleSubmit}>
+    <Shell maxWidth="sm" padding="lg" showNav={false} className="login-shell">
+      <div className="login-theme">
+        <ThemeSwitch />
+      </div>
+      <div className="login-brand">
+        <span className="brand-mark">
+          <Icon name="logo" size={24} />
+        </span>
+        <div>
+          <div className="brand-name">AGC Parts</div>
+          <div className="brand-sub">Auto supply · Sales &amp; Inventory</div>
+        </div>
+      </div>
+
+      <GlassCard padding="lg" className="login-card">
+        <h1 className="login-title">Sign In</h1>
+        <p className="login-sub">
+          Enter your username and PIN to access AGC Parts.
+        </p>
+        <form onSubmit={handleSubmit} className="login-form">
           <GlassInput
             label="Username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             disabled={submitting}
             autoComplete="username"
+            startIcon="user"
+            placeholder="e.g. owner"
             helper="Configured by your administrator."
           />
           <GlassInput
             label="PIN"
-            type="text"
+            type="password"
+            inputMode="numeric"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             disabled={submitting}
             autoComplete="current-password"
             maxLength={8}
+            startIcon="lock"
+            placeholder="4 to 8 digits"
             helper="4 to 8 digits."
           />
-          {error && <p className="error">{error}</p>}
-          <div style={{ marginTop: "1rem" }}>
-            <GlassButton
-              type="submit"
-              variant="primary"
-              isLoading={submitting}
-              disabled={submitting}
-            >
-              {submitting ? "Signing in…" : "Sign in"}
-            </GlassButton>
-          </div>
+          {error && (
+            <div className="dialog-callout login-error" role="alert">
+              <span className="dialog-callout__icon" aria-hidden="true">
+                <Icon name="alert" size={16} />
+              </span>
+              <span>{error}</span>
+            </div>
+          )}
+          <GlassButton
+            type="submit"
+            variant="primary"
+            size="lg"
+            block
+            isLoading={submitting}
+            disabled={submitting}
+          >
+            {submitting ? "Signing in…" : "Sign in"}
+          </GlassButton>
         </form>
-        <p className="hint">
-          Demo credentials are configured in the server environment. Contact
-          your administrator for your username and PIN.
-        </p>
       </GlassCard>
+      <p className="hint login-hint">
+        Demo credentials are configured in the server environment. Contact your
+        administrator for your username and PIN.
+      </p>
     </Shell>
   );
 }

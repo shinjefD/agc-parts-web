@@ -46,6 +46,7 @@
 
   /* Brand and status */
   --accent: #0655d0;
+  --accent-hover: #0546b0;
   --accent-strong: #053e9e;
   --accent-soft: rgba(6, 85, 208, 0.1);
   --accent-soft-hover: rgba(6, 85, 208, 0.17);
@@ -130,6 +131,17 @@
   --btn-success-bg: var(--success-bg);
   --btn-success-bg-hover: var(--success-bg-hover);
 
+  /* A7 component extensions */
+  --violet: #5b34c9;
+  --violet-bg: rgba(124, 92, 255, 0.12);
+  --violet-line: rgba(124, 92, 255, 0.3);
+  --teal: #0b7f86;
+  --inset-bg: rgba(10, 26, 48, 0.045);
+  --inset-bg-strong: rgba(10, 26, 48, 0.075);
+  --inset-line: rgba(10, 26, 48, 0.08);
+  --skeleton-base: rgba(10, 26, 48, 0.08);
+  --skeleton-shine: rgba(255, 255, 255, 0.65);
+
   /* Overlays and popovers */
   --overlay-scrim: rgba(8, 18, 38, 0.55);
   --overlay-scrim-strong: rgba(8, 18, 38, 0.78);
@@ -158,6 +170,9 @@
   --z-nav: 40;
   --z-drawer: 50;
   --z-overlay: 100;
+  --z-sidebar: 30;
+  --z-dialog: 100;
+  --z-toast: 130;
 }
 
 :root[data-theme="dark"] {
@@ -175,6 +190,7 @@
   --text-on-accent: #04182e;
 
   --accent: #82c4ff;
+  --accent-hover: #a6d6ff;
   --accent-strong: #a6d5ff;
   --accent-soft: rgba(94, 176, 255, 0.14);
   --accent-soft-hover: rgba(94, 176, 255, 0.22);
@@ -248,6 +264,16 @@
   --btn-danger-text: #2a0507;
   --btn-danger-shadow: 0 12px 26px -10px rgba(248, 113, 113, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  --violet: #c4b5fd;
+  --violet-bg: rgba(139, 108, 255, 0.16);
+  --violet-line: rgba(139, 108, 255, 0.32);
+  --teal: #5eead4;
+  --inset-bg: rgba(255, 255, 255, 0.055);
+  --inset-bg-strong: rgba(255, 255, 255, 0.09);
+  --inset-line: rgba(255, 255, 255, 0.09);
+  --skeleton-base: rgba(255, 255, 255, 0.09);
+  --skeleton-shine: rgba(255, 255, 255, 0.16);
 
   --overlay-scrim: rgba(1, 5, 14, 0.62);
   --overlay-scrim-strong: rgba(1, 5, 14, 0.84);
