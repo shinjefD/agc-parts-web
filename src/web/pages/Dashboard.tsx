@@ -131,7 +131,7 @@ export default function DashboardPage() {
   const [customTo, setCustomTo] = useState("");
 
   const queryKey = ["dashboard", period, customFrom, customTo];
-  const { data, isLoading, refetch, isFetching } = useQuery<DashboardData>({
+  const { data, isLoading, error, refetch, isFetching } = useQuery<DashboardData>({
     queryKey,
     queryFn: () =>
       apiGet<DashboardData>(
@@ -155,7 +155,23 @@ export default function DashboardPage() {
   const [catTooltipPos, setCatTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
   const d = data;
-  if (!d) {
+  if (error) {
+    return (
+      <Shell maxWidth="xl" padding="md">
+        <PageHeader
+          title="Dashboard"
+          subtitle={`Shop overview · figures in PHP`}
+        />
+        <div className="error">
+          Failed to load dashboard: {(error as Error).message}
+        </div>
+        <GlassButton variant="secondary" icon="refresh" onClick={() => refetch()}>
+          Retry
+        </GlassButton>
+      </Shell>
+    );
+  }
+  if (!d || shouldShowSkeleton) {
     return (
       <Shell maxWidth="xl" padding="md">
         <PageHeader
@@ -166,6 +182,39 @@ export default function DashboardPage() {
       </Shell>
     );
   }
+
+  // Fallbacks so partial API responses never crash the render.
+  const monthRevenue = d.monthRevenue ?? 0;
+  const monthReceipts = d.monthReceipts ?? 0;
+  const monthUnits = d.monthUnits ?? 0;
+  const averageReceipt = d.averageReceipt ?? 0;
+  const revenueChangePct = d.revenueChangePct ?? null;
+  const receiptsChangePct = d.receiptsChangePct ?? null;
+  const unitsChangePct = d.unitsChangePct ?? null;
+  const averageReceiptChangePct = d.averageReceiptChangePct ?? null;
+  const grossProfitDataAvailable = d.grossProfitDataAvailable ?? false;
+  const paymentMix = d.paymentMix ?? [];
+  const categorySales = d.categorySales ?? [];
+  const alerts = d.alerts ?? [];
+  const recentReceipts = d.recentReceipts ?? [];
+  const topCustomers = d.topCustomers ?? [];
+  const stockValueByCategory = d.stockValueByCategory ?? [];
+  const inventoryRetailValue = d.inventoryRetailValue ?? 0;
+  const inventoryUnits = d.inventoryUnits ?? 0;
+  const products = d.products ?? 0;
+  const averageUnitRetail = d.averageUnitRetail ?? 0;
+  const reorderExposureValue = d.reorderExposureValue ?? 0;
+  const potentialMarginValue = d.potentialMarginValue ?? 0;
+  const arSummary = d.arSummary ?? {
+    unpaidTotal: 0,
+    unpaidCount: 0,
+    overdueTotal: 0,
+    overdueCount: 0,
+    paid30Total: 0,
+    paid30Count: 0,
+    openTotal: 0,
+    openCount: 0,
+  };
 
   const showCustom = period === "custom";
   const periodLabel = PERIODS.find((p) => p.value === period)?.label;
@@ -186,7 +235,7 @@ export default function DashboardPage() {
   const plotWidth = plotRight - plotLeft;
   // Space per bar: centers first/last bars with natural padding from axes.
   // When n === 1 the single bar sits in the middle of the plot area.
-  const xStep = plotWidth / n;
+  const xStep = n > 0 ? plotWidth / n : plotWidth;
 
   const gridValues = [0, maxVal / 3, (2 * maxVal) / 3, maxVal];
 
@@ -225,22 +274,22 @@ export default function DashboardPage() {
 
   // ---- P&L metrics ----
   const latest = trend[trend.length - 1];
-  const grossProfit = d.grossProfitDataAvailable
+  const grossProfit = grossProfitDataAvailable
     ? latest?.grossProfit ?? 0
     : 0;
-  const costOfGoods = Math.max(0, d.monthRevenue - grossProfit);
+  const costOfGoods = Math.max(0, monthRevenue - grossProfit);
   const marginPct =
-    d.monthRevenue > 0 ? (grossProfit / d.monthRevenue) * 100 : 0;
-  const costShare = d.monthRevenue > 0 ? (costOfGoods / d.monthRevenue) * 100 : 0;
-  const profitShare = d.monthRevenue > 0 ? (grossProfit / d.monthRevenue) * 100 : 0;
+    monthRevenue > 0 ? (grossProfit / monthRevenue) * 100 : 0;
+  const costShare = monthRevenue > 0 ? (costOfGoods / monthRevenue) * 100 : 0;
+  const profitShare = monthRevenue > 0 ? (grossProfit / monthRevenue) * 100 : 0;
 
   // ---- Payment mix ----
-  const mixTotal = d.paymentMix.reduce(
+  const mixTotal = paymentMix.reduce(
     (sum: number, p: { method: string; count: number; total: number }) =>
       sum + p.total,
     0,
   );
-  const catSalesTotal = d.categorySales.reduce(
+  const catSalesTotal = categorySales.reduce(
     (sum: number, c: { revenue: number }) => sum + c.revenue,
     0,
   );
@@ -297,35 +346,35 @@ export default function DashboardPage() {
         <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">This month's sales</span>
-            {deltaChip(d.revenueChangePct)}
+            {deltaChip(revenueChangePct)}
           </div>
-          <div className="kpi-value">{money(d.monthRevenue)}</div>
+          <div className="kpi-value">{money(monthRevenue)}</div>
           <div className="kpi-meta">Includes VAT · vs last month</div>
         </GlassCard>
         <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">Receipts</span>
-            {deltaChip(d.receiptsChangePct)}
+            {deltaChip(receiptsChangePct)}
           </div>
-          <div className="kpi-value">{d.monthReceipts}</div>
+          <div className="kpi-value">{monthReceipts}</div>
           <div className="kpi-meta">Sales receipts &amp; invoices · vs last month</div>
         </GlassCard>
         <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">Units sold</span>
-            {deltaChip(d.unitsChangePct)}
+            {deltaChip(unitsChangePct)}
           </div>
-          <div className="kpi-value">{d.monthUnits}</div>
+          <div className="kpi-value">{monthUnits}</div>
           <div className="kpi-meta">
-            Across {d.monthReceipts} documents · vs last month
+            Across {monthReceipts} documents · vs last month
           </div>
         </GlassCard>
         <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">Average receipt</span>
-            {deltaChip(d.averageReceiptChangePct)}
+            {deltaChip(averageReceiptChangePct)}
           </div>
-          <div className="kpi-value">{money(d.averageReceipt)}</div>
+          <div className="kpi-value">{money(averageReceipt)}</div>
           <div className="kpi-meta">This month · vs last month</div>
         </GlassCard>
       </div>
@@ -428,7 +477,7 @@ export default function DashboardPage() {
                   </>
                 ))}
               </g>
-              {d.grossProfitDataAvailable && linePoints.length > 0 && (
+              {grossProfitDataAvailable && linePoints.length > 0 && (
                 <g>
                   <path className="chart-area" d={areaD} />
                   <path className="chart-line" d={lineD} />
@@ -449,7 +498,7 @@ export default function DashboardPage() {
                 <span className="legend-swatch legend-swatch--bar" />
                 Sales (incl. VAT)
               </span>
-              {d.grossProfitDataAvailable && (
+              {grossProfitDataAvailable && (
                 <span className="legend-item">
                   <span className="legend-swatch legend-swatch--line" />
                   Gross profit (pre-VAT)
@@ -464,7 +513,7 @@ export default function DashboardPage() {
                   <span className="tooltip-label">Sales</span>
                   <span className="tooltip-value">{money(trend[hoverIndex].revenue)}</span>
                 </div>
-                {d.grossProfitDataAvailable && trend[hoverIndex].grossProfit !== null && (
+                {grossProfitDataAvailable && trend[hoverIndex].grossProfit !== null && (
                   <div className="tooltip-row">
                     <span className="tooltip-dot" style={{ background: "var(--chart-line)" }} />
                     <span className="tooltip-label">Gross profit</span>
@@ -508,7 +557,7 @@ export default function DashboardPage() {
           </div>
           <div className="pnl-row">
             <span className="label">Sales (incl. VAT)</span>
-            <span className="value">{money(d.monthRevenue)}</span>
+            <span className="value">{money(monthRevenue)}</span>
           </div>
           <div className="pnl-row">
             <span className="label">Cost of goods</span>
@@ -548,11 +597,11 @@ export default function DashboardPage() {
                   fill="none"
                   strokeWidth={13}
                 />
-                {d.paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
+                {paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
                   const pct = mixTotal > 0 ? p.total / mixTotal : 0;
                   const dash = `${(pct * circumference).toFixed(2)} ${circumference.toFixed(2)}`;
                   const offset = `-${(
-                    (d.paymentMix
+                    (paymentMix
                       .slice(0, i)
                       .reduce(
                         (sum: number, x: { total: number }) => sum + x.total,
@@ -589,28 +638,28 @@ export default function DashboardPage() {
                 <div className="donut-caption">receipts</div>
               </div>
             </div>
-            {mixHoverIndex !== null && d.paymentMix[mixHoverIndex] && mixTooltipPos && (
+            {mixHoverIndex !== null && paymentMix[mixHoverIndex] && mixTooltipPos && (
               <div className="chart-tooltip" style={{ left: mixTooltipPos.x, top: mixTooltipPos.y }}>
-                <div className="tooltip-month">{d.paymentMix[mixHoverIndex].method}</div>
+                <div className="tooltip-month">{paymentMix[mixHoverIndex].method}</div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[mixHoverIndex % MIX_COLORS.length] }} />
                   <span className="tooltip-label">Amount</span>
-                  <span className="tooltip-value">{money(d.paymentMix[mixHoverIndex].total)}</span>
+                  <span className="tooltip-value">{money(paymentMix[mixHoverIndex].total)}</span>
                 </div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ background: "var(--text-3)" }} />
                   <span className="tooltip-label">Receipts</span>
-                  <span className="tooltip-value">{d.paymentMix[mixHoverIndex].count}</span>
+                  <span className="tooltip-value">{paymentMix[mixHoverIndex].count}</span>
                 </div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[mixHoverIndex % MIX_COLORS.length] }} />
                   <span className="tooltip-label">Share</span>
-                  <span className="tooltip-value">{((d.paymentMix[mixHoverIndex].total / mixTotal) * 100).toFixed(0)}%</span>
+                  <span className="tooltip-value">{((paymentMix[mixHoverIndex].total / mixTotal) * 100).toFixed(0)}%</span>
                 </div>
               </div>
             )}
             <div className="mix-legend">
-              {d.paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
+              {paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
                 const pct = mixTotal > 0 ? (p.total / mixTotal) * 100 : 0;
                 return (
                   <div key={p.method} className="mix-row">
@@ -637,28 +686,28 @@ export default function DashboardPage() {
             <a className="card-link" href="/stocks">Stocks</a>
           </div>
           <div className="pnl-hero">
-            <span className="pnl-value">{money(d.inventoryRetailValue)}</span>
+            <span className="pnl-value">{money(inventoryRetailValue)}</span>
           </div>
           <div className="pnl-note">
-            {d.inventoryUnits.toLocaleString()} units ·
-            {d.products.toLocaleString()} SKUs
+            {inventoryUnits.toLocaleString()} units ·
+            {products.toLocaleString()} SKUs
           </div>
           <div className="stat-pair">
             <div className="stat">
               <div className="stat-label">Average retail</div>
-              <div className="stat-value">{money(d.averageUnitRetail)}</div>
+              <div className="stat-value">{money(averageUnitRetail)}</div>
             </div>
             <div className="stat">
               <div className="stat-label">Reorder exposure</div>
-              <div className="stat-value">{money(d.reorderExposureValue)}</div>
+              <div className="stat-value">{money(reorderExposureValue)}</div>
             </div>
             <div className="stat">
               <div className="stat-label">Potential margin</div>
-              <div className="stat-value">{money(d.potentialMarginValue)}</div>
+              <div className="stat-value">{money(potentialMarginValue)}</div>
             </div>
           </div>
           <div className="stack-bar" style={{ height: 7 }}>
-            {d.stockValueByCategory.map((c: { category: string; value: number; share: number }, i: number) => (
+            {stockValueByCategory.map((c: { category: string; value: number; share: number }, i: number) => (
               <span
                 key={c.category}
                 style={{
@@ -676,7 +725,7 @@ export default function DashboardPage() {
             />
           </div>
           <div className="kpi-meta" style={{ marginTop: 8 }}>
-            {d.stockValueByCategory.slice(0, 3).map((c: { category: string; value: number; share: number }) => (
+            {stockValueByCategory.slice(0, 3).map((c: { category: string; value: number; share: number }) => (
               <span key={c.category}>
                 {c.category} {c.share.toFixed(0)}%
               </span>
@@ -694,31 +743,31 @@ export default function DashboardPage() {
             <a className="card-link" href="/invoices">Invoices</a>
           </div>
           <div className="ar-hero">
-            <span className="ar-value">{money(d.arSummary.unpaidTotal)}</span>
+            <span className="ar-value">{money(arSummary.unpaidTotal)}</span>
           </div>
           <div className="pnl-note">
-            Across {d.arSummary.unpaidCount} unpaid invoices
+            Across {arSummary.unpaidCount} unpaid invoices
           </div>
           <div className="ar-list">
             <div className="ar-row">
               <span>Open invoices</span>
-              <strong>{d.arSummary.unpaidCount}</strong>
+              <strong>{arSummary.unpaidCount}</strong>
             </div>
             <div className="ar-row">
               <span>Overdue</span>
               <span>
                 <GlassBadge tone="danger" plain>
-                  {d.arSummary.overdueCount} overdue
+                  {arSummary.overdueCount} overdue
                 </GlassBadge>
               </span>
             </div>
             <div className="ar-row">
               <span>Due within 7 days</span>
-              <strong>{money(d.arSummary.paid30Total)}</strong>
+              <strong>{money(arSummary.paid30Total)}</strong>
             </div>
             <div className="ar-row">
               <span>Paid in last 30 days</span>
-              <strong>{money(d.arSummary.paid30Total)}</strong>
+              <strong>{money(arSummary.paid30Total)}</strong>
             </div>
           </div>
         </GlassCard>
@@ -749,18 +798,14 @@ export default function DashboardPage() {
                   fill="none"
                   strokeWidth={13}
                 />
-                {d.categorySales.map((c, i) => {
-                  const catTotal = d.categorySales.reduce(
-                    (sum, x) => sum + x.revenue,
-                    0,
-                  );
-                  const pct = catTotal > 0 ? c.revenue / catTotal : 0;
+                {categorySales.map((c, i) => {
+                  const pct = catSalesTotal > 0 ? c.revenue / catSalesTotal : 0;
                   const dash = `${(pct * circumference).toFixed(2)} ${circumference.toFixed(2)}`;
                   const offset = `-${(
-                    (d.categorySales
+                    (categorySales
                       .slice(0, i)
                       .reduce((sum, x) => sum + x.revenue, 0) /
-                      catTotal) *
+                      catSalesTotal) *
                     circumference
                   ).toFixed(2)}`;
                   return (
@@ -791,28 +836,24 @@ export default function DashboardPage() {
                 <div className="donut-caption">sales</div>
               </div>
             </div>
-            {catHoverIndex !== null && d.categorySales[catHoverIndex] && catTooltipPos && (
+            {catHoverIndex !== null && categorySales[catHoverIndex] && catTooltipPos && (
               <div className="chart-tooltip" style={{ left: catTooltipPos.x, top: catTooltipPos.y }}>
-                <div className="tooltip-month">{d.categorySales[catHoverIndex].category}</div>
+                <div className="tooltip-month">{categorySales[catHoverIndex].category}</div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[catHoverIndex % MIX_COLORS.length] }} />
                   <span className="tooltip-label">Revenue</span>
-                  <span className="tooltip-value">{money(d.categorySales[catHoverIndex].revenue)}</span>
+                  <span className="tooltip-value">{money(categorySales[catHoverIndex].revenue)}</span>
                 </div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[catHoverIndex % MIX_COLORS.length] }} />
                   <span className="tooltip-label">Share</span>
-                  <span className="tooltip-value">{((d.categorySales[catHoverIndex].revenue / catSalesTotal) * 100).toFixed(0)}%</span>
+                  <span className="tooltip-value">{((categorySales[catHoverIndex].revenue / catSalesTotal) * 100).toFixed(0)}%</span>
                 </div>
               </div>
             )}
             <div className="mix-legend">
-              {d.categorySales.map((c, i) => {
-                const catTotal = d.categorySales.reduce(
-                  (sum, x) => sum + x.revenue,
-                  0,
-                );
-                const pct = catTotal > 0 ? (c.revenue / catTotal) * 100 : 0;
+              {categorySales.map((c, i) => {
+                const pct = catSalesTotal > 0 ? (c.revenue / catSalesTotal) * 100 : 0;
                 return (
                   <div key={c.category} className="mix-row">
                     <span
@@ -845,8 +886,8 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="list">
-            {d.topCustomers.length > 0 ? (
-              d.topCustomers.map((c, i) => (
+            {topCustomers.length > 0 ? (
+              topCustomers.map((c, i) => (
                 <div key={c.name} className="list-row">
                   <div className="list-main">
                     <div className="list-title">{c.name}</div>
@@ -873,10 +914,10 @@ export default function DashboardPage() {
               <div className="card-title">Stock alerts</div>
               <div className="card-sub">At or below reorder level</div>
             </div>
-            <span className="alert-count">{d.alerts.length} items</span>
+            <span className="alert-count">{alerts.length} items</span>
           </div>
           <div className="list">
-            {d.alerts.map((a: DashboardData["alerts"][number]) => (
+            {alerts.map((a: DashboardData["alerts"][number]) => (
               <div key={a.sku} className="list-row">
                 <div
                   className="part-thumb"
@@ -911,7 +952,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ))}
-            {d.alerts.length === 0 && (
+            {alerts.length === 0 && (
               <div className="empty empty--compact">No stock alerts.</div>
             )}
           </div>
@@ -929,7 +970,7 @@ export default function DashboardPage() {
             <a className="card-link" href="/receipts">View all</a>
           </div>
           <div className="list">
-            {d.recentReceipts.map((r: DashboardData["recentReceipts"][number]) => (
+            {recentReceipts.map((r: DashboardData["recentReceipts"][number]) => (
               <div key={r.receiptNo} className="list-row">
                 <div className="list-main">
                   <div className="list-title">
@@ -955,7 +996,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ))}
-            {d.recentReceipts.length === 0 && (
+            {recentReceipts.length === 0 && (
               <div className="empty empty--compact">No recent documents.</div>
             )}
           </div>
