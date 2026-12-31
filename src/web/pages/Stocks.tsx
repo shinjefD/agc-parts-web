@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet, apiPost } from "../api";
 import { useAuth } from "../auth";
@@ -72,11 +72,45 @@ export default function StocksPage() {
   const [adjustReason, setAdjustReason] = useState("");
 
   const [products, setProducts] = useState<ProductOption[]>([]);
+  const [showLoading, setShowLoading] = useState(false);
+  const loadingStartRef = useRef<number | null>(null);
+  const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data, isLoading, refetch } = useQuery<MovementsResponse>({
+  // Minimum perceptible loading time so the refresh animation is
+  // visible to human eyes even when the API responds instantly.
+  const MIN_REFRESH_MS = 1000;
+
+  const { data, isLoading, refetch, isFetching } = useQuery<MovementsResponse>({
     queryKey: ["stock-movements"],
     queryFn: () => apiGet<MovementsResponse>("/api/stock/movements"),
   });
+
+  // Combined loading state: initial load or manual refresh.
+  const isDataLoading = isFetching || showLoading;
+
+  // Guarantee the loading skeleton is visible for at least MIN_REFRESH_MS.
+  useEffect(() => {
+    if (loadingTimerRef.current) {
+      clearTimeout(loadingTimerRef.current);
+      loadingTimerRef.current = null;
+    }
+
+    if (isDataLoading) {
+      loadingStartRef.current = Date.now();
+      loadingTimerRef.current = setTimeout(() => setShowLoading(true), 150);
+    } else {
+      if (loadingStartRef.current) {
+        const elapsed = Date.now() - loadingStartRef.current;
+        const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
+        loadingTimerRef.current = setTimeout(() => {
+          setShowLoading(false);
+          loadingStartRef.current = null;
+        }, remaining);
+      } else {
+        setShowLoading(false);
+      }
+    }
+  }, [isDataLoading]);
 
   useEffect(() => {
     let cancelled = false;
@@ -235,6 +269,7 @@ export default function StocksPage() {
               variant="secondary"
               icon="refresh"
               onClick={() => refetch()}
+              disabled={isDataLoading}
             >
               Refresh
             </GlassButton>
@@ -248,7 +283,7 @@ export default function StocksPage() {
           {!isAdmin && "Inactive part names are hidden."}
         </p>
 
-        {isLoading ? (
+        {isDataLoading ? (
           <>
             <span className="sr-only">Loading stock movements…</span>
             <SkeletonTable rows={7} columns={6} />
