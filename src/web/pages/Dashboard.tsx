@@ -147,22 +147,23 @@ export default function DashboardPage() {
       ),
   });
 
-  // Combined loading state: initial load, period change, or manual refresh.
-  const isDataLoading = isFetching || showLoading;
+  // Combined loading state:
+  // - isLoading: initial fetch only (no minimum delay)
+  // - showLoading: refreshes/period changes (minimum perceptible delay)
+  const isRefreshing = isFetching && !isLoading;
 
   // Guarantee the loading skeleton is visible for at least MIN_REFRESH_MS
-  // so the user perceives a deliberate refresh, not a flash.
+  // on refreshes so the user perceives a deliberate update, not a flash.
   useEffect(() => {
     if (loadingTimerRef.current) {
       clearTimeout(loadingTimerRef.current);
       loadingTimerRef.current = null;
     }
 
-    if (isDataLoading) {
+    if (isRefreshing) {
       loadingStartRef.current = Date.now();
-      // Small debounce so instant responses don't flash a skeleton.
       loadingTimerRef.current = setTimeout(() => setShowLoading(true), 150);
-    } else {
+    } else if (!isRefreshing && showLoading) {
       if (loadingStartRef.current) {
         const elapsed = Date.now() - loadingStartRef.current;
         const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
@@ -174,7 +175,9 @@ export default function DashboardPage() {
         setShowLoading(false);
       }
     }
-  }, [isDataLoading]);
+  }, [isRefreshing, showLoading]);
+
+  const shouldShowSkeleton = isLoading || showLoading;
 
   if (isLoading) {
     return (
@@ -324,7 +327,7 @@ export default function DashboardPage() {
             <GlassButton
               variant="secondary"
               icon="refresh"
-              disabled={isDataLoading}
+              disabled={shouldShowSkeleton}
               onClick={() => refetch()}
             >
               Refresh
@@ -332,7 +335,7 @@ export default function DashboardPage() {
           </div>
         }
       />
-      {isDataLoading ? (
+      {shouldShowSkeleton ? (
         <DashboardSkeleton />
       ) : (
         <>
@@ -626,7 +629,7 @@ export default function DashboardPage() {
                       style={{ backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
                     />
                     <span className="mix-name">{p.method}</span>
-                    <span className="mix-pct">{pct.toFixed(0)}%</span>
+                    <span className="mix-pct">{money(p.total)} ({pct.toFixed(0)}%)</span>
                   </div>
                 );
               })}
@@ -803,7 +806,7 @@ export default function DashboardPage() {
                       style={{ backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
                     />
                     <span className="mix-name">{c.category}</span>
-                    <span className="mix-pct">{pct.toFixed(0)}%</span>
+                    <span className="mix-pct">{money(c.revenue)} ({pct.toFixed(0)}%)</span>
                   </div>
                 );
               })}
