@@ -2625,7 +2625,7 @@ svg {
 
 /* Chart tooltip */
 .chart-tooltip {
-  position: absolute;
+  position: fixed;
   pointer-events: none;
   z-index: var(--z-toast);
   padding: 8px 10px;

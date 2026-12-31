@@ -502,10 +502,9 @@ export default function DashboardPage() {
                       onMouseEnter={() => setHoverIndex(i)}
                       onMouseLeave={() => setHoverIndex(null)}
                       onMouseMove={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
                         setTooltipPos({
-                          x: e.clientX - rect.left + b.w / 2,
-                          y: -10,
+                          x: e.clientX,
+                          y: e.clientY - 12,
                         });
                       }}
                     />
@@ -680,7 +679,7 @@ export default function DashboardPage() {
                     const my = e.clientY - rect.top;
                     const dx = mx - 60;
                     const dy = my - 60;
-                    let angle = Math.atan2(-dy, dx) * (180 / Math.PI);
+                    let angle = Math.atan2(dy, dx) * (180 / Math.PI);
                     angle = (angle + 360) % 360;
 
                     let cumulative = 0;
@@ -696,8 +695,8 @@ export default function DashboardPage() {
 
                     setMixHoverIndex(hoverIdx);
                     setMixTooltipPos({
-                      x: mx + rect.width / 2 - 60,
-                      y: -10,
+                      x: e.clientX,
+                      y: e.clientY - 12,
                     });
                   }}
                   onMouseLeave={() => setMixHoverIndex(null)}
@@ -786,10 +785,9 @@ export default function DashboardPage() {
                 onMouseEnter={() => setInvHoverIndex(i)}
                 onMouseLeave={() => setInvHoverIndex(null)}
                 onMouseMove={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
                   setInvTooltipPos({
-                    x: e.clientX - rect.left + rect.width / 2,
-                    y: -10,
+                    x: e.clientX,
+                    y: e.clientY - 12,
                   });
                 }}
               />
@@ -936,7 +934,7 @@ export default function DashboardPage() {
                     const my = e.clientY - rect.top;
                     const dx = mx - 60;
                     const dy = my - 60;
-                    let angle = Math.atan2(-dy, dx) * (180 / Math.PI);
+                    let angle = Math.atan2(dy, dx) * (180 / Math.PI);
                     angle = (angle + 360) % 360;
 
                     let cumulative = 0;
@@ -952,8 +950,8 @@ export default function DashboardPage() {
 
                     setCatHoverIndex(hoverIdx);
                     setCatTooltipPos({
-                      x: mx + rect.width / 2 - 60,
-                      y: -10,
+                      x: e.clientX,
+                      y: e.clientY - 12,
                     });
                   }}
                   onMouseLeave={() => setCatHoverIndex(null)}
