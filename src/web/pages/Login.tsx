@@ -70,6 +70,9 @@ export default function LoginPage() {
             onChange={(e) => setUsername(e.target.value)}
             disabled={submitting}
             autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             startIcon="user"
             placeholder="e.g. owner"
             helper="Configured by your administrator."
