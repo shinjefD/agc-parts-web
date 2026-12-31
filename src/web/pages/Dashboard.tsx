@@ -148,23 +148,20 @@ export default function DashboardPage() {
       ),
   });
 
-  // Combined loading state:
-  // - isLoading: initial fetch only (no minimum delay)
-  // - showLoading: refreshes/period changes (minimum perceptible delay)
-  const isRefreshing = isFetching && !isLoading;
-
   // Guarantee the loading skeleton is visible for at least MIN_REFRESH_MS
   // on refreshes so the user perceives a deliberate update, not a flash.
+  // Clearing all timers at the top of the effect ensures a pending
+  // showLoading timer never fires after the fetch has already completed.
   useEffect(() => {
     if (loadingTimerRef.current) {
       clearTimeout(loadingTimerRef.current);
       loadingTimerRef.current = null;
     }
 
-    if (isRefreshing) {
+    if (isFetching) {
       loadingStartRef.current = Date.now();
       loadingTimerRef.current = setTimeout(() => setShowLoading(true), 150);
-    } else if (!isRefreshing && showLoading) {
+    } else if (showLoading) {
       if (loadingStartRef.current) {
         const elapsed = Date.now() - loadingStartRef.current;
         const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
@@ -175,8 +172,10 @@ export default function DashboardPage() {
       } else {
         setShowLoading(false);
       }
+    } else {
+      setShowLoading(false);
     }
-  }, [isRefreshing, showLoading]);
+  }, [isFetching, showLoading]);
 
   const shouldShowSkeleton = isLoading || showLoading;
 
