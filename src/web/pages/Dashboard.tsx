@@ -564,7 +564,7 @@ export default function DashboardPage() {
               <p className="card-sub">Discount allocated to lines, excl. VAT</p>
             </div>
           </div>
-          <GlassTable caption="Sales by category">
+          <GlassTable caption="Sales by category" className="card-rows">
             <GlassTableHead>
               <GlassTableRow>
                 <GlassTableHeader>Category</GlassTableHeader>
@@ -574,8 +574,8 @@ export default function DashboardPage() {
             <GlassTableBody>
               {d.categorySales.map((c) => (
                 <GlassTableRow key={c.category}>
-                  <GlassTableCell>{c.category}</GlassTableCell>
-                  <GlassTableCell numeric>{money(c.revenue)}</GlassTableCell>
+                  <GlassTableCell label="Category">{c.category}</GlassTableCell>
+                  <GlassTableCell numeric label="Revenue">{money(c.revenue)}</GlassTableCell>
                 </GlassTableRow>
               ))}
             </GlassTableBody>
@@ -589,7 +589,7 @@ export default function DashboardPage() {
               <p className="card-sub">Current stock status</p>
             </div>
           </div>
-          <GlassTable caption="Top products">
+          <GlassTable caption="Top products" className="card-rows">
             <GlassTableHead>
               <GlassTableRow>
                 <GlassTableHeader>SKU</GlassTableHeader>
@@ -602,11 +602,11 @@ export default function DashboardPage() {
             <GlassTableBody>
               {d.topProducts.map((p) => (
                 <GlassTableRow key={p.sku}>
-                  <GlassTableCell>{p.sku}</GlassTableCell>
-                  <GlassTableCell>{p.name}</GlassTableCell>
-                  <GlassTableCell numeric>{p.quantity}</GlassTableCell>
-                  <GlassTableCell numeric>{money(p.revenue)}</GlassTableCell>
-                  <GlassTableCell>
+                  <GlassTableCell label="SKU">{p.sku}</GlassTableCell>
+                  <GlassTableCell label="Name">{p.name}</GlassTableCell>
+                  <GlassTableCell numeric label="Qty">{p.quantity}</GlassTableCell>
+                  <GlassTableCell numeric label="Revenue">{money(p.revenue)}</GlassTableCell>
+                  <GlassTableCell label="Stock">
                     <GlassBadge
                       tone={
                         p.stockState === "out"
@@ -635,7 +635,7 @@ export default function DashboardPage() {
           {d.alerts.length === 0 ? (
             <div className="empty empty--compact">No stock alerts.</div>
           ) : (
-            <GlassTable caption="Low stock and out of stock items">
+            <GlassTable caption="Low stock and out of stock items" className="card-rows">
               <GlassTableHead>
                 <GlassTableRow>
                   <GlassTableHeader>SKU</GlassTableHeader>
@@ -649,12 +649,12 @@ export default function DashboardPage() {
               <GlassTableBody>
                 {d.alerts.map((a) => (
                   <GlassTableRow key={a.sku}>
-                    <GlassTableCell>{a.sku}</GlassTableCell>
-                    <GlassTableCell>{a.name}</GlassTableCell>
-                    <GlassTableCell>{a.category}</GlassTableCell>
-                    <GlassTableCell numeric>{a.quantity}</GlassTableCell>
-                    <GlassTableCell numeric>{a.reorderLevel}</GlassTableCell>
-                    <GlassTableCell>
+                    <GlassTableCell label="SKU">{a.sku}</GlassTableCell>
+                    <GlassTableCell label="Name">{a.name}</GlassTableCell>
+                    <GlassTableCell label="Category">{a.category}</GlassTableCell>
+                    <GlassTableCell numeric label="Qty">{a.quantity}</GlassTableCell>
+                    <GlassTableCell numeric label="Reorder">{a.reorderLevel}</GlassTableCell>
+                    <GlassTableCell label="State">
                       <GlassBadge
                         tone={a.state === "out" ? "danger" : "warning"}
                       >
@@ -675,7 +675,7 @@ export default function DashboardPage() {
               <p className="card-sub">Latest 6 entries</p>
             </div>
           </div>
-          <GlassTable caption="Recent receipts and invoices">
+          <GlassTable caption="Recent receipts and invoices" className="card-rows">
             <GlassTableHead>
               <GlassTableRow>
                 <GlassTableHeader>Receipt</GlassTableHeader>
@@ -689,12 +689,12 @@ export default function DashboardPage() {
             <GlassTableBody>
               {d.recentReceipts.map((r) => (
                 <GlassTableRow key={r.receiptNo}>
-                  <GlassTableCell>{r.receiptNo}</GlassTableCell>
-                  <GlassTableCell>{r.date}</GlassTableCell>
-                  <GlassTableCell>{r.docType}</GlassTableCell>
-                  <GlassTableCell>{r.customerName}</GlassTableCell>
-                  <GlassTableCell numeric>{money(r.total)}</GlassTableCell>
-                  <GlassTableCell>
+                  <GlassTableCell label="Receipt">{r.receiptNo}</GlassTableCell>
+                  <GlassTableCell label="Date">{r.date}</GlassTableCell>
+                  <GlassTableCell label="Type">{r.docType}</GlassTableCell>
+                  <GlassTableCell label="Customer">{r.customerName}</GlassTableCell>
+                  <GlassTableCell numeric label="Total">{money(r.total)}</GlassTableCell>
+                  <GlassTableCell label="Status">
                     <GlassBadge
                       tone={
                         r.paymentStatus === "Voided"

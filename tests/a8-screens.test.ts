@@ -15,4 +15,18 @@ describe("A8 screen application", () => {
     expect(source).toContain('inputMode="numeric"');
     expect(source).toContain('role="alert"');
   });
+
+  it("dashboard formats money as PHP, right-aligns table numbers and labels cells for phone cards", () => {
+    const source = read("pages/Dashboard.tsx");
+    expect(source).toContain('style: "currency"');
+    expect(source).toContain('currency: "PHP"');
+    expect((source.match(/GlassTableCell numeric/g) ?? []).length).toBeGreaterThan(0);
+    expect((source.match(/label="/g) ?? []).length).toBeGreaterThan(0);
+  });
+
+  it("dashboard tables render rows as cards on phones", () => {
+    const styles = readFileSync(join(root, "src/web/styles.css"), "utf8");
+    expect(styles).toContain(".glass-table--card-rows");
+    expect(styles).toContain("attr(data-label)");
+  });
 });

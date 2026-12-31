@@ -1312,6 +1312,50 @@ svg {
 }
 
 /* --------------------------------------------------------------------------
+ * A8: table rows as cards on phones
+ * ------------------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+  .glass-table--card-rows .glass-table__head {
+    display: none;
+  }
+
+  .glass-table--card-rows .glass-table__row {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+    overflow: hidden;
+    background-color: var(--surface-solid);
+  }
+
+  .glass-table--card-rows .glass-table__cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 8px 12px;
+    font-size: 0.875rem;
+  }
+
+  .glass-table--card-rows .glass-table__cell:last-child {
+    border-bottom: 0;
+  }
+
+  .glass-table--card-rows .glass-table__cell::before {
+    content: attr(data-label);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    flex: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
  * Dialogs
  * ------------------------------------------------------------------------ */
 
