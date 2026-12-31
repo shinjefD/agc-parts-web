@@ -137,7 +137,7 @@ export default function DashboardPage() {
   const MIN_REFRESH_MS = 1000;
 
   const queryKey = ["dashboard", period, customFrom, customTo];
-  const { data, isLoading, error, refetch, isFetching } = useQuery<DashboardData>({
+  const { data, isLoading, refetch, isFetching } = useQuery<DashboardData>({
     queryKey,
     queryFn: () =>
       apiGet<DashboardData>(
@@ -179,50 +179,30 @@ export default function DashboardPage() {
 
   const shouldShowSkeleton = isLoading || showLoading;
 
-  if (isLoading) {
+  const d = data;
+  if (!d) {
     return (
       <Shell maxWidth="xl" padding="md">
-        <span className="sr-only">Loading dashboard…</span>
+        <PageHeader
+          title="Dashboard"
+          subtitle={`Shop overview · figures in PHP`}
+        />
         <DashboardSkeleton />
       </Shell>
     );
   }
 
-  if (error) {
-    return (
-      <Shell maxWidth="xl" padding="md">
-        <div className="error">Error: {(error as Error).message}</div>
-        <GlassButton variant="secondary" icon="refresh" onClick={() => refetch()}>
-          Retry
-        </GlassButton>
-      </Shell>
-    );
-  }
-
-  if (!data) {
-    return (
-      <Shell maxWidth="xl" padding="md">
-        <div className="loading">Loading dashboard…</div>
-      </Shell>
-    );
-  }
-
-  const d = data;
   const showCustom = period === "custom";
   const periodLabel = PERIODS.find((p) => p.value === period)?.label;
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
-  // ---- Trend chart metrics ----
-  const trend = d.salesTrend;
+  // Guard chart computations when data hasn't loaded yet.
+  const trend: DashboardData["salesTrend"] = d?.salesTrend ?? [];
   const n = trend.length;
-  const maxRevenue = Math.max(
-    1,
-    ...trend.map((m: DashboardData["salesTrend"][number]) => m.revenue),
-  );
-  const maxProfit = Math.max(
-    1,
-    ...trend.map((m: DashboardData["salesTrend"][number]) => m.grossProfit ?? 0),
-  );
+  const maxRevenue =
+    n > 0 ? Math.max(1, ...trend.map((m) => m.revenue)) : 1;
+  const maxProfit =
+    n > 0 ? Math.max(1, ...trend.map((m) => m.grossProfit ?? 0)) : 1;
   const maxVal = Math.max(maxRevenue, maxProfit);
   const plotLeft = 48;
   const plotRight = 664;
