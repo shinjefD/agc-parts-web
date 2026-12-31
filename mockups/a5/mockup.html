@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-screen="dashboard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGC Parts — Liquid Glass mockup (A5)</title>
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8.4l3.3 1.9v3.4L12 15.6l-3.3-1.9v-3.4z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-sale" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 8.1L12 13l8.7-4.9M12 13v8.4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.6a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-1.6a4 4 0 0 0-3-3.8M16 3.2a4 4 0 0 1 0 7.6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2.5h12v19l-2.2-1.5-1.9 1.5-1.9-1.5-1.9 1.5L8.2 20 6 21.5z"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><path d="M14 2.5v6h6M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.6 14.2A8.5 8.5 0 0 1 9.8 3.4a8.5 8.5 0 1 0 10.8 10.8z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M8 20h8M12 16.5V20"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.7L2.2 17.5a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17.2h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <span class="brand-mark"><svg class="i" width="21" height="21"><use href="#i-logo"/></svg></span>
+      <div><div class="brand-name">AGC Parts</div><div class="brand-sub">Auto supply · Admin</div></div>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-link" href="?screen=dashboard" data-set-screen="dashboard" data-nav="dashboard"><svg class="i nav-icon"><use href="#i-grid"/></svg>Dashboard</a>
+      <a class="nav-link" href="?screen=newsale" data-set-screen="newsale" data-nav="newsale"><svg class="i nav-icon"><use href="#i-sale"/></svg>New Sale</a>
+      <a class="nav-link" href="?screen=list" data-set-screen="list" data-nav="pricelist"><svg class="i nav-icon"><use href="#i-tag"/></svg>Pricelist</a>
+      <a class="nav-link" href="?screen=list" data-set-screen="list" data-nav="stocks"><svg class="i nav-icon"><use href="#i-box"/></svg>Stocks<span class="nav-count">23</span></a>
+      <a class="nav-link" href="?screen=list" data-set-screen="list" data-nav="customers"><svg class="i nav-icon"><use href="#i-users"/></svg>Customers</a>
+      <div class="nav-label">Documents</div>
+      <a class="nav-link" href="?screen=dialog" data-set-screen="dialog" data-nav="receipts"><svg class="i nav-icon"><use href="#i-receipt"/></svg>Receipts</a>
+      <a class="nav-link" href="?screen=dialog" data-set-screen="dialog" data-nav="invoices"><svg class="i nav-icon"><use href="#i-invoice"/></svg>Invoices</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">RA</div>
+        <div><div class="user-name">Ramon Alvarez</div><div class="user-role">Admin</div></div>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <button class="theme-btn" data-set-theme="light"><svg class="i"><use href="#i-sun"/></svg>Light</button>
+        <button class="theme-btn" data-set-theme="dark"><svg class="i"><use href="#i-moon"/></svg>Dark</button>
+        <button class="theme-btn" data-set-theme="system"><svg class="i"><use href="#i-auto"/></svg>Auto</button>
+      </div>
+      <button class="signout"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
+    </div>
+  </aside>
+
+  <header class="mobile-bar glass">
+    <div class="brand">
+      <span class="brand-mark"><svg class="i" width="18" height="18"><use href="#i-logo"/></svg></span>
+      <div class="brand-name">AGC Parts</div>
+    </div>
+    <div class="mobile-bar-actions">
+      <button class="icon-btn" data-menu-toggle aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- ================= DASHBOARD ================= -->
+    <section data-view="dashboard">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Shop overview · Dec 31, 2026 · figures in PHP</p>
+        </div>
+        <div class="head-actions">
+          <div class="period-scroll">
+            <div class="segmented" role="tablist" aria-label="Period">
+              <button class="seg-btn">1M</button>
+              <button class="seg-btn">3M</button>
+              <button class="seg-btn is-active">6M</button>
+              <button class="seg-btn">12M</button>
+              <button class="seg-btn">YTD</button>
+              <button class="seg-btn">Custom</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi glass">
+          <div class="kpi-top"><span class="kpi-label">This month's sales</span><span class="delta delta--up"><svg class="i"><use href="#i-up"/></svg>12.4%</span></div>
+          <div class="kpi-value">₱248,560.00</div>
+          <div class="kpi-meta">Includes VAT · vs last month</div>
+        </div>
+        <div class="kpi glass">
+          <div class="kpi-top"><span class="kpi-label">Receipts</span><span class="delta delta--up"><svg class="i"><use href="#i-up"/></svg>6.2%</span></div>
+          <div class="kpi-value">184</div>
+          <div class="kpi-meta">Sales receipts &amp; invoices · vs last month</div>
+        </div>
+        <div class="kpi glass">
+          <div class="kpi-top"><span class="kpi-label">Units sold</span><span class="delta delta--up"><svg class="i"><use href="#i-up"/></svg>9.1%</span></div>
+          <div class="kpi-value">512</div>
+          <div class="kpi-meta">Across 184 documents · vs last month</div>
+        </div>
+        <div class="kpi glass">
+          <div class="kpi-top"><span class="kpi-label">Average receipt</span><span class="delta delta--down"><svg class="i"><use href="#i-down"/></svg>3.4%</span></div>
+          <div class="kpi-value">₱1,350.87</div>
+          <div class="kpi-meta">This month · vs last month</div>
+        </div>
+      </div>
+
+      <div class="dash-grid" style="margin-top:14px">
+        <section class="card glass span-8">
+          <div class="card-head">
+            <div><div class="card-title">Sales trend</div><div class="card-sub">Last 6 months · gross sales include VAT</div></div>
+            <span class="badge badge--info badge--plain">6M</span>
+          </div>
+          <div class="chart-wrap">
+            <svg class="chart-svg" viewBox="0 0 680 240" role="img" aria-label="Sales and gross profit trend from July to December 2026">
+              <defs>
+                <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--chart-bar-top)"/><stop offset="1" stop-color="var(--chart-bar-bottom)"/></linearGradient>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--chart-line)" stop-opacity=".24"/><stop offset="1" stop-color="var(--chart-line)" stop-opacity="0"/></linearGradient>
+              </defs>
+              <g class="chart-grid">
+                <line x1="48" y1="32" x2="664" y2="32"/>
+                <line x1="48" y1="89.3" x2="664" y2="89.3"/>
+                <line x1="48" y1="146.7" x2="664" y2="146.7"/>
+                <line x1="48" y1="204" x2="664" y2="204"/>
+              </g>
+              <g class="chart-axis">
+                <text class="chart-label-y" x="40" y="36" text-anchor="end">₱300k</text>
+                <text class="chart-label-y" x="40" y="93" text-anchor="end">₱200k</text>
+                <text class="chart-label-y" x="40" y="151" text-anchor="end">₱100k</text>
+                <text class="chart-label-y" x="40" y="208" text-anchor="end">₱0</text>
+                <text class="chart-label-x" x="70" y="229" text-anchor="middle">Jul</text>
+                <text class="chart-label-x" x="184" y="229" text-anchor="middle">Aug</text>
+                <text class="chart-label-x" x="298" y="229" text-anchor="middle">Sep</text>
+                <text class="chart-label-x" x="412" y="229" text-anchor="middle">Oct</text>
+                <text class="chart-label-x" x="526" y="229" text-anchor="middle">Nov</text>
+                <text class="chart-label-x" x="640" y="229" text-anchor="middle">Dec</text>
+              </g>
+              <rect class="chart-bar" x="53" y="100.8" width="34" height="103.2" rx="8"/>
+              <rect class="chart-bar" x="167" y="83.6" width="34" height="120.4" rx="8"/>
+              <rect class="chart-bar" x="281" y="92.2" width="34" height="111.8" rx="8"/>
+              <rect class="chart-bar" x="395" y="71" width="34" height="133" rx="8"/>
+              <rect class="chart-bar" x="509" y="79" width="34" height="125" rx="8"/>
+              <rect class="chart-bar" x="623" y="61.5" width="34" height="142.5" rx="8"/>
+              <path class="chart-area" d="M70 166.7 L184 158.7 L298 162.7 L412 154.7 L526 157.6 L640 150.1 L640 204 L70 204 Z"/>
+              <path class="chart-line" d="M70 166.7 L184 158.7 L298 162.7 L412 154.7 L526 157.6 L640 150.1"/>
+              <circle class="chart-dot" cx="70" cy="166.7" r="4"/>
+              <circle class="chart-dot" cx="184" cy="158.7" r="4"/>
+              <circle class="chart-dot" cx="298" cy="162.7" r="4"/>
+              <circle class="chart-dot" cx="412" cy="154.7" r="4"/>
+              <circle class="chart-dot" cx="526" cy="157.6" r="4"/>
+              <circle class="chart-dot" cx="640" cy="150.1" r="4.5"/>
+              <text class="chart-last" x="640" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-1)">₱248.6k</text>
+            </svg>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch legend-swatch--bar"></span>Sales (incl. VAT)</span>
+              <span class="legend-item"><span class="legend-swatch legend-swatch--line"></span>Gross profit (pre-VAT)</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card glass span-4">
+          <div class="card-head">
+            <div><div class="card-title">Profit &amp; loss</div><div class="card-sub">Last 6 months</div></div>
+            <span class="badge badge--success badge--plain">37.5% margin</span>
+          </div>
+          <div class="pnl-hero"><span class="pnl-value">₱534,480.00</span></div>
+          <div class="pnl-note">Gross profit · pre-VAT after discount, minus cost</div>
+          <div class="pnl-row"><span class="label">Sales (incl. VAT)</span><span class="value">₱1,426,880.00</span></div>
+          <div class="pnl-row"><span class="label">Cost of goods</span><span class="value">−₱892,400.00</span></div>
+          <div class="pnl-row pnl-row--total"><span class="label">Gross profit</span><span class="value">₱534,480.00</span></div>
+          <div class="stack-bar" aria-hidden="true"><span class="stack-cost" style="width:62.5%"></span><span class="stack-profit" style="width:37.5%"></span></div>
+        </section>
+
+        <section class="card glass span-4">
+          <div class="card-head">
+            <div><div class="card-title">Payment mix</div><div class="card-sub">Sales receipts only · 6M</div></div>
+          </div>
+          <div class="mix-body">
+            <div class="donut-wrap">
+              <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Payment mix: Cash 58%, GCash 22%, Maya 9%, Bank transfer 11%">
+                <circle class="donut-track" cx="60" cy="60" r="46" fill="none" stroke-width="13"/>
+                <circle class="donut-seg" cx="60" cy="60" r="46" stroke="#2f7dff" stroke-dasharray="164.7 289.03" stroke-dashoffset="0"/>
+                <circle class="donut-seg" cx="60" cy="60" r="46" stroke="#14b8a6" stroke-dasharray="60.7 289.03" stroke-dashoffset="-167.64"/>
+                <circle class="donut-seg" cx="60" cy="60" r="46" stroke="#f59e0b" stroke-dasharray="23.0 289.03" stroke-dashoffset="-231.22"/>
+                <circle class="donut-seg" cx="60" cy="60" r="46" stroke="#8b5cf6" stroke-dasharray="28.8 289.03" stroke-dashoffset="-257.24"/>
+              </svg>
+              <div class="donut-center"><div class="donut-total">₱1.18M</div><div class="donut-caption">receipts</div></div>
+            </div>
+            <div class="mix-legend">
+              <div class="mix-row"><span class="mix-dot" style="background:#2f7dff"></span><span class="mix-name">Cash</span><span class="mix-pct">58%</span></div>
+              <div class="mix-row"><span class="mix-dot" style="background:#14b8a6"></span><span class="mix-name">GCash</span><span class="mix-pct">22%</span></div>
+              <div class="mix-row"><span class="mix-dot" style="background:#f59e0b"></span><span class="mix-name">Maya</span><span class="mix-pct">9%</span></div>
+              <div class="mix-row"><span class="mix-dot" style="background:#8b5cf6"></span><span class="mix-name">Bank transfer</span><span class="mix-pct">11%</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card glass span-4">
+          <div class="card-head">
+            <div><div class="card-title">Inventory</div><div class="card-sub">Retail value at current prices</div></div>
+            <a class="card-link" href="?screen=list" data-set-screen="list">Stocks</a>
+          </div>
+          <div class="pnl-hero"><span class="pnl-value">₱4.82M</span></div>
+          <div class="pnl-note">12,480 units · 4,200 SKUs</div>
+          <div class="pnl-row"><span class="label">Average retail</span><span class="value">₱386.22</span></div>
+          <div class="pnl-row"><span class="label">Reorder exposure</span><span class="value">₱186,400.00</span></div>
+          <div class="pnl-row"><span class="label">Potential margin</span><span class="value">₱1,420,000.00</span></div>
+          <div class="stack-bar" aria-hidden="true" style="height:7px">
+            <span style="width:28%;background:#2f7dff"></span><span style="width:16%;background:#14b8a6"></span><span style="width:24%;background:#f59e0b"></span><span style="width:18%;background:#8b5cf6"></span><span style="width:14%;background:var(--text-3);opacity:.35"></span>
+          </div>
+          <div class="kpi-meta" style="margin-top:8px">Brakes 28% · Engine 24% · Electrical 18%</div>
+        </section>
+
+        <section class="card glass span-4">
+          <div class="card-head">
+            <div><div class="card-title">Receivables</div><div class="card-sub">Open invoice balances</div></div>
+            <a class="card-link" href="?screen=dialog" data-set-screen="dialog">Invoices</a>
+          </div>
+          <div class="ar-hero"><span class="ar-value">₱186,420.00</span></div>
+          <div class="pnl-note">Across 14 unpaid invoices</div>
+          <div class="ar-list">
+            <div class="ar-row"><span>Open invoices</span><strong>14</strong></div>
+            <div class="ar-row"><span>Overdue</span><span><span class="badge badge--danger">3 overdue</span></span></div>
+            <div class="ar-row"><span>Due within 7 days</span><strong>₱42,300.00</strong></div>
+            <div class="ar-row"><span>Paid in last 30 days</span><strong>₱218,400.00</strong></div>
+          </div>
+        </section>
+
+        <section class="card glass span-5">
+          <div class="card-head">
+            <div><div class="card-title">Stock alerts</div><div class="card-sub">At or below reorder level</div></div>
+            <span class="alert-count">23 items</span>
+          </div>
+          <div class="list">
+            <div class="list-row">
+              <div class="part-thumb">OF</div>
+              <div class="list-main"><div class="list-title">Oil Filter</div><div class="list-sub">OF-2210 · Filters</div></div>
+              <div class="list-side"><span class="badge badge--warning">Low · 8</span></div>
+            </div>
+            <div class="list-row">
+              <div class="part-thumb">AF</div>
+              <div class="list-main"><div class="list-title">Air Filter</div><div class="list-sub">AF-1180 · Filters</div></div>
+              <div class="list-side"><span class="badge badge--danger">Out · 0</span></div>
+            </div>
+            <div class="list-row">
+              <div class="part-thumb">BF</div>
+              <div class="list-main"><div class="list-title">Brake Fluid DOT 4</div><div class="list-sub">BF-410 · Fluids</div></div>
+              <div class="list-side"><span class="badge badge--warning">Low · 4</span></div>
+            </div>
+            <div class="list-row">
+              <div class="part-thumb">CD</div>
+              <div class="list-main"><div class="list-title">Clutch Disc</div><div class="list-sub">CD-7710 · Transmission</div></div>
+              <div class="list-side"><span class="badge badge--warning">Low · 2</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card glass span-7">
+          <div class="card-head">
+            <div><div class="card-title">Recent documents</div><div class="card-sub">Latest entered receipts and invoices</div></div>
+            <a class="card-link" href="?screen=dialog" data-set-screen="dialog">View all</a>
+          </div>
+          <div class="list">
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">AGC-1048 · Invoice</div><div class="list-sub">Mabini Auto Repair · Dec 31, 2026</div></div>
+              <div class="list-side"><span class="doc-total">₱28,100.00</span><span class="badge badge--warning">Unpaid</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">AGC-1047 · Sales Receipt</div><div class="list-sub">Walk-in Customer · Dec 31, 2026</div></div>
+              <div class="list-side"><span class="doc-total">₱3,250.00</span><span class="badge badge--success">Paid</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">AGC-1046 · Sales Receipt</div><div class="list-sub">Dela Cruz Motors · Dec 30, 2026</div></div>
+              <div class="list-side"><span class="doc-total">₱6,935.20</span><span class="badge badge--success">Paid</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">AGC-1045 · Invoice</div><div class="list-sub">Santos Bike Shop · Dec 29, 2026</div></div>
+              <div class="list-side"><span class="doc-total">₱12,480.00</span><span class="badge badge--danger">Overdue</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= NEW SALE ================= -->
+    <section data-view="newsale">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">New Sale</h1>
+          <p class="page-sub">Create a sales receipt or invoice · stock is validated on save</p>
+        </div>
+        <div class="head-actions">
+          <div class="segmented" role="tablist" aria-label="Document type">
+            <button class="seg-btn is-active">Sales Receipt</button>
+            <button class="seg-btn">Invoice</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sale-layout">
+        <div class="sale-main">
+          <section class="card glass">
+            <div class="section-head">
+              <div><div class="card-title">Customer &amp; document</div><div class="card-sub">Search an existing customer or quick-add a new one</div></div>
+              <button class="btn btn--ghost btn--sm"><svg class="i"><use href="#i-plus"/></svg>Quick add</button>
+            </div>
+            <div class="form-stack">
+              <div class="field">
+                <label class="label" for="ns-customer">Customer</label>
+                <div class="customer-picker">
+                  <div class="search-field">
+                    <svg class="i field-icon"><use href="#i-users"/></svg>
+                    <input class="input" id="ns-customer" value="Walk-in Customer" aria-label="Customer">
+                  </div>
+                  <button class="btn btn--ghost">Change</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="ns-date">Document date</label>
+                  <div class="input-icon-wrap">
+                    <input class="input" id="ns-date" value="Dec 31, 2026">
+                    <svg class="i field-icon"><use href="#i-calendar"/></svg>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="ns-docnum">Document number <span class="label-hint">optional</span></label>
+                  <input class="input" id="ns-docnum" placeholder="Defaults to receipt no.">
+                </div>
+                <div class="field">
+                  <label class="label" for="ns-terms">Terms</label>
+                  <div class="select-wrap">
+                    <select class="select" id="ns-terms"><option>Due on receipt</option><option>Net 7</option><option>Net 15</option><option>Net 30</option><option>Custom</option></select>
+                    <svg class="i field-icon"><use href="#i-chevron"/></svg>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="ns-due">Due date</label>
+                  <div class="input-icon-wrap">
+                    <input class="input" id="ns-due" value="Dec 31, 2026">
+                    <svg class="i field-icon"><use href="#i-calendar"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="field-row field-row--2">
+                <div class="field">
+                  <span class="label">Tax mode</span>
+                  <div class="segmented" role="group" aria-label="Tax mode">
+                    <button class="seg-btn">Non-VAT</button>
+                    <button class="seg-btn is-active">VAT 12%</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="label">Payment method</span>
+                  <div class="pill-row">
+                    <button class="choice-pill is-active">Cash</button>
+                    <button class="choice-pill">GCash</button>
+                    <button class="choice-pill">Maya</button>
+                    <button class="choice-pill">Bank transfer</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card glass">
+            <div class="section-head">
+              <div><div class="card-title">Items</div><div class="card-sub">Catalog prices apply unless an admin overrides the unit price</div></div>
+              <span class="badge badge--neutral badge--plain">3 lines</span>
+            </div>
+            <div class="lines">
+              <div class="line-head">
+                <div>Part</div><div class="right">Qty</div><div class="right">Unit price</div><div>Tax</div><div class="right">Amount</div><div></div>
+              </div>
+
+              <div class="line-row">
+                <div class="line-part"><div class="line-name">Brake Pad Set (Front)</div><div class="line-sku">BP-1042 · Brakes · Toyota</div></div>
+                <div class="line-cell line-cell--qty"><span class="line-field-label">Qty</span><input class="input line-qty" value="2" aria-label="Quantity for Brake Pad Set"></div>
+                <div class="line-cell line-cell--price"><span class="line-field-label">Unit price</span><input class="input line-price" value="1,850.00" aria-label="Unit price for Brake Pad Set"></div>
+                <div class="line-cell line-cell--tax line-tax-wrap"><span class="line-field-label">Tax</span><div class="select-wrap"><select class="select line-tax" aria-label="Tax code"><option>VAT</option><option>Exempt</option></select><svg class="i field-icon"><use href="#i-chevron"/></svg></div></div>
+                <div class="line-amount"><span class="line-field-label">Amount</span>₱3,700.00</div>
+                <button class="line-remove" aria-label="Remove Brake Pad Set"><svg class="i"><use href="#i-trash"/></svg></button>
+              </div>
+
+              <div class="line-row">
+                <div class="line-part"><div class="line-name">Oil Filter</div><div class="line-sku">OF-2210 · Filters · Honda</div></div>
+                <div class="line-cell line-cell--qty"><span class="line-field-label">Qty</span><input class="input line-qty" value="3" aria-label="Quantity for Oil Filter"></div>
+                <div class="line-cell line-cell--price"><span class="line-field-label">Unit price</span><input class="input line-price" value="420.00" aria-label="Unit price for Oil Filter"></div>
+                <div class="line-cell line-cell--tax line-tax-wrap"><span class="line-field-label">Tax</span><div class="select-wrap"><select class="select line-tax" aria-label="Tax code"><option>VAT</option><option>Exempt</option></select><svg class="i field-icon"><use href="#i-chevron"/></svg></div></div>
+                <div class="line-amount"><span class="line-field-label">Amount</span>₱1,260.00</div>
+                <button class="line-remove" aria-label="Remove Oil Filter"><svg class="i"><use href="#i-trash"/></svg></button>
+              </div>
+
+              <div class="line-row">
+                <div class="line-part"><div class="line-name">Spark Plug (Iridium)</div><div class="line-sku">SP-3301 · Ignition · NGK</div></div>
+                <div class="line-cell line-cell--qty"><span class="line-field-label">Qty</span><input class="input line-qty" value="4" aria-label="Quantity for Spark Plug"></div>
+                <div class="line-cell line-cell--price"><span class="line-field-label">Unit price</span><input class="input line-price" value="395.00" aria-label="Unit price for Spark Plug"></div>
+                <div class="line-cell line-cell--tax line-tax-wrap"><span class="line-field-label">Tax</span><div class="select-wrap"><select class="select line-tax" aria-label="Tax code"><option>VAT</option><option selected>Exempt</option></select><svg class="i field-icon"><use href="#i-chevron"/></svg></div></div>
+                <div class="line-amount"><span class="line-field-label">Amount</span>₱1,580.00</div>
+                <button class="line-remove" aria-label="Remove Spark Plug"><svg class="i"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+
+            <div class="add-part">
+              <div class="add-part-row">
+                <div class="search-field">
+                  <svg class="i field-icon"><use href="#i-search"/></svg>
+                  <input class="input" value="oil" placeholder="Search part name or SKU…" aria-label="Add part">
+                </div>
+                <button class="btn btn--ghost"><svg class="i"><use href="#i-plus"/></svg>Add line</button>
+              </div>
+              <div class="popover" role="listbox" aria-label="Part suggestions">
+                <div class="suggestion">
+                  <div class="part-thumb">OF</div>
+                  <div class="suggestion-main"><div class="suggestion-name">Oil Filter</div><div class="suggestion-meta">OF-2210 · Filters · Honda</div></div>
+                  <div><div class="suggestion-price">₱420.00</div><div class="suggestion-stock">8 in stock</div></div>
+                </div>
+                <div class="suggestion">
+                  <div class="part-thumb">EO</div>
+                  <div class="suggestion-main"><div class="suggestion-name">Engine Oil 5W-30 (1L)</div><div class="suggestion-meta">EO-530 · Fluids · Universal</div></div>
+                  <div><div class="suggestion-price">₱560.00</div><div class="suggestion-stock">24 in stock</div></div>
+                </div>
+                <div class="suggestion">
+                  <div class="part-thumb">OG</div>
+                  <div class="suggestion-main"><div class="suggestion-name">Oil Pan Gasket</div><div class="suggestion-meta">OG-118 · Engine · Toyota</div></div>
+                  <div><div class="suggestion-price">₱310.00</div><div class="suggestion-stock">5 in stock</div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="sale-aside">
+          <section class="card glass summary-card">
+            <div class="card-head">
+              <div><div class="card-title">Summary</div><div class="card-sub">Sales Receipt · Walk-in</div></div>
+              <span class="badge badge--info badge--plain">VAT 12%</span>
+            </div>
+            <div class="summary-rows">
+              <div class="summary-row"><span>Subtotal</span><span class="value">₱6,540.00</span></div>
+              <div class="summary-row">
+                <span class="label-inline">Discount
+                  <span class="segmented mini-seg" role="group" aria-label="Discount type">
+                    <button class="seg-btn is-active">₱</button><button class="seg-btn">%</button>
+                  </span>
+                </span>
+                <input class="mini-input" value="200.00" aria-label="Discount amount">
+              </div>
+              <div class="summary-row"><span>VAT (12%)</span><span class="value">+₱595.20</span></div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-total"><span class="label">Total</span><span class="value">₱6,935.20</span></div>
+            <div class="summary-note">Includes ₱595.20 VAT · PHP</div>
+            <div class="summary-actions">
+              <button class="btn btn--primary btn--lg btn--block">Save sale</button>
+              <button class="btn btn--ghost btn--block">Cancel</button>
+            </div>
+          </section>
+          <div class="note-card glass">
+            <svg class="i"><use href="#i-lock"/></svg>
+            <div>Catalog prices are applied automatically. Admin accounts may override the unit price before saving.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= PRICELIST ================= -->
+    <section data-view="list">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Pricelist</h1>
+          <p class="page-sub">Browse 4,200 parts · retail prices in PHP</p>
+        </div>
+        <div class="head-actions">
+          <span class="badge badge--neutral badge--plain">Showing 6 of 4,200</span>
+        </div>
+      </div>
+
+      <div class="toolbar-card glass">
+        <div class="table-toolbar">
+          <div class="search-field toolbar-search">
+            <svg class="i field-icon"><use href="#i-search"/></svg>
+            <input class="input" placeholder="Search part name or SKU…" aria-label="Search parts">
+          </div>
+          <div class="select-wrap toolbar-select">
+            <select class="select" aria-label="Category"><option>All categories</option><option>Brakes</option><option>Filters</option><option>Engine</option></select>
+            <svg class="i field-icon"><use href="#i-chevron"/></svg>
+          </div>
+          <div class="select-wrap toolbar-select">
+            <select class="select" aria-label="Brand"><option>All brands</option><option>Toyota</option><option>Honda</option><option>NGK</option></select>
+            <svg class="i field-icon"><use href="#i-chevron"/></svg>
+          </div>
+          <div class="select-wrap toolbar-select">
+            <select class="select" aria-label="Stock"><option>All stock</option><option>In stock</option><option>Low</option><option>Out</option></select>
+            <svg class="i field-icon"><use href="#i-chevron"/></svg>
+          </div>
+          <div class="select-wrap toolbar-select toolbar-select--wide">
+            <select class="select" aria-label="Sort"><option>Sort: Name A–Z</option><option>Sort: Price low–high</option><option>Sort: Price high–low</option></select>
+            <svg class="i field-icon"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-surface surface" style="margin-top:14px">
+        <div class="table-head cols-products">
+          <div>Part</div><div>Category</div><div>Brand</div><div>Stock</div><div class="right">Cost</div><div class="right">Margin</div><div class="right">Selling price</div>
+        </div>
+        <div class="table-row cols-products">
+          <div class="cell--part"><div class="part-thumb">BP</div><div style="min-width:0"><div class="cell-strong">Brake Pad Set (Front)</div><div class="cell-sub">BP-1042 · fits Toyota, Honda</div></div></div>
+          <div class="secondary">Brakes</div><div class="secondary">Toyota</div>
+          <div><span class="badge badge--success">In stock · 24</span></div>
+          <div class="right num muted">₱1,280.00</div><div class="right num secondary">30.8%</div><div class="right cell-price">₱1,850.00</div>
+        </div>
+        <div class="table-row cols-products">
+          <div class="cell--part"><div class="part-thumb">OF</div><div style="min-width:0"><div class="cell-strong">Oil Filter</div><div class="cell-sub">OF-2210 · fits Honda, Mitsubishi</div></div></div>
+          <div class="secondary">Filters</div><div class="secondary">Honda</div>
+          <div><span class="badge badge--warning">Low · 8</span></div>
+          <div class="right num muted">₱290.00</div><div class="right num secondary">31.0%</div><div class="right cell-price">₱420.00</div>
+        </div>
+        <div class="table-row cols-products">
+          <div class="cell--part"><div class="part-thumb">SP</div><div style="min-width:0"><div class="cell-strong">Spark Plug (Iridium)</div><div class="cell-sub">SP-3301 · fits universal</div></div></div>
+          <div class="secondary">Ignition</div><div class="secondary">NGK</div>
+          <div><span class="badge badge--success">In stock · 36</span></div>
+          <div class="right num muted">₱260.00</div><div class="right num secondary">34.2%</div><div class="right cell-price">₱395.00</div>
+        </div>
+        <div class="table-row cols-products">
+          <div class="cell--part"><div class="part-thumb">AF</div><div style="min-width:0"><div class="cell-strong">Air Filter</div><div class="cell-sub">AF-1180 · fits Toyota, Nissan</div></div></div>
+          <div class="secondary">Filters</div><div class="secondary">Toyota</div>
+          <div><span class="badge badge--danger">Out · 0</span></div>
+          <div class="right num muted">₱420.00</div><div class="right num secondary">35.4%</div><div class="right cell-price">₱650.00</div>
+        </div>
+        <div class="table-row cols-products">
+          <div class="cell--part"><div class="part-thumb">AL</div><div style="min-width:0"><div class="cell-strong">Alternator Assembly</div><div class="cell-sub">AL-5500 · fits Toyota Innova</div></div></div>
+          <div class="secondary">Electrical</div><div class="secondary">Denso</div>
+          <div><span class="badge badge--success">In stock · 5</span></div>
+          <div class="right num muted">₱9,100.00</div><div class="right num secondary">26.6%</div><div class="right cell-price">₱12,400.00</div>
+        </div>
+        <div class="table-row cols-products">
+          <div class="cell--part"><div class="part-thumb">CD</div><div style="min-width:0"><div class="cell-strong">Clutch Disc</div><div class="cell-sub">CD-7710 · fits Isuzu, Mitsubishi</div></div></div>
+          <div class="secondary">Transmission</div><div class="secondary">Aisin</div>
+          <div><span class="badge badge--success">In stock · 12</span></div>
+          <div class="right num muted">₱2,350.00</div><div class="right num secondary">28.4%</div><div class="right cell-price">₱3,280.00</div>
+        </div>
+        <div class="table-foot">
+          <span>Showing 1–6 of 4,200 parts</span>
+          <div class="pager">
+            <button class="pager-btn pager-btn--disabled">Prev</button>
+            <button class="pager-btn is-active">1</button>
+            <button class="pager-btn">2</button>
+            <button class="pager-btn">3</button>
+            <span class="muted">…</span>
+            <button class="pager-btn">140</button>
+            <button class="pager-btn">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-cards" style="margin-top:12px">
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">Brake Pad Set (Front)</div><div class="product-card-sub">BP-1042 · Brakes · Toyota</div></div><div class="product-card-price">₱1,850.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--success">In stock · 24</span><span class="product-card-fin">Cost <strong>₱1,280.00</strong> · Margin <strong>30.8%</strong></span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">Oil Filter</div><div class="product-card-sub">OF-2210 · Filters · Honda</div></div><div class="product-card-price">₱420.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--warning">Low · 8</span><span class="product-card-fin">Cost <strong>₱290.00</strong> · Margin <strong>31.0%</strong></span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">Spark Plug (Iridium)</div><div class="product-card-sub">SP-3301 · Ignition · NGK</div></div><div class="product-card-price">₱395.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--success">In stock · 36</span><span class="product-card-fin">Cost <strong>₱260.00</strong> · Margin <strong>34.2%</strong></span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">Air Filter</div><div class="product-card-sub">AF-1180 · Filters · Toyota</div></div><div class="product-card-price">₱650.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--danger">Out · 0</span><span class="product-card-fin">Cost <strong>₱420.00</strong> · Margin <strong>35.4%</strong></span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">Alternator Assembly</div><div class="product-card-sub">AL-5500 · Electrical · Denso</div></div><div class="product-card-price">₱12,400.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--success">In stock · 5</span><span class="product-card-fin">Cost <strong>₱9,100.00</strong> · Margin <strong>26.6%</strong></span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">Clutch Disc</div><div class="product-card-sub">CD-7710 · Transmission · Aisin</div></div><div class="product-card-price">₱3,280.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--success">In stock · 12</span><span class="product-card-fin">Cost <strong>₱2,350.00</strong> · Margin <strong>28.4%</strong></span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= RECEIPTS + VOID DIALOG ================= -->
+    <section data-view="dialog">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Receipts</h1>
+          <p class="page-sub">Sales receipts and invoices · newest first</p>
+        </div>
+        <div class="head-actions">
+          <div class="segmented" role="tablist" aria-label="Status filter">
+            <button class="seg-btn is-active">All</button><button class="seg-btn">Paid</button><button class="seg-btn">Unpaid</button><button class="seg-btn">Voided</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-card glass">
+        <div class="table-toolbar">
+          <div class="search-field toolbar-search">
+            <svg class="i field-icon"><use href="#i-search"/></svg>
+            <input class="input" placeholder="Search receipt no., customer or document…" aria-label="Search receipts">
+          </div>
+          <div class="select-wrap toolbar-select"><select class="select" aria-label="Type"><option>All types</option><option>Sales Receipt</option><option>Invoice</option></select><svg class="i field-icon"><use href="#i-chevron"/></svg></div>
+          <div class="select-wrap toolbar-select"><select class="select" aria-label="Payment"><option>All payments</option><option>Cash</option><option>GCash</option></select><svg class="i field-icon"><use href="#i-chevron"/></svg></div>
+        </div>
+      </div>
+      <div class="table-surface surface" style="margin-top:14px">
+        <div class="table-head receipt-cols"><div>Document</div><div>Customer</div><div>Date</div><div>Type</div><div>Status</div><div class="right">Total</div></div>
+        <div class="table-row receipt-cols"><div class="cell-strong">AGC-1048</div><div>Mabini Auto Repair</div><div class="secondary">Dec 31, 2026</div><div>Invoice</div><div><span class="badge badge--warning">Unpaid</span></div><div class="right cell-price">₱28,100.00</div></div>
+        <div class="table-row receipt-cols"><div class="cell-strong">AGC-1047</div><div>Walk-in Customer</div><div class="secondary">Dec 31, 2026</div><div>Sales Receipt</div><div><span class="badge badge--success">Paid</span></div><div class="right cell-price">₱3,250.00</div></div>
+        <div class="table-row receipt-cols"><div class="cell-strong">AGC-1046</div><div>Dela Cruz Motors</div><div class="secondary">Dec 30, 2026</div><div>Sales Receipt</div><div><span class="badge badge--success">Paid</span></div><div class="right cell-price">₱6,935.20</div></div>
+        <div class="table-row receipt-cols"><div class="cell-strong">AGC-1045</div><div>Santos Bike Shop</div><div class="secondary">Dec 29, 2026</div><div>Invoice</div><div><span class="badge badge--danger">Overdue</span></div><div class="right cell-price">₱12,480.00</div></div>
+        <div class="table-row receipt-cols"><div class="cell-strong">AGC-1044</div><div>Walk-in Customer</div><div class="secondary">Dec 28, 2026</div><div>Sales Receipt</div><div><span class="badge badge--neutral">Voided</span></div><div class="right cell-price">₱1,840.00</div></div>
+      </div>
+      <div class="mobile-cards" style="margin-top:12px">
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">AGC-1048 · Invoice</div><div class="product-card-sub">Mabini Auto Repair · Dec 31, 2026</div></div><div class="product-card-price">₱28,100.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--warning">Unpaid</span><span class="product-card-fin">Cash · due Dec 31</span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">AGC-1047 · Sales Receipt</div><div class="product-card-sub">Walk-in Customer · Dec 31, 2026</div></div><div class="product-card-price">₱3,250.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--success">Paid</span><span class="product-card-fin">Cash</span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">AGC-1046 · Sales Receipt</div><div class="product-card-sub">Dela Cruz Motors · Dec 30, 2026</div></div><div class="product-card-price">₱6,935.20</div></div>
+          <div class="product-card-foot"><span class="badge badge--success">Paid</span><span class="product-card-fin">GCash</span></div>
+        </article>
+        <article class="product-card surface">
+          <div class="product-card-top"><div><div class="product-card-name">AGC-1045 · Invoice</div><div class="product-card-sub">Santos Bike Shop · Dec 29, 2026</div></div><div class="product-card-price">₱12,480.00</div></div>
+          <div class="product-card-foot"><span class="badge badge--danger">Overdue</span><span class="product-card-fin">Due Dec 29, 2026</span></div>
+        </article>
+      </div>
+
+      <div class="dialog-backdrop">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="void-title">
+          <div class="dialog-head">
+            <div class="dialog-icon"><svg class="i"><use href="#i-alert"/></svg></div>
+            <div class="dialog-title-wrap">
+              <h2 class="dialog-title" id="void-title">Void invoice AGC-1048?</h2>
+              <p class="dialog-sub">This marks the document as voided and restores its stock.</p>
+            </div>
+            <button class="icon-btn dialog-close" aria-label="Close dialog"><svg class="i"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="summary-box">
+            <div class="summary-box-item"><div class="summary-box-label">Customer</div><div class="summary-box-value">Mabini Auto Repair</div></div>
+            <div class="summary-box-item"><div class="summary-box-label">Document date</div><div class="summary-box-value">Dec 30, 2026</div></div>
+            <div class="summary-box-item"><div class="summary-box-label">Total</div><div class="summary-box-value num">₱28,100.00</div></div>
+            <div class="summary-box-item"><div class="summary-box-label">Status</div><div class="summary-box-value"><span class="badge badge--warning">Unpaid</span></div></div>
+          </div>
+          <div class="dialog-form">
+            <div class="field">
+              <label class="label" for="void-reason">Reason for voiding <span class="char-count">33 / 160</span></label>
+              <textarea class="textarea" id="void-reason">Customer cancelled before pickup.</textarea>
+            </div>
+            <div class="callout">
+              <svg class="i"><use href="#i-alert"/></svg>
+              <div><strong>This cannot be undone.</strong> Voided invoices are excluded from sales, receivables, customer history and stock availability.</div>
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button class="btn btn--ghost">Cancel</button>
+            <button class="btn btn--danger">Void invoice</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="mobile-drawer" id="mobileDrawer">
+  <aside class="mobile-drawer-panel glass">
+    <div class="brand" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="brand-mark"><svg class="i" width="20" height="20"><use href="#i-logo"/></svg></span>
+        <div><div class="brand-name">AGC Parts</div><div class="brand-sub">Auto supply · Admin</div></div>
+      </div>
+      <button class="icon-btn" data-menu-toggle aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <nav class="nav" aria-label="Mobile navigation">
+      <a class="nav-link" href="?screen=dashboard" data-set-screen="dashboard" data-nav="dashboard"><svg class="i nav-icon"><use href="#i-grid"/></svg>Dashboard</a>
+      <a class="nav-link" href="?screen=newsale" data-set-screen="newsale" data-nav="newsale"><svg class="i nav-icon"><use href="#i-sale"/></svg>New Sale</a>
+      <a class="nav-link" href="?screen=list" data-set-screen="list" data-nav="pricelist"><svg class="i nav-icon"><use href="#i-tag"/></svg>Pricelist</a>
+      <a class="nav-link" href="?screen=list" data-set-screen="list" data-nav="stocks"><svg class="i nav-icon"><use href="#i-box"/></svg>Stocks<span class="nav-count">23</span></a>
+      <a class="nav-link" href="?screen=list" data-set-screen="list" data-nav="customers"><svg class="i nav-icon"><use href="#i-users"/></svg>Customers</a>
+      <a class="nav-link" href="?screen=dialog" data-set-screen="dialog" data-nav="receipts"><svg class="i nav-icon"><use href="#i-receipt"/></svg>Receipts</a>
+      <a class="nav-link" href="?screen=dialog" data-set-screen="dialog" data-nav="invoices"><svg class="i nav-icon"><use href="#i-invoice"/></svg>Invoices</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">RA</div>
+        <div><div class="user-name">Ramon Alvarez</div><div class="user-role">Admin</div></div>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <button class="theme-btn" data-set-theme="light"><svg class="i"><use href="#i-sun"/></svg>Light</button>
+        <button class="theme-btn" data-set-theme="dark"><svg class="i"><use href="#i-moon"/></svg>Dark</button>
+        <button class="theme-btn" data-set-theme="system"><svg class="i"><use href="#i-auto"/></svg>Auto</button>
+      </div>
+      <button class="signout"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
+    </div>
+  </aside>
+</div>
+
+<div class="mock-bar" role="toolbar" aria-label="Mockup controls">
+  <span style="padding-left:6px;font-weight:700">A5 Mockup</span>
+  <a href="?screen=dashboard" data-set-screen="dashboard">Dashboard</a>
+  <a href="?screen=newsale" data-set-screen="newsale">New Sale</a>
+  <a href="?screen=list" data-set-screen="list">Pricelist</a>
+  <a href="?screen=dialog" data-set-screen="dialog">Dialog</a>
+  <span style="width:1px;height:18px;background:var(--inset-line)"></span>
+  <button data-set-theme="light">Light</button>
+  <button data-set-theme="dark">Dark</button>
+  <a href="gallery.html">Gallery</a>
+</div>
+
+<script src="mockup.js"></script>
+</body>
+</html>

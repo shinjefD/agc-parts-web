@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGC Parts — Liquid Glass mockup gallery (A5)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070c18;
+      --panel: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #eef4ff;
+      --muted: #96a6c0;
+      --accent: #86c5ff;
+      font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(52% 40% at 8% 0%, rgba(0, 144, 255, 0.28), transparent 70%),
+        radial-gradient(46% 40% at 96% 4%, rgba(124, 92, 255, 0.26), transparent 70%),
+        radial-gradient(50% 40% at 84% 96%, rgba(255, 92, 168, 0.16), transparent 70%),
+        var(--bg);
+      min-height: 100vh;
+      padding: 28px 24px 60px;
+    }
+    .wrap { max-width: 1480px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: -0.04em; line-height: 1.1; }
+    .sub { margin-top: 8px; color: var(--muted); font-size: 14px; max-width: 720px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12.5px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .pill--primary { color: #04182e; background: linear-gradient(180deg, #a8dcff, #6dbdff); border-color: rgba(255,255,255,.3); }
+    .note {
+      margin: 0 0 26px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .screen {
+      margin-top: 34px;
+      padding: 22px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 28px 64px -28px rgba(0, 0, 0, 0.75);
+    }
+    .screen-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
+    .screen-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .theme { margin-top: 18px; }
+    .theme:first-of-type { margin-top: 0; }
+    h3 {
+      display: flex; align-items: center; gap: 9px;
+      margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    }
+    h3 span { flex: 1; height: 1px; background: var(--line); }
+    .shots { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+    figure { margin: 0; min-width: 0; }
+    .shot--desktop { flex: 1 1 620px; }
+    .shot--mobile { flex: 0 1 375px; width: 375px; max-width: 100%; }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #0b1222;
+      box-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.8);
+    }
+    figcaption { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 900px) {
+      body { padding: 18px 12px 40px; }
+      .screen { padding: 14px; border-radius: 22px; }
+      .shot--mobile { flex-basis: 100%; width: 375px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AGC Parts · Liquid Glass mockup</h1>
+      <p class="sub">Task A5 design proposal — dashboard, New Sale, a list and a dialog in light and dark, at 1440&nbsp;px and 375&nbsp;px. Sample figures are for composition only.</p>
+    </div>
+    <div class="meta">
+      <span class="pill">A5 · proposal</span>
+      <a class="pill" href="mockup.html?screen=dashboard&amp;theme=light" target="_blank" rel="noopener">Open interactive mockup</a>
+      <a class="pill pill--primary" href="mockup.html?screen=newsale&amp;theme=dark" target="_blank" rel="noopener">New Sale · dark</a>
+    </div>
+  </header>
+
+  <p class="note">Liquid Glass direction: aurora gradient backdrop, translucent panels with blur and saturation, bright top-edge highlights, soft layered shadows, large rounded corners, floating desktop sidebar, compact mobile bar, and solid data surfaces for readability. The interactive mockup lets you switch screen, Light/Dark/Auto and resize the browser to preview the responsive layout.</p>
+
+  <section class="screen" id="dashboard">
+    <div class="screen-head"><h2>1 · Dashboard</h2><p>Period pills, KPIs, trend chart, P&amp;L, payment mix, inventory, receivables, stock alerts, recent documents.</p></div>
+    <div class="theme">
+      <h3>Light <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/dashboard-light-1440.png" target="_blank"><img src="screens/dashboard-light-1440.png" alt="Dashboard in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/dashboard-light-375.png" target="_blank"><img src="screens/dashboard-light-375.png" alt="Dashboard in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+      </div>
+    </div>
+    <div class="theme">
+      <h3>Dark <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/dashboard-dark-1440.png" target="_blank"><img src="screens/dashboard-dark-1440.png" alt="Dashboard in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/dashboard-dark-375.png" target="_blank"><img src="screens/dashboard-dark-375.png" alt="Dashboard in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="newsale">
+    <div class="screen-head"><h2>2 · New Sale</h2><p>Document type, searchable customer and part picker, catalog pricing, live totals, quick-add customer.</p></div>
+    <div class="theme">
+      <h3>Light <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/newsale-light-1440.png" target="_blank"><img src="screens/newsale-light-1440.png" alt="New Sale in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/newsale-light-375.png" target="_blank"><img src="screens/newsale-light-375.png" alt="New Sale in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+      </div>
+    </div>
+    <div class="theme">
+      <h3>Dark <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/newsale-dark-1440.png" target="_blank"><img src="screens/newsale-dark-1440.png" alt="New Sale in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/newsale-dark-375.png" target="_blank"><img src="screens/newsale-dark-375.png" alt="New Sale in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="list">
+    <div class="screen-head"><h2>3 · Pricelist (list)</h2><p>Search and filter toolbar, read-friendly data table on desktop, rows as cards on phones.</p></div>
+    <div class="theme">
+      <h3>Light <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/list-light-1440.png" target="_blank"><img src="screens/list-light-1440.png" alt="Pricelist in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/list-light-375.png" target="_blank"><img src="screens/list-light-375.png" alt="Pricelist in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+      </div>
+    </div>
+    <div class="theme">
+      <h3>Dark <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/list-dark-1440.png" target="_blank"><img src="screens/list-dark-1440.png" alt="Pricelist in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/list-dark-375.png" target="_blank"><img src="screens/list-dark-375.png" alt="Pricelist in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="dialog">
+    <div class="screen-head"><h2>4 · Dialog (void invoice)</h2><p>Blurred overlay, single glass dialog surface, summary block, textarea, destructive callout and actions.</p></div>
+    <div class="theme">
+      <h3>Light <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/dialog-light-1440.png" target="_blank"><img src="screens/dialog-light-1440.png" alt="Void invoice dialog in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/dialog-light-375.png" target="_blank"><img src="screens/dialog-light-375.png" alt="Void invoice dialog in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+      </div>
+    </div>
+    <div class="theme">
+      <h3>Dark <span></span> 1440 / 375</h3>
+      <div class="shots">
+        <figure class="shot--desktop"><a href="screens/dialog-dark-1440.png" target="_blank"><img src="screens/dialog-dark-1440.png" alt="Void invoice dialog in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><a href="screens/dialog-dark-375.png" target="_blank"><img src="screens/dialog-dark-375.png" alt="Void invoice dialog in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
