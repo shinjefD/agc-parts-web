@@ -82,6 +82,7 @@ interface DashboardData {
   voidedSales: number;
   voidRatePct: number;
   topCustomers: Array<{ name: string; revenue: number; pct: number }>;
+  topCustomersAllTime: Array<{ name: string; revenue: number; pct: number }>;
   alerts: Array<{
     sku: string;
     name: string;
@@ -123,7 +124,17 @@ const deltaChip = (value: number | null) => {
   );
 };
 
-const MIX_COLORS = ["var(--accent)", "var(--teal)", "var(--warning)", "var(--violet)"];
+const MIX_COLORS = [
+  "var(--chart-color-1)",
+  "var(--chart-color-2)",
+  "var(--chart-color-3)",
+  "var(--chart-color-4)",
+  "var(--chart-color-5)",
+  "var(--chart-color-6)",
+  "var(--chart-color-7)",
+  "var(--chart-color-8)",
+  "var(--chart-color-9)",
+];
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>("1M");
@@ -198,6 +209,7 @@ export default function DashboardPage() {
   const alerts = d.alerts ?? [];
   const recentReceipts = d.recentReceipts ?? [];
   const topCustomers = d.topCustomers ?? [];
+  const topCustomersAllTime = d.topCustomersAllTime ?? [];
   const stockValueByCategory = d.stockValueByCategory ?? [];
   const inventoryRetailValue = d.inventoryRetailValue ?? 0;
   const inventoryUnits = d.inventoryUnits ?? 0;
@@ -215,6 +227,24 @@ export default function DashboardPage() {
     openTotal: 0,
     openCount: 0,
   };
+
+  // Compute percentages for top customers widgets.
+  const topCustomersPeriodTotal = topCustomers.reduce(
+    (sum, c) => sum + c.revenue,
+    0,
+  );
+  const topCustomersWithPct = topCustomers.map((c) => ({
+    ...c,
+    pct: topCustomersPeriodTotal > 0 ? (c.revenue / topCustomersPeriodTotal) * 100 : 0,
+  }));
+  const topCustomersAllTimeTotal = topCustomersAllTime.reduce(
+    (sum, c) => sum + c.revenue,
+    0,
+  );
+  const topCustomersAllTimeWithPct = topCustomersAllTime.map((c) => ({
+    ...c,
+    pct: topCustomersAllTimeTotal > 0 ? (c.revenue / topCustomersAllTimeTotal) * 100 : 0,
+  }));
 
   const showCustom = period === "custom";
   const periodLabel = PERIODS.find((p) => p.value === period)?.label;
@@ -866,7 +896,7 @@ export default function DashboardPage() {
                       <span
                         className="mix-bar-fill"
                         style={{ width: `${pct}%`, backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
-                      />
+                      ></span>
                     </span>
                   </div>
                 );
@@ -875,19 +905,47 @@ export default function DashboardPage() {
           </div>
         </GlassCard>
 
-        {/* Top customers */}
+        {/* Top customers by sales (period) */}
         <GlassCard padding="md" className="span-6 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Top customers by sales</div>
-              <div className="card-sub">
-                Top 5 customers · {periodLabel}
-              </div>
+              <div className="card-sub">Top 5 · {periodLabel}</div>
             </div>
           </div>
           <div className="list">
-            {topCustomers.length > 0 ? (
-              topCustomers.map((c, i) => (
+            {topCustomersWithPct.length > 0 ? (
+              topCustomersWithPct.map((c, i) => (
+                <div key={c.name} className="list-row">
+                  <div className="list-main">
+                    <div className="list-title">{c.name}</div>
+                    <div className="list-sub">#{i + 1} customer</div>
+                  </div>
+                  <div className="list-side">
+                    <span className="doc-total">{money(c.revenue)}</span>
+                    <span className="mix-pct" style={{ display: "block", marginTop: 2 }}>
+                      {c.pct.toFixed(0)}%
+                    </span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="empty empty--compact">No customer sales data.</div>
+            )}
+          </div>
+        </GlassCard>
+
+        {/* Top customers by sales (all time) */}
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+          <div className="card-head">
+            <div>
+              <div className="card-title">Top customers by sales</div>
+              <div className="card-sub">Top 5 · All time</div>
+            </div>
+          </div>
+          <div className="list">
+            {topCustomersAllTimeWithPct.length > 0 ? (
+              topCustomersAllTimeWithPct.map((c, i) => (
                 <div key={c.name} className="list-row">
                   <div className="list-main">
                     <div className="list-title">{c.name}</div>

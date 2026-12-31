@@ -160,6 +160,15 @@
   --chart-line: #0d9488;
   --chart-grid: rgba(10, 26, 48, 0.08);
   --chart-text: #5b6c82;
+  --chart-color-1: #1f7bff;
+  --chart-color-2: #0d9488;
+  --chart-color-3: #f59e0b;
+  --chart-color-4: #8b5cf6;
+  --chart-color-5: #ef4444;
+  --chart-color-6: #10b981;
+  --chart-color-7: #ec4899;
+  --chart-color-8: #06b6d4;
+  --chart-color-9: #84cc16;
 
   /* Motion and layering */
   --transition-fast: 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -290,6 +299,15 @@
   --chart-line: #5eead4;
   --chart-grid: rgba(255, 255, 255, 0.09);
   --chart-text: #91a2ba;
+  --chart-color-1: #7cc6ff;
+  --chart-color-2: #5eead4;
+  --chart-color-3: #fbbf24;
+  --chart-color-4: #c4b5fd;
+  --chart-color-5: #f87171;
+  --chart-color-6: #34d399;
+  --chart-color-7: #f472b6;
+  --chart-color-8: #22d3ee;
+  --chart-color-9: #a3e635;
 }
 
 @media (forced-colors: active) {

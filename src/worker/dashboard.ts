@@ -171,6 +171,13 @@ interface PaymentMixRow {
   total: number;
 }
 
+interface TopCustomerRow {
+  customer_id: string;
+  customer_name: string;
+  revenue: number;
+  receipt_count: number;
+}
+
 /**
  * Shared discount-allocation CTE. Discount cents are distributed across lines
  * by floor share, with the remainder on the last line, matching the old app.
@@ -549,6 +556,37 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
         ORDER BY month_key ASC, total DESC, method ASC`,
     );
 
+    const topCustomersQuery = query<TopCustomerRow>(
+      sql,
+      `${allocationCtes(boundsCteSql)}
+       SELECT c.id AS customer_id,
+              c.name AS customer_name,
+              round(sum(f.net_revenue), 2)::float8 AS revenue,
+              count(*)::int AS receipt_count
+         FROM final_lines f
+         JOIN customers c ON c.id = (
+           SELECT s2.customer_id FROM sales s2 WHERE s2.receipt_no = f.receipt_no LIMIT 1
+         )
+        WHERE f.receipt_no IS NOT NULL
+        GROUP BY c.id, c.name
+        ORDER BY revenue DESC, customer_name ASC
+        LIMIT 5`,
+    );
+
+    const topCustomersAllTimeQuery = query<TopCustomerRow>(
+      sql,
+      `SELECT c.id AS customer_id,
+             c.name AS customer_name,
+             round(sum(s.total), 2)::float8 AS revenue,
+             count(*)::int AS receipt_count
+        FROM sales s
+        JOIN customers c ON c.id = s.customer_id
+       WHERE s.status <> 'Voided'
+       GROUP BY c.id, c.name
+       ORDER BY revenue DESC, customer_name ASC
+       LIMIT 5`,
+    );
+
     const recentQuery = query<SaleListRow>(
       sql,
       `SELECT s.receipt_no,
@@ -604,6 +642,8 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
       topProductRows,
       arRows,
       paymentMixRows,
+      topCustomersRows,
+      topCustomersAllTimeRows,
       recentRows,
     ] = await Promise.all([
       countsQuery,
@@ -615,6 +655,8 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
       topProductQuery,
       arQuery,
       paymentMixQuery,
+      topCustomersQuery,
+      topCustomersAllTimeQuery,
       recentQuery,
     ]);
 
@@ -848,6 +890,16 @@ export function registerDashboardRoutes(app: Hono<AppEnv>): void {
       arSummary,
       paymentMix,
       paymentMixByMonth,
+      topCustomers: topCustomersRows.map((row) => ({
+        name: row.customer_name,
+        revenue: Number(row.revenue),
+        pct: 0, // computed client-side
+      })),
+      topCustomersAllTime: topCustomersAllTimeRows.map((row) => ({
+        name: row.customer_name,
+        revenue: Number(row.revenue),
+        pct: 0, // computed client-side
+      })),
       totalSales,
       voidedSales,
       voidRatePct,

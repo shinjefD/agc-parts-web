@@ -2549,15 +2549,30 @@ svg {
 
 .mix-name {
   color: var(--text-2);
+  flex: 1;
+  min-width: 0;
 }
 
 .mix-pct {
-  margin-left: auto;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  flex: none;
 }
 
-/* Inventory */
+/* Legend percentage bar - right aligned */
+.mix-bar {
+  margin-left: auto;
+  min-width: 70px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--inset-bg);
+}
+
+.mix-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
 .stat-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2635,19 +2650,6 @@ svg {
   font-size: 0.78rem;
   color: var(--text-1);
   min-width: 140px;
-}
-
-/* Legend percentage bar */
-.mix-bar {
-  margin-left: auto;
-  min-width: 60px;
-}
-
-.mix-bar-fill {
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--inset-bg);
 }
 
 .chart-tooltip .tooltip-month {
