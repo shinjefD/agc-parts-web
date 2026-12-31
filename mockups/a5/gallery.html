@@ -84,7 +84,8 @@
     figure { margin: 0; min-width: 0; }
     .shot--desktop { flex: 1 1 620px; }
     .shot--mobile { flex: 0 1 375px; width: 375px; max-width: 100%; }
-    .shot img {
+    .shots a { display: block; }
+    .shots img {
       display: block;
       width: 100%;
       height: auto;
@@ -97,7 +98,7 @@
     @media (max-width: 900px) {
       body { padding: 18px 12px 40px; }
       .screen { padding: 14px; border-radius: 22px; }
-      .shot--mobile { flex-basis: 100%; width: 375px; }
+      .shot--mobile { flex: 0 0 auto; width: 375px; max-width: 100%; }
     }
   </style>
 </head>
@@ -110,8 +111,8 @@
     </div>
     <div class="meta">
       <span class="pill">A5 · proposal</span>
-      <a class="pill" href="mockup.html?screen=dashboard&amp;theme=light" target="_blank" rel="noopener">Open interactive mockup</a>
-      <a class="pill pill--primary" href="mockup.html?screen=newsale&amp;theme=dark" target="_blank" rel="noopener">New Sale · dark</a>
+      <a class="pill" href="mockup.html?screen=dashboard&amp;theme=light">Open interactive mockup</a>
+      <a class="pill pill--primary" href="mockup.html?screen=newsale&amp;theme=dark">New Sale · dark</a>
     </div>
   </header>
 
@@ -122,15 +123,15 @@
     <div class="theme">
       <h3>Light <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/dashboard-light-1440.png" target="_blank"><img src="screens/dashboard-light-1440.png" alt="Dashboard in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/dashboard-light-375.png" target="_blank"><img src="screens/dashboard-light-375.png" alt="Dashboard in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/dashboard-light-1440.png" alt="Dashboard in light mode at 1440px" loading="lazy"><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/dashboard-light-375.png" alt="Dashboard in light mode at 375px" loading="lazy"><figcaption>Light · 375 px</figcaption></figure>
       </div>
     </div>
     <div class="theme">
       <h3>Dark <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/dashboard-dark-1440.png" target="_blank"><img src="screens/dashboard-dark-1440.png" alt="Dashboard in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/dashboard-dark-375.png" target="_blank"><img src="screens/dashboard-dark-375.png" alt="Dashboard in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/dashboard-dark-1440.png" alt="Dashboard in dark mode at 1440px" loading="lazy"><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/dashboard-dark-375.png" alt="Dashboard in dark mode at 375px" loading="lazy"><figcaption>Dark · 375 px</figcaption></figure>
       </div>
     </div>
   </section>
@@ -140,15 +141,15 @@
     <div class="theme">
       <h3>Light <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/newsale-light-1440.png" target="_blank"><img src="screens/newsale-light-1440.png" alt="New Sale in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/newsale-light-375.png" target="_blank"><img src="screens/newsale-light-375.png" alt="New Sale in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/newsale-light-1440.png" alt="New Sale in light mode at 1440px" loading="lazy"><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/newsale-light-375.png" alt="New Sale in light mode at 375px" loading="lazy"><figcaption>Light · 375 px</figcaption></figure>
       </div>
     </div>
     <div class="theme">
       <h3>Dark <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/newsale-dark-1440.png" target="_blank"><img src="screens/newsale-dark-1440.png" alt="New Sale in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/newsale-dark-375.png" target="_blank"><img src="screens/newsale-dark-375.png" alt="New Sale in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/newsale-dark-1440.png" alt="New Sale in dark mode at 1440px" loading="lazy"><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/newsale-dark-375.png" alt="New Sale in dark mode at 375px" loading="lazy"><figcaption>Dark · 375 px</figcaption></figure>
       </div>
     </div>
   </section>
@@ -158,15 +159,15 @@
     <div class="theme">
       <h3>Light <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/list-light-1440.png" target="_blank"><img src="screens/list-light-1440.png" alt="Pricelist in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/list-light-375.png" target="_blank"><img src="screens/list-light-375.png" alt="Pricelist in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/list-light-1440.png" alt="Pricelist in light mode at 1440px" loading="lazy"><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/list-light-375.png" alt="Pricelist in light mode at 375px" loading="lazy"><figcaption>Light · 375 px</figcaption></figure>
       </div>
     </div>
     <div class="theme">
       <h3>Dark <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/list-dark-1440.png" target="_blank"><img src="screens/list-dark-1440.png" alt="Pricelist in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/list-dark-375.png" target="_blank"><img src="screens/list-dark-375.png" alt="Pricelist in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/list-dark-1440.png" alt="Pricelist in dark mode at 1440px" loading="lazy"><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/list-dark-375.png" alt="Pricelist in dark mode at 375px" loading="lazy"><figcaption>Dark · 375 px</figcaption></figure>
       </div>
     </div>
   </section>
@@ -176,15 +177,15 @@
     <div class="theme">
       <h3>Light <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/dialog-light-1440.png" target="_blank"><img src="screens/dialog-light-1440.png" alt="Void invoice dialog in light mode at 1440px" loading="lazy"></a><figcaption>Light · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/dialog-light-375.png" target="_blank"><img src="screens/dialog-light-375.png" alt="Void invoice dialog in light mode at 375px" loading="lazy"></a><figcaption>Light · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/dialog-light-1440.png" alt="Void invoice dialog in light mode at 1440px" loading="lazy"><figcaption>Light · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/dialog-light-375.png" alt="Void invoice dialog in light mode at 375px" loading="lazy"><figcaption>Light · 375 px</figcaption></figure>
       </div>
     </div>
     <div class="theme">
       <h3>Dark <span></span> 1440 / 375</h3>
       <div class="shots">
-        <figure class="shot--desktop"><a href="screens/dialog-dark-1440.png" target="_blank"><img src="screens/dialog-dark-1440.png" alt="Void invoice dialog in dark mode at 1440px" loading="lazy"></a><figcaption>Dark · 1440 px</figcaption></figure>
-        <figure class="shot--mobile"><a href="screens/dialog-dark-375.png" target="_blank"><img src="screens/dialog-dark-375.png" alt="Void invoice dialog in dark mode at 375px" loading="lazy"></a><figcaption>Dark · 375 px</figcaption></figure>
+        <figure class="shot--desktop"><img src="screens/dialog-dark-1440.png" alt="Void invoice dialog in dark mode at 1440px" loading="lazy"><figcaption>Dark · 1440 px</figcaption></figure>
+        <figure class="shot--mobile"><img src="screens/dialog-dark-375.png" alt="Void invoice dialog in dark mode at 375px" loading="lazy"><figcaption>Dark · 375 px</figcaption></figure>
       </div>
     </div>
   </section>

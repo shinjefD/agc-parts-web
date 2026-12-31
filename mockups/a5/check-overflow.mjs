@@ -9,7 +9,7 @@ let failures = 0;
 
 for (const screen of ["dashboard", "newsale", "list", "dialog"]) {
   for (const theme of ["light", "dark"]) {
-    for (const width of [375, 1440]) {
+    for (const width of [375, 768, 820, 900, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
       await page.goto(pathToFileURL(join(dir, "mockup.html")).href + `?screen=${screen}&theme=${theme}&chrome=0`, { waitUntil: "networkidle" });
       const info = await page.evaluate(() => ({

@@ -1456,7 +1456,7 @@ html[data-chrome="0"] .mock-bar { display: none; }
   .field-row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .table-surface { display: none; }
   .table-toolbar { gap: 8px; }
   .toolbar-search { flex-basis: 100%; }
@@ -1599,7 +1599,7 @@ html[data-chrome="0"] .mock-bar { display: none; }
 
 .line-field-label { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .line-field-label { display: block; }
   .line-cell--qty { grid-column: 1; }
   .line-cell--price { grid-column: 2; }
@@ -1615,7 +1615,7 @@ html[data-screen="list"] [data-view]:not([data-view="list"]),
 html[data-screen="dialog"] [data-view]:not([data-view="dialog"]) { display: none; }
 
 /* ---------- Mobile refinements after review ---------- */
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .popover { position: static; right: auto; margin-top: 8px; }
 }
 @media (max-width: 600px) {
