@@ -162,13 +162,9 @@ export default function DashboardPage() {
   const shouldShowSkeleton = isLoading || isFetching;
 
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
   const [mixHoverIndex, setMixHoverIndex] = useState<number | null>(null);
-  const [mixTooltipPos, setMixTooltipPos] = useState<{ x: number; y: number } | null>(null);
   const [invHoverIndex, setInvHoverIndex] = useState<number | null>(null);
-  const [invTooltipPos, setInvTooltipPos] = useState<{ x: number; y: number } | null>(null);
   const [catHoverIndex, setCatHoverIndex] = useState<number | null>(null);
-  const [catTooltipPos, setCatTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
   const d = data;
   if (error) {
@@ -501,12 +497,7 @@ export default function DashboardPage() {
                       fill="transparent"
                       onMouseEnter={() => setHoverIndex(i)}
                       onMouseLeave={() => setHoverIndex(null)}
-                      onMouseMove={(e) => {
-                        setTooltipPos({
-                          x: e.clientX,
-                          y: e.clientY - 12,
-                        });
-                      }}
+                      onMouseMove={() => setHoverIndex(i)}
                     />
                   </>
                 ))}
@@ -539,8 +530,8 @@ export default function DashboardPage() {
                 </span>
               )}
             </div>
-            {hoverIndex !== null && trend[hoverIndex] && tooltipPos && (
-              <div className="chart-tooltip" style={{ left: tooltipPos.x, top: tooltipPos.y }}>
+            {hoverIndex !== null && trend[hoverIndex] && (
+              <div className="chart-tooltip">
                 <div className="tooltip-month">{trend[hoverIndex].month}</div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ background: "var(--chart-bar-top)" }} />
@@ -656,13 +647,6 @@ export default function DashboardPage() {
                       strokeDashoffset={offset}
                       onMouseEnter={() => setMixHoverIndex(i)}
                       onMouseLeave={() => setMixHoverIndex(null)}
-                      onMouseMove={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setMixTooltipPos({
-                          x: e.clientX - rect.left + rect.width / 2,
-                          y: -10,
-                        });
-                      }}
                     />
                   );
                 })}
@@ -694,10 +678,6 @@ export default function DashboardPage() {
                     }
 
                     setMixHoverIndex(hoverIdx);
-                    setMixTooltipPos({
-                      x: e.clientX,
-                      y: e.clientY - 12,
-                    });
                   }}
                   onMouseLeave={() => setMixHoverIndex(null)}
                 />
@@ -707,8 +687,8 @@ export default function DashboardPage() {
                 <div className="donut-caption">receipts</div>
               </div>
             </div>
-            {mixHoverIndex !== null && paymentMix[mixHoverIndex] && mixTooltipPos && (
-              <div className="chart-tooltip" style={{ left: mixTooltipPos.x, top: mixTooltipPos.y }}>
+            {mixHoverIndex !== null && paymentMix[mixHoverIndex] && (
+              <div className="chart-tooltip">
                 <div className="tooltip-month">{paymentMix[mixHoverIndex].method}</div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[mixHoverIndex % MIX_COLORS.length] }} />
@@ -784,12 +764,7 @@ export default function DashboardPage() {
                 }}
                 onMouseEnter={() => setInvHoverIndex(i)}
                 onMouseLeave={() => setInvHoverIndex(null)}
-                onMouseMove={(e) => {
-                  setInvTooltipPos({
-                    x: e.clientX,
-                    y: e.clientY - 12,
-                  });
-                }}
+                onMouseMove={() => setInvHoverIndex(i)}
               />
             ))}
             <span
@@ -807,8 +782,8 @@ export default function DashboardPage() {
               </span>
             ))}
           </div>
-          {invHoverIndex !== null && stockValueByCategory[invHoverIndex] && invTooltipPos && (
-            <div className="chart-tooltip" style={{ left: invTooltipPos.x, top: invTooltipPos.y }}>
+          {invHoverIndex !== null && stockValueByCategory[invHoverIndex] && (
+            <div className="chart-tooltip">
               <div className="tooltip-month">{stockValueByCategory[invHoverIndex].category}</div>
               <div className="tooltip-row">
                 <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[invHoverIndex % MIX_COLORS.length] }} />
@@ -911,13 +886,6 @@ export default function DashboardPage() {
                       strokeDashoffset={offset}
                       onMouseEnter={() => setCatHoverIndex(i)}
                       onMouseLeave={() => setCatHoverIndex(null)}
-                      onMouseMove={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setCatTooltipPos({
-                          x: e.clientX - rect.left + rect.width / 2,
-                          y: -10,
-                        });
-                      }}
                     />
                   );
                 })}
@@ -949,10 +917,6 @@ export default function DashboardPage() {
                     }
 
                     setCatHoverIndex(hoverIdx);
-                    setCatTooltipPos({
-                      x: e.clientX,
-                      y: e.clientY - 12,
-                    });
                   }}
                   onMouseLeave={() => setCatHoverIndex(null)}
                 />
@@ -962,8 +926,8 @@ export default function DashboardPage() {
                 <div className="donut-caption">sales</div>
               </div>
             </div>
-            {catHoverIndex !== null && categorySales[catHoverIndex] && catTooltipPos && (
-              <div className="chart-tooltip" style={{ left: catTooltipPos.x, top: catTooltipPos.y }}>
+            {catHoverIndex !== null && categorySales[catHoverIndex] && (
+              <div className="chart-tooltip">
                 <div className="tooltip-month">{categorySales[catHoverIndex].category}</div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[catHoverIndex % MIX_COLORS.length] }} />
