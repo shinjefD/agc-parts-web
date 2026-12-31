@@ -45,6 +45,9 @@ interface ProductsResponse {
 
 const PAGE_SIZES = [30, 50];
 
+const money = (v: number) =>
+  v.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
+
 const ALL_SORT_COLUMNS: Array<{ key: string; label: string }> = [
   { key: "sku", label: "SKU" },
   { key: "name", label: "Name" },
@@ -258,7 +261,7 @@ export default function ProductsPage() {
           )}
         </div>
 
-        <GlassTable caption="Product catalogue">
+        <GlassTable caption="Product catalogue" className="card-rows">
           <GlassTableHead>
             <GlassTableRow>
               <GlassTableHeader
@@ -336,27 +339,27 @@ export default function ProductsPage() {
           <GlassTableBody>
             {rows.map((product: Product) => (
               <GlassTableRow key={product.sku}>
-                <GlassTableCell>{product.sku}</GlassTableCell>
-                <GlassTableCell>{product.name}</GlassTableCell>
-                <GlassTableCell>{product.category}</GlassTableCell>
-                <GlassTableCell>{product.brand}</GlassTableCell>
-                <GlassTableCell>{product.models}</GlassTableCell>
-                <GlassTableCell numeric>
-                  {product.sellingPrice.toFixed(2)}
-                </GlassTableCell>
-                <GlassTableCell numeric>{product.quantity}</GlassTableCell>
-                <GlassTableCell numeric>{product.reorderLevel}</GlassTableCell>
-                <GlassTableCell>
+                <GlassTableCell label="SKU">{product.sku}</GlassTableCell>
+                <GlassTableCell label="Name">{product.name}</GlassTableCell>
+                <GlassTableCell label="Category">{product.category}</GlassTableCell>
+                <GlassTableCell label="Brand">{product.brand}</GlassTableCell>
+                <GlassTableCell label="Models">{product.models}</GlassTableCell>
+                <GlassTableCell numeric label="Price">{money(product.sellingPrice)}</GlassTableCell>
+                <GlassTableCell numeric label="Qty">{product.quantity}</GlassTableCell>
+                <GlassTableCell numeric label="Reorder">{product.reorderLevel}</GlassTableCell>
+                <GlassTableCell label="Status">
                   <GlassBadge tone={statusTone(product)}>
                     {statusLabel(product)}
                   </GlassBadge>
                 </GlassTableCell>
                 {isAdmin && (
                   <>
-                    <GlassTableCell numeric>
-                      {product.costPrice?.toFixed(2) ?? "—"}
+                    <GlassTableCell numeric label="Cost">
+                      {product.costPrice !== null && product.costPrice !== undefined
+                        ? money(product.costPrice)
+                        : "—"}
                     </GlassTableCell>
-                    <GlassTableCell numeric>
+                    <GlassTableCell numeric label="Margin">
                       {marginPct(product) !== null
                         ? `${marginPct(product)!.toFixed(1)}%`
                         : "—"}

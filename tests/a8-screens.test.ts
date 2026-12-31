@@ -29,4 +29,12 @@ describe("A8 screen application", () => {
     expect(styles).toContain(".glass-table--card-rows");
     expect(styles).toContain("attr(data-label)");
   });
+
+  it("pricelist right-aligns numbers, labels cells and formats money as PHP", () => {
+    const source = read("pages/Products.tsx");
+    expect((source.match(/GlassTableCell numeric/g) ?? []).length).toBeGreaterThan(0);
+    expect((source.match(/label="/g) ?? []).length).toBeGreaterThan(0);
+    expect(source).toContain("toLocaleString");
+    expect(source).not.toMatch(/\.toFixed\(2\)/);
+  });
 });
