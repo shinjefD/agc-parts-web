@@ -265,10 +265,10 @@ export default function StocksPage() {
                         setReceiveSku(p.sku);
                         setReceiveUnitCost("");
                       }}
-                      style={{ padding: "0.5rem 0.75rem", fontSize: "0.875rem", cursor: "pointer", borderBottom: "1px solid #f1f5f9" }}
+                      style={{ padding: "0.5rem 0.75rem", fontSize: "0.875rem", cursor: "pointer", borderBottom: "1px solid var(--border-subtle)" }}
                     >
                       <div style={{ fontWeight: "500" }}>{p.name}</div>
-                      <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>
                         {p.sku} · On hand: {p.onHand}
                       </div>
                     </div>
@@ -332,10 +332,10 @@ export default function StocksPage() {
                     <div
                       key={p.sku}
                       onClick={() => setAdjustSku(p.sku)}
-                      style={{ padding: "0.5rem 0.75rem", fontSize: "0.875rem", cursor: "pointer", borderBottom: "1px solid #f1f5f9" }}
+                      style={{ padding: "0.5rem 0.75rem", fontSize: "0.875rem", cursor: "pointer", borderBottom: "1px solid var(--border-subtle)" }}
                     >
                       <div style={{ fontWeight: "500" }}>{p.name}</div>
-                      <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>
                         {p.sku} · On hand: {p.onHand}
                       </div>
                     </div>

@@ -276,7 +276,7 @@ export default function ProductsPage() {
                 <GlassTableCell>{product.sellingPrice.toFixed(2)}</GlassTableCell>
                 <GlassTableCell>{product.quantity}</GlassTableCell>
                 <GlassTableCell>{product.reorderLevel}</GlassTableCell>
-                <GlassTableCell style={{ color: statusLabel(product).includes("Out") ? "#dc2626" : statusLabel(product).includes("Low") ? "#ca8a04" : "inherit" }}>
+                <GlassTableCell style={{ color: statusLabel(product).includes("Out") ? "var(--danger)" : statusLabel(product).includes("Low") ? "var(--warning)" : "inherit" }}>
                   {statusLabel(product)}
                 </GlassTableCell>
                 {isAdmin && (

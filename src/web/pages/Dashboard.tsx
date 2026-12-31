@@ -174,7 +174,7 @@ export default function DashboardPage() {
         title="Dashboard"
         actions={
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <label style={{ fontSize: "0.875rem", color: "#64748b" }}>
+            <label style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>
               Period:
             </label>
             <select
@@ -194,7 +194,7 @@ export default function DashboardPage() {
             </select>
             {showCustom && (
               <>
-                <label style={{ fontSize: "0.875rem", color: "#64748b", marginLeft: "0.5rem" }}>
+                <label style={{ fontSize: "0.875rem", color: "var(--text-3)", marginLeft: "0.5rem" }}>
                   From:
                 </label>
                 <input
@@ -208,7 +208,7 @@ export default function DashboardPage() {
                     marginLeft: "0.25rem",
                   }}
                 />
-                <label style={{ fontSize: "0.875rem", color: "#64748b", marginLeft: "0.5rem" }}>
+                <label style={{ fontSize: "0.875rem", color: "var(--text-3)", marginLeft: "0.5rem" }}>
                   To:
                 </label>
                 <input
@@ -234,35 +234,35 @@ export default function DashboardPage() {
       {/* Headline metrics */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "0.75rem", marginBottom: "1.5rem" }}>
         <GlassCard padding="md">
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>This Month Sales</div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>This Month Sales</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{money(d.monthRevenue)}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.revenueChangePct)} vs last month
           </div>
         </GlassCard>
         <GlassCard padding="md">
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Receipts</div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>Receipts</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{d.monthReceipts}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.receiptsChangePct)} vs last month
           </div>
         </GlassCard>
         <GlassCard padding="md">
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Units Sold</div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>Units Sold</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{d.monthUnits}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.unitsChangePct)} vs last month
           </div>
         </GlassCard>
         <GlassCard padding="md">
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Avg Receipt</div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>Avg Receipt</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>{money(d.averageReceipt)}</div>
           <div style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
             {formatPct(d.averageReceiptChangePct)} vs last month
           </div>
         </GlassCard>
         <GlassCard padding="md">
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>Gross Profit</div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>Gross Profit</div>
           <div style={{ fontSize: "1.5rem", fontWeight: "600" }}>
             {d.grossProfitDataAvailable
               ? money(d.salesTrend[d.salesTrend.length - 1]?.grossProfit ?? 0)
@@ -318,12 +318,12 @@ export default function DashboardPage() {
             return (
               <div key={m.key} style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontSize: "0.875rem" }}>
                 <span style={{ width: "4rem", display: "inline-block" }}>{m.month} {m.key}</span>
-                <div style={{ flex: 1, height: "0.75rem", background: "#e2e8f0", borderRadius: "0.375rem", overflow: "hidden" }}>
+                <div style={{ flex: 1, height: "0.75rem", background: "var(--border)", borderRadius: "0.375rem", overflow: "hidden" }}>
                   <div
                     style={{
                       height: "100%",
                       width: `${Math.max(pct, 0)}%`,
-                      background: d.grossProfitDataAvailable ? "#059669" : "#94a3b8",
+                      background: d.grossProfitDataAvailable ? "var(--success)" : "var(--text-3)",
                     }}
                   />
                 </div>
@@ -362,7 +362,7 @@ export default function DashboardPage() {
           <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Payment Mix (Sales Receipts)</h3>
           <div style={{ fontSize: "0.875rem" }}>
             {d.paymentMix.length === 0 ? (
-              <div style={{ color: "#64748b" }}>No payment data.</div>
+              <div style={{ color: "var(--text-3)" }}>No payment data.</div>
             ) : (
               d.paymentMix.map((p) => (
                 <div key={p.method} style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
@@ -379,7 +379,7 @@ export default function DashboardPage() {
           <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Stock Value by Category</h3>
           <div style={{ fontSize: "0.875rem" }}>
             {d.stockValueByCategory.length === 0 ? (
-              <div style={{ color: "#64748b" }}>No inventory data.</div>
+              <div style={{ color: "var(--text-3)" }}>No inventory data.</div>
             ) : (
               d.stockValueByCategory.map((c) => (
                 <div key={c.category} style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
@@ -444,7 +444,7 @@ export default function DashboardPage() {
       <GlassCard padding="md" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Stock Alerts ({d.alerts.length})</h3>
         {d.alerts.length === 0 ? (
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>No stock alerts.</div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>No stock alerts.</div>
         ) : (
           <GlassTable caption="Low stock and out of stock items">
             <GlassTableHead>

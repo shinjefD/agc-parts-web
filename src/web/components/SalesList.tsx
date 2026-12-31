@@ -150,20 +150,20 @@ function SaleDetailDialog({
         style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(15, 23, 42, 0.6)",
+          background: "var(--overlay-scrim)",
           backdropFilter: "blur(4px)",
         }}
         onClick={onClose}
       />
       <div
         style={{
-          background: "#fff",
+          background: "var(--surface-dialog)",
           borderRadius: "0.75rem",
           padding: "1.5rem",
           width: "min(92vw, 48rem)",
           maxHeight: "90vh",
           overflowY: "auto",
-          border: "1px solid rgba(15, 23, 42, 0.1)",
+          border: "1px solid var(--border)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
@@ -177,60 +177,60 @@ function SaleDetailDialog({
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Document No.</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Document No.</div>
             <div style={{ fontWeight: "500" }}>{sale.docNumber}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Doc Date</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Doc Date</div>
             <div>{sale.docDate}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Due Date</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Due Date</div>
             <div>{sale.dueDate || "—"}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Terms</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Terms</div>
             <div>{sale.terms}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Tax Mode</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Tax Mode</div>
             <div>{sale.taxMode}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Payment Method</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Payment Method</div>
             <div>{sale.paymentMethod || "—"}</div>
           </div>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Customer</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Customer</div>
             <div>{sale.customerName} ({sale.customerId})</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Total</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Total</div>
             <div style={{ fontWeight: "600" }}>{money(sale.total)}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Balance Due</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Balance Due</div>
             <div style={{ fontWeight: "600" }}>{money(sale.balanceDue)}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Status</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Status</div>
             <div>{sale.status}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Payment</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Payment</div>
             <div>{sale.paymentStatus}</div>
           </div>
           <div>
-            <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Serving User</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-3)" }}>Serving User</div>
             <div>{sale.userName}</div>
           </div>
         </div>
 
         {sale.voidReason && (
-          <div style={{ padding: "0.75rem", background: "#fef2f2", borderRadius: "0.5rem", fontSize: "0.875rem", color: "#991b1b", marginBottom: "1rem" }}>
+          <div style={{ padding: "0.75rem", background: "var(--danger-bg)", borderRadius: "0.5rem", fontSize: "0.875rem", color: "var(--danger)", marginBottom: "1rem" }}>
             <strong>Void reason:</strong> {sale.voidReason}{" "}
             {sale.voidedBy ? ` (voided by ${sale.voidedBy})` : ""}
           </div>
@@ -240,20 +240,20 @@ function SaleDetailDialog({
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
             <thead>
-              <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
-                <th style={{ padding: "0.5rem", color: "#64748b" }}>SKU</th>
-                <th style={{ padding: "0.5rem", color: "#64748b" }}>Name</th>
-                <th style={{ padding: "0.5rem", color: "#64748b" }}>Description</th>
-                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Qty</th>
-                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Unit Price</th>
-                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Line Total</th>
-                <th style={{ padding: "0.5rem", color: "#64748b" }}>Tax Code</th>
-                <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Tax Amount</th>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)" }}>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>SKU</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Name</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Description</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Qty</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Unit Price</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Line Total</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Tax Code</th>
+                <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Tax Amount</th>
               </tr>
             </thead>
             <tbody>
               {sale.items.map((item) => (
-                <tr key={`${sale.receiptNo}-${item.sku}`} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                <tr key={`${sale.receiptNo}-${item.sku}`} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                   <td style={{ padding: "0.5rem", fontWeight: "500" }}>{item.sku}</td>
                   <td style={{ padding: "0.5rem" }}>{item.name}</td>
                   <td style={{ padding: "0.5rem" }}>{item.description}</td>
@@ -439,20 +439,20 @@ function EditSaleDialog({
         style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(15, 23, 42, 0.6)",
+          background: "var(--overlay-scrim)",
           backdropFilter: "blur(4px)",
         }}
         onClick={onClose}
       />
       <div
         style={{
-          background: "#fff",
+          background: "var(--surface-dialog)",
           borderRadius: "0.75rem",
           padding: "1.5rem",
           width: "min(92vw, 52rem)",
           maxHeight: "90vh",
           overflowY: "auto",
-          border: "1px solid rgba(15, 23, 42, 0.1)",
+          border: "1px solid var(--border)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
@@ -464,48 +464,48 @@ function EditSaleDialog({
           </button>
         </div>
 
-        {error && <div style={{ padding: "0.5rem", background: "#fef2f2", borderRadius: "0.5rem", fontSize: "0.875rem", color: "#991b1b", marginBottom: "0.75rem" }}>{error}</div>}
+        {error && <div style={{ padding: "0.5rem", background: "var(--danger-bg)", borderRadius: "0.5rem", fontSize: "0.875rem", color: "var(--danger)", marginBottom: "0.75rem" }}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Reason (required)</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Reason (required)</label>
               <textarea
                 value={form.reason}
                 onChange={(e) => setForm((prev) => ({ ...prev, reason: e.target.value }))}
                 minLength={3}
                 maxLength={160}
                 rows={3}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Document Number</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Document Number</label>
               <input
                 value={form.docNumber}
                 onChange={(e) => setForm((prev) => ({ ...prev, docNumber: e.target.value }))}
                 maxLength={40}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               />
             </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Doc Date</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Doc Date</label>
               <input
                 type="date"
                 value={form.docDate || ""}
                 onChange={(e) => setForm((prev) => ({ ...prev, docDate: e.target.value }))}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Terms</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Terms</label>
               <select
                 value={form.terms}
                 onChange={(e) => setForm((prev) => ({ ...prev, terms: e.target.value }))}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               >
                 <option value="Due on receipt">Due on receipt</option>
                 <option value="Net 7">Net 7</option>
@@ -515,57 +515,57 @@ function EditSaleDialog({
               </select>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Due Date</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Due Date</label>
               <input
                 type="date"
                 value={form.dueDate || ""}
                 onChange={(e) => setForm((prev) => ({ ...prev, dueDate: e.target.value }))}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               />
             </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Tax Mode</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Tax Mode</label>
               <select
                 value={form.taxMode}
                 onChange={(e) => setForm((prev) => ({ ...prev, taxMode: e.target.value }))}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               >
                 <option value="Non-VAT">Non-VAT</option>
                 <option value="VAT">VAT 12%</option>
               </select>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Discount Type</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Discount Type</label>
               <select
                 value={form.discountType}
                 onChange={(e) => setForm((prev) => ({ ...prev, discountType: e.target.value }))}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               >
                 <option value="amount">Amount (PHP)</option>
                 <option value="percent">Percent (%)</option>
               </select>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Discount Value</label>
+              <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Discount Value</label>
               <input
                 type="number"
                 min="0"
                 step="0.01"
                 value={form.discountValue}
                 onChange={(e) => setForm((prev) => ({ ...prev, discountValue: e.target.value }))}
-                style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
               />
             </div>
             {sale.docType === "Sales Receipt" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-                <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Payment Method</label>
+                <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Payment Method</label>
                 <select
                   value={form.paymentMethod}
                   onChange={(e) => setForm((prev) => ({ ...prev, paymentMethod: e.target.value }))}
-                  style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+                  style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
                 >
                   <option value="Cash">Cash</option>
                   <option value="GCash">GCash</option>
@@ -580,22 +580,22 @@ function EditSaleDialog({
           <div style={{ overflowX: "auto", marginBottom: "0.75rem" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
-                  <th style={{ padding: "0.5rem", color: "#64748b" }}>SKU</th>
-                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Name</th>
-                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Description</th>
-                  <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Qty</th>
+                <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)" }}>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>SKU</th>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Name</th>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Description</th>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Qty</th>
                   {isAdmin && (
-                    <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Unit Price</th>
+                    <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Unit Price</th>
                   )}
-                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Tax Code</th>
-                  <th style={{ padding: "0.5rem", color: "#64748b", textAlign: "right" }}>Line Total</th>
-                  <th style={{ padding: "0.5rem", color: "#64748b" }}>Action</th>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Tax Code</th>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)", textAlign: "right" }}>Line Total</th>
+                  <th style={{ padding: "0.5rem", color: "var(--text-3)" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {form.lines.map((line, index) => (
-                  <tr key={`${index}`} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                  <tr key={`${index}`} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                     <td style={{ padding: "0.5rem" }}>
                       <input
                         value={line.sku}
@@ -603,7 +603,7 @@ function EditSaleDialog({
                         style={{ width: "100%", padding: "0.25rem", fontSize: "0.85rem" }}
                       />
                     </td>
-                    <td style={{ padding: "0.5rem", color: "#64748b" }}>{line.name}</td>
+                    <td style={{ padding: "0.5rem", color: "var(--text-3)" }}>{line.name}</td>
                     <td style={{ padding: "0.5rem" }}>
                       <input
                         value={line.description}
@@ -670,7 +670,7 @@ function EditSaleDialog({
             style={{
               padding: "0.5rem 1rem",
               fontSize: "0.875rem",
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--border)",
               borderRadius: "0.5rem",
               background: "transparent",
               cursor: "pointer",
@@ -688,9 +688,9 @@ function EditSaleDialog({
               style={{
                 padding: "0.6rem 1rem",
                 fontSize: "0.9rem",
-                border: "1px solid #cbd5e1",
+                border: "1px solid var(--border)",
                 borderRadius: "0.5rem",
-                background: "#f8fafc",
+                background: "var(--surface-2)",
                 cursor: "pointer",
               }}
             >
@@ -704,8 +704,8 @@ function EditSaleDialog({
                 fontSize: "0.9rem",
                 border: "none",
                 borderRadius: "0.5rem",
-                background: "#2563eb",
-                color: "#fff",
+                background: "var(--btn-primary-bg)",
+                color: "var(--text-on-accent)",
                 cursor: isLoading ? "not-allowed" : "pointer",
               }}
             >
@@ -751,18 +751,18 @@ function VoidSaleDialog({
         style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(15, 23, 42, 0.6)",
+          background: "var(--overlay-scrim)",
           backdropFilter: "blur(4px)",
         }}
         onClick={onClose}
       />
       <div
         style={{
-          background: "#fff",
+          background: "var(--surface-dialog)",
           borderRadius: "0.75rem",
           padding: "1.5rem",
           width: "min(92vw, 28rem)",
-          border: "1px solid rgba(15, 23, 42, 0.1)",
+          border: "1px solid var(--border)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
@@ -774,13 +774,13 @@ function VoidSaleDialog({
           </button>
         </div>
 
-        <p style={{ fontSize: "0.875rem", color: "#334155", marginBottom: "0.75rem" }}>
+        <p style={{ fontSize: "0.875rem", color: "var(--text-2)", marginBottom: "0.75rem" }}>
           Voiding will restore stock and mark this document as voided. Voided
           documents cannot be edited or voided again.
         </p>
 
         {sale.total && (
-          <div style={{ fontSize: "0.875rem", color: "#64748b", marginBottom: "0.75rem" }}>
+          <div style={{ fontSize: "0.875rem", color: "var(--text-3)", marginBottom: "0.75rem" }}>
             Document total:{" "}
             <span style={{ fontWeight: "600" }}>
               {sale.total.toLocaleString("en-PH", {
@@ -791,7 +791,7 @@ function VoidSaleDialog({
           </div>
         )}
 
-        {error && <div style={{ padding: "0.5rem", background: "#fef2f2", borderRadius: "0.5rem", fontSize: "0.875rem", color: "#991b1b", marginBottom: "0.75rem" }}>{error}</div>}
+        {error && <div style={{ padding: "0.5rem", background: "var(--danger-bg)", borderRadius: "0.5rem", fontSize: "0.875rem", color: "var(--danger)", marginBottom: "0.75rem" }}>{error}</div>}
 
         <form onSubmit={(e) => {
           e.preventDefault();
@@ -802,14 +802,14 @@ function VoidSaleDialog({
           void onSave(reason);
         }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", marginBottom: "0.75rem" }}>
-            <label style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "500" }}>Void reason (required)</label>
+            <label style={{ fontSize: "0.8rem", color: "var(--text-3)", fontWeight: "500" }}>Void reason (required)</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               minLength={3}
               maxLength={160}
               rows={4}
-              style={{ width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1", borderRadius: "0.5rem", fontSize: "0.9rem" }}
+              style={{ width: "100%", padding: "0.5rem", border: "1px solid var(--border)", borderRadius: "0.5rem", fontSize: "0.9rem" }}
             />
           </div>
 
@@ -821,9 +821,9 @@ function VoidSaleDialog({
               style={{
                 padding: "0.6rem 1rem",
                 fontSize: "0.9rem",
-                border: "1px solid #cbd5e1",
+                border: "1px solid var(--border)",
                 borderRadius: "0.5rem",
-                background: "#f8fafc",
+                background: "var(--surface-2)",
                 cursor: "pointer",
               }}
             >
@@ -837,8 +837,8 @@ function VoidSaleDialog({
                 fontSize: "0.9rem",
                 border: "none",
                 borderRadius: "0.5rem",
-                background: "#dc2626",
-                color: "#fff",
+                background: "var(--btn-danger-bg)",
+                color: "var(--text-on-accent)",
                 cursor: isLoading ? "not-allowed" : "pointer",
               }}
             >
@@ -1086,7 +1086,7 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
           />
         </div>
 
-        <div style={{ marginBottom: "0.75rem", fontSize: "0.875rem", color: "#64748b" }}>
+        <div style={{ marginBottom: "0.75rem", fontSize: "0.875rem", color: "var(--text-3)" }}>
           <strong>Summary:</strong>{" "}
           {summary.totalCount} total &bull;{" "}
           {summary.netTotal.toLocaleString("en-PH", {
@@ -1124,7 +1124,7 @@ export default function SalesList({ docTypeFilter, title }: SalesListProps) {
                   style={{
                     cursor: "pointer",
                     textDecoration: "underline",
-                    color: "#2563eb",
+                    color: "var(--accent)",
                     fontWeight: "500",
                   }}
                 >

@@ -475,7 +475,7 @@ export default function CustomersPage() {
                       <GlassTableCell>{r.docType}</GlassTableCell>
                       <GlassTableCell>{r.terms}</GlassTableCell>
                       <GlassTableCell>{r.units}</GlassTableCell>
-                      <GlassTableCell style={{ color: r.voidedAt ? "#dc2626" : "inherit" }}>
+                      <GlassTableCell style={{ color: r.voidedAt ? "var(--danger)" : "inherit" }}>
                         {money(r.total)}{r.voidedAt ? " (VOIDED)" : ""}
                       </GlassTableCell>
                       <GlassTableCell>

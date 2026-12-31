@@ -357,7 +357,7 @@ export default function NewSalePage() {
               <h2 style={{ margin: "0 0 1rem", fontSize: "1.25rem" }}>
                 {savedDoc.docType} Saved
               </h2>
-              <p style={{ fontSize: "1.125rem", color: "#64748b", margin: "0 0 1.5rem" }}>
+              <p style={{ fontSize: "1.125rem", color: "var(--text-3)", margin: "0 0 1.5rem" }}>
                 Receipt <strong>{savedDoc.receiptNo}</strong> — Total:
                 <strong style={{ fontSize: "1.5rem" }}>{new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(savedDoc.total)}</strong>
               </p>
@@ -421,7 +421,7 @@ export default function NewSalePage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "0.75rem" }}>
                 <div style={{ position: "relative" }}>
-                  <label style={{ display: "block", fontSize: "0.875rem", color: "#64748b", marginBottom: "0.25rem" }}>Customer</label>
+                  <label style={{ display: "block", fontSize: "0.875rem", color: "var(--text-3)", marginBottom: "0.25rem" }}>Customer</label>
                   <input
                     type="text"
                     value={customerSearch}
@@ -431,9 +431,9 @@ export default function NewSalePage() {
                       width: "100%",
                       padding: "0.5rem 0.75rem",
                       fontSize: "0.875rem",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--border)",
                       borderRadius: "0.5rem",
-                      background: "#fff",
+                      background: "var(--input-bg)",
                     }}
                   />
                   {filteredCustomers.length > 0 && customerSearch.trim() && (
@@ -442,8 +442,8 @@ export default function NewSalePage() {
                       top: "100%",
                       left: 0,
                       right: 0,
-                      background: "#fff",
-                      border: "1px solid #cbd5e1",
+                      background: "var(--popover-bg)",
+                      border: "1px solid var(--border)",
                       borderTop: "none",
                       borderRadius: "0 0 0.5rem 0.5rem",
                       zIndex: 50,
@@ -458,11 +458,11 @@ export default function NewSalePage() {
                             padding: "0.5rem 0.75rem",
                             fontSize: "0.875rem",
                             cursor: "pointer",
-                            borderBottom: "1px solid #f1f5f9",
+                            borderBottom: "1px solid var(--border-subtle)",
                           }}
                         >
                           <div style={{ fontWeight: "500" }}>{c.name}</div>
-                          <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
+                          <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>
                             {c.id} · {c.type}
                           </div>
                         </div>
@@ -645,7 +645,7 @@ export default function NewSalePage() {
                         )}
                         {!isAdmin && line.unitPrice !== undefined && (
                           <GlassTableCell>
-                            <span style={{ fontSize: "0.875rem", color: "#64748b" }}>
+                            <span style={{ fontSize: "0.875rem", color: "var(--text-3)" }}>
                               {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(line.unitPrice)}
                             </span>
                           </GlassTableCell>
@@ -692,7 +692,7 @@ export default function NewSalePage() {
                 </GlassButton>
               </div>
 
-              <div style={{ marginTop: "1rem", fontSize: "0.875rem", color: "#64748b", display: "grid", gridTemplateColumns: "1fr auto", gap: "0.5rem" }}>
+              <div style={{ marginTop: "1rem", fontSize: "0.875rem", color: "var(--text-3)", display: "grid", gridTemplateColumns: "1fr auto", gap: "0.5rem" }}>
                 <div>Subtotal: <span style={{ fontWeight: "600" }}>{subtotal.toFixed(2)} PHP</span></div>
                 <div style={{ textAlign: "right" }}>
                   Discount: {discountAmount.toFixed(2)} PHP
@@ -716,13 +716,13 @@ export default function NewSalePage() {
         <div style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(0,0,0,0.5)",
+          background: "var(--overlay-scrim)",
           zIndex: 100,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}>
-          <GlassCard padding="lg" style={{ width: "400px", maxWidth: "90vw", background: "#fff" }}>
+          <GlassCard padding="lg" style={{ width: "400px", maxWidth: "90vw", background: "var(--surface-dialog)" }}>
             <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>Add Customer</h2>
             {quickAddError && <div className="error" style={{ marginBottom: "0.75rem" }}>{quickAddError}</div>}
             <form onSubmit={handleQuickAddSubmit}>

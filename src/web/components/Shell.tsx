@@ -1,6 +1,7 @@
 import * as React from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../auth";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export interface ShellProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
@@ -55,18 +56,20 @@ function Nav({ isAdmin }: { isAdmin: boolean }) {
             </NavLink>
           ))}
         </div>
+        <ThemeSwitch className="shell-nav__theme" />
         <button
+          type="button"
           onClick={handleLogout}
           className="shell-nav__logout"
         >
           Sign out
         </button>
         <button
+          type="button"
           className="shell-nav__menu-toggle"
           aria-label="Toggle menu"
           aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
-          style={{ display: "none" }}
         >
           <span className="shell-nav__menu-icon" />
         </button>
@@ -89,7 +92,9 @@ function Nav({ isAdmin }: { isAdmin: boolean }) {
                 {link.label}
               </NavLink>
             ))}
+            <ThemeSwitch />
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 handleLogout();
