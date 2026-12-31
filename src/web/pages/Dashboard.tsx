@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 import { apiGet } from "../api";
 import { Shell, PageHeader } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
@@ -129,13 +129,6 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>("1M");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-  const [showLoading, setShowLoading] = useState(false);
-  const loadingStartRef = useRef<number | null>(null);
-  const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Minimum perceptible loading time so the refresh animation is
-  // visible to human eyes even when the API responds instantly.
-  const MIN_REFRESH_MS = 1000;
 
   const queryKey = ["dashboard", period, customFrom, customTo];
   const { data, isLoading, refetch, isFetching } = useQuery<DashboardData>({
@@ -148,36 +141,11 @@ export default function DashboardPage() {
       ),
   });
 
-  // Guarantee the loading skeleton is visible for at least MIN_REFRESH_MS
-  // on refreshes so the user perceives a deliberate update, not a flash.
-  // Clearing all timers at the top of the effect ensures a pending
-  // showLoading timer never fires after the fetch has already completed.
-  useEffect(() => {
-    if (loadingTimerRef.current) {
-      clearTimeout(loadingTimerRef.current);
-      loadingTimerRef.current = null;
-    }
-
-    if (isFetching) {
-      loadingStartRef.current = Date.now();
-      loadingTimerRef.current = setTimeout(() => setShowLoading(true), 150);
-    } else if (showLoading) {
-      if (loadingStartRef.current) {
-        const elapsed = Date.now() - loadingStartRef.current;
-        const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
-        loadingTimerRef.current = setTimeout(() => {
-          setShowLoading(false);
-          loadingStartRef.current = null;
-        }, remaining);
-      } else {
-        setShowLoading(false);
-      }
-    } else {
-      setShowLoading(false);
-    }
-  }, [isFetching, showLoading]);
-
-  const shouldShowSkeleton = isLoading || showLoading;
+  // Show skeleton whenever React Query is fetching (initial load,
+  // period change, or manual refresh). Using isFetching directly
+  // avoids timer race conditions that could leave the skeleton
+  // stuck on screen.
+  const shouldShowSkeleton = isLoading || isFetching;
 
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
