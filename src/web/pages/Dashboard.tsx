@@ -7,7 +7,7 @@ import { GlassButton } from "../components/GlassButton";
 import { GlassSelect } from "../components/GlassSelect";
 import { GlassDateInput } from "../components/GlassDateInput";
 import { GlassBadge } from "../components/GlassBadge";
-import { Skeleton, SkeletonTable } from "../components/Skeleton";
+import { Skeleton } from "../components/Skeleton";
 
 const PERIODS: Array<{ value: string; label: string }> = [
   { value: "1M", label: "1 Month" },
@@ -81,6 +81,7 @@ interface DashboardData {
   totalSales: number;
   voidedSales: number;
   voidRatePct: number;
+  topCustomers: Array<{ name: string; revenue: number; pct: number }>;
   alerts: Array<{
     sku: string;
     name: string;
@@ -180,6 +181,11 @@ export default function DashboardPage() {
   const shouldShowSkeleton = isLoading || showLoading;
 
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
+  const [mixHoverIndex, setMixHoverIndex] = useState<number | null>(null);
+  const [mixTooltipPos, setMixTooltipPos] = useState<{ x: number; y: number } | null>(null);
+  const [catHoverIndex, setCatHoverIndex] = useState<number | null>(null);
+  const [catTooltipPos, setCatTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
   const d = data;
   if (!d) {
@@ -444,6 +450,13 @@ export default function DashboardPage() {
                       fill="transparent"
                       onMouseEnter={() => setHoverIndex(i)}
                       onMouseLeave={() => setHoverIndex(null)}
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setTooltipPos({
+                          x: e.clientX - rect.left + b.w / 2,
+                          y: e.clientY - rect.top - 12,
+                        });
+                      }}
                     />
                   </>
                 ))}
@@ -476,8 +489,8 @@ export default function DashboardPage() {
                 </span>
               )}
             </div>
-            {hoverIndex !== null && trend[hoverIndex] && (
-              <div className="chart-tooltip">
+            {hoverIndex !== null && trend[hoverIndex] && tooltipPos && (
+              <div className="chart-tooltip" style={{ left: tooltipPos.x, top: tooltipPos.y }}>
                 <div className="tooltip-month">{trend[hoverIndex].month}</div>
                 <div className="tooltip-row">
                   <span className="tooltip-dot" style={{ background: "var(--chart-bar-top)" }} />
@@ -591,6 +604,15 @@ export default function DashboardPage() {
                       stroke={MIX_COLORS[i % MIX_COLORS.length]}
                       strokeDasharray={dash}
                       strokeDashoffset={offset}
+                      onMouseEnter={() => setMixHoverIndex(i)}
+                      onMouseLeave={() => setMixHoverIndex(null)}
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setMixTooltipPos({
+                          x: e.clientX - rect.left,
+                          y: e.clientY - rect.top - 12,
+                        });
+                      }}
                     />
                   );
                 })}
@@ -600,6 +622,26 @@ export default function DashboardPage() {
                 <div className="donut-caption">receipts</div>
               </div>
             </div>
+            {mixHoverIndex !== null && d.paymentMix[mixHoverIndex] && mixTooltipPos && (
+              <div className="chart-tooltip" style={{ left: mixTooltipPos.x, top: mixTooltipPos.y }}>
+                <div className="tooltip-month">{d.paymentMix[mixHoverIndex].method}</div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[mixHoverIndex % MIX_COLORS.length] }} />
+                  <span className="tooltip-label">Amount</span>
+                  <span className="tooltip-value">{money(d.paymentMix[mixHoverIndex].total)}</span>
+                </div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ background: "var(--text-3)" }} />
+                  <span className="tooltip-label">Receipts</span>
+                  <span className="tooltip-value">{d.paymentMix[mixHoverIndex].count}</span>
+                </div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[mixHoverIndex % MIX_COLORS.length] }} />
+                  <span className="tooltip-label">Share</span>
+                  <span className="tooltip-value">{((d.paymentMix[mixHoverIndex].total / mixTotal) * 100).toFixed(0)}%</span>
+                </div>
+              </div>
+            )}
             <div className="mix-legend">
               {d.paymentMix.map((p: { method: string; count: number; total: number }, i: number) => {
                 const pct = mixTotal > 0 ? (p.total / mixTotal) * 100 : 0;
@@ -714,8 +756,8 @@ export default function DashboardPage() {
           </div>
         </GlassCard>
 
-        {/* Category sales pie */}
-        <GlassCard padding="md" className="span-4 widget-rise widget-lift mix-fill">
+        {/* Category sales standalone row */}
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift mix-fill">
           <div className="card-head">
             <div>
               <div className="card-title">Sales by category</div>
@@ -764,6 +806,15 @@ export default function DashboardPage() {
                       stroke={MIX_COLORS[i % MIX_COLORS.length]}
                       strokeDasharray={dash}
                       strokeDashoffset={offset}
+                      onMouseEnter={() => setCatHoverIndex(i)}
+                      onMouseLeave={() => setCatHoverIndex(null)}
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setCatTooltipPos({
+                          x: e.clientX - rect.left,
+                          y: e.clientY - rect.top - 12,
+                        });
+                      }}
                     />
                   );
                 })}
@@ -773,6 +824,21 @@ export default function DashboardPage() {
                 <div className="donut-caption">sales</div>
               </div>
             </div>
+            {catHoverIndex !== null && d.categorySales[catHoverIndex] && catTooltipPos && (
+              <div className="chart-tooltip" style={{ left: catTooltipPos.x, top: catTooltipPos.y }}>
+                <div className="tooltip-month">{d.categorySales[catHoverIndex].category}</div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[catHoverIndex % MIX_COLORS.length] }} />
+                  <span className="tooltip-label">Revenue</span>
+                  <span className="tooltip-value">{money(d.categorySales[catHoverIndex].revenue)}</span>
+                </div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ backgroundColor: MIX_COLORS[catHoverIndex % MIX_COLORS.length] }} />
+                  <span className="tooltip-label">Share</span>
+                  <span className="tooltip-value">{((d.categorySales[catHoverIndex].revenue / catSalesTotal) * 100).toFixed(0)}%</span>
+                </div>
+              </div>
+            )}
             <div className="mix-legend">
               {d.categorySales.map((c, i) => {
                 const catTotal = d.categorySales.reduce(
@@ -788,10 +854,48 @@ export default function DashboardPage() {
                     />
                     <span className="mix-name">{c.category}</span>
                     <span className="mix-pct">{money(c.revenue)} ({pct.toFixed(0)}%)</span>
+                    <span className="mix-bar">
+                      <span
+                        className="mix-bar-fill"
+                        style={{ width: `${pct}%`, backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
+                      />
+                    </span>
                   </div>
                 );
               })}
             </div>
+          </div>
+        </GlassCard>
+
+        {/* Top customers */}
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+          <div className="card-head">
+            <div>
+              <div className="card-title">Top customers by sales</div>
+              <div className="card-sub">
+                Top 5 customers · {periodLabel}
+              </div>
+            </div>
+          </div>
+          <div className="list">
+            {d.topCustomers.length > 0 ? (
+              d.topCustomers.map((c, i) => (
+                <div key={c.name} className="list-row">
+                  <div className="list-main">
+                    <div className="list-title">{c.name}</div>
+                    <div className="list-sub">#{i + 1} customer</div>
+                  </div>
+                  <div className="list-side">
+                    <span className="doc-total">{money(c.revenue)}</span>
+                    <span className="mix-pct" style={{ display: "block", marginTop: 2 }}>
+                      {c.pct.toFixed(0)}%
+                    </span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="empty empty--compact">No customer sales data.</div>
+            )}
           </div>
         </GlassCard>
 
@@ -932,6 +1036,16 @@ function DashboardSkeleton() {
           <div style={{ height: 14 }} />
           <Skeleton variant="rect" height={120} />
         </GlassCard>
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={120} />
+        </GlassCard>
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+          <Skeleton variant="title" width="48%" />
+          <div style={{ height: 14 }} />
+          <Skeleton variant="rect" height={200} />
+        </GlassCard>
         <GlassCard padding="md" className="span-6 widget-rise widget-lift">
           <Skeleton variant="title" width="48%" />
           <div style={{ height: 14 }} />
@@ -942,10 +1056,10 @@ function DashboardSkeleton() {
           <div style={{ height: 14 }} />
           <Skeleton variant="rect" height={200} />
         </GlassCard>
-        <GlassCard padding="md" className="span-12 widget-rise widget-lift">
-          <Skeleton variant="title" width="32%" />
+        <GlassCard padding="md" className="span-6 widget-rise widget-lift">
+          <Skeleton variant="title" width="48%" />
           <div style={{ height: 14 }} />
-          <SkeletonTable rows={4} columns={3} />
+          <Skeleton variant="rect" height={200} />
         </GlassCard>
       </div>
     </>

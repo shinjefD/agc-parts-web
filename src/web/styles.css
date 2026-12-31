@@ -2625,6 +2625,7 @@ svg {
 /* Chart tooltip */
 .chart-tooltip {
   position: absolute;
+  pointer-events: none;
   z-index: var(--z-toast);
   padding: 8px 10px;
   border-radius: var(--radius-md);
@@ -2634,6 +2635,19 @@ svg {
   font-size: 0.78rem;
   color: var(--text-1);
   min-width: 140px;
+}
+
+/* Legend percentage bar */
+.mix-bar {
+  margin-left: auto;
+  min-width: 60px;
+}
+
+.mix-bar-fill {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--inset-bg);
 }
 
 .chart-tooltip .tooltip-month {
