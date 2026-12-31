@@ -289,7 +289,7 @@ export default function DashboardPage() {
       />
 
       <div className="kpi-grid">
-        <GlassCard padding="none" className="kpi">
+        <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">This month's sales</span>
             {deltaChip(d.revenueChangePct)}
@@ -297,7 +297,7 @@ export default function DashboardPage() {
           <div className="kpi-value">{money(d.monthRevenue)}</div>
           <div className="kpi-meta">Includes VAT · vs last month</div>
         </GlassCard>
-        <GlassCard padding="none" className="kpi">
+        <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">Receipts</span>
             {deltaChip(d.receiptsChangePct)}
@@ -305,7 +305,7 @@ export default function DashboardPage() {
           <div className="kpi-value">{d.monthReceipts}</div>
           <div className="kpi-meta">Sales receipts &amp; invoices · vs last month</div>
         </GlassCard>
-        <GlassCard padding="none" className="kpi">
+        <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">Units sold</span>
             {deltaChip(d.unitsChangePct)}
@@ -315,7 +315,7 @@ export default function DashboardPage() {
             Across {d.monthReceipts} documents · vs last month
           </div>
         </GlassCard>
-        <GlassCard padding="none" className="kpi">
+        <GlassCard padding="none" className="kpi widget-rise widget-lift">
           <div className="kpi-top">
             <span className="kpi-label">Average receipt</span>
             {deltaChip(d.averageReceiptChangePct)}
@@ -327,7 +327,7 @@ export default function DashboardPage() {
 
       <div className="dash-grid">
         {/* Sales trend */}
-        <GlassCard padding="md" className="span-8">
+        <GlassCard padding="md" className="span-8 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Sales trend</div>
@@ -437,7 +437,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Profit & loss */}
-        <GlassCard padding="md" className="span-4">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Profit &amp; loss</div>
@@ -472,7 +472,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Payment mix */}
-        <GlassCard padding="md" className="span-4">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Payment mix</div>
@@ -546,7 +546,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Inventory */}
-        <GlassCard padding="md" className="span-4">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Inventory</div>
@@ -603,7 +603,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Receivables */}
-        <GlassCard padding="md" className="span-4">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <div className="card-head">
             <div>
               <div className="card-title">Receivables</div>
@@ -761,12 +761,12 @@ function DashboardSkeleton() {
           <div style={{ height: 14 }} />
           <Skeleton variant="rect" height={220} />
         </GlassCard>
-        <GlassCard padding="md" className="span-4">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <Skeleton variant="title" width="48%" />
           <div style={{ height: 14 }} />
           <Skeleton variant="rect" height={120} />
         </GlassCard>
-        <GlassCard padding="md" className="span-4">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
           <Skeleton variant="title" width="48%" />
           <div style={{ height: 14 }} />
           <Skeleton variant="rect" height={120} />

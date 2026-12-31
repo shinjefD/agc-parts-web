@@ -811,6 +811,7 @@ svg {
   color: var(--text-1);
   background-color: var(--seg-active-bg);
   box-shadow: var(--seg-active-shadow);
+  animation: tab-active var(--transition-base) both;
 }
 
 .badge {
@@ -2619,6 +2620,7 @@ svg {
   gap: 11px;
   padding: 10px 0;
   border-top: 1px solid var(--glass-line);
+  animation: list-row-in var(--transition-fast) both;
 }
 
 .list-row:first-child {
@@ -2964,6 +2966,110 @@ svg {
   to {
     background-position: -200% 0;
   }
+}
+
+/* Page entrance: fade up when a screen mounts */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Widget / card entrance: staggered rise */
+@keyframes widget-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tab / segmented active state */
+@keyframes tab-active {
+  from {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* List row entrance */
+@keyframes list-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Animation utilities
+ * ------------------------------------------------------------------------ */
+
+.page {
+  animation: page-fade-in var(--transition-base) both;
+}
+
+.widget-rise {
+  animation: widget-rise var(--transition-base) both;
+}
+
+.widget-rise:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.widget-rise:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.widget-rise:nth-child(4) {
+  animation-delay: 160ms;
+}
+
+.widget-rise:nth-child(5) {
+  animation-delay: 210ms;
+}
+
+/* Hover lift for interactive widgets */
+.widget-lift {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.widget-lift:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+/* Smooth page-level transitions for interactive surfaces */
+.glass-card,
+.glass-button,
+.glass-input,
+.glass-select,
+.glass-dialog,
+.pagination__btn,
+.nav-link,
+.seg-btn {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    border-color var(--transition-fast), background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 /* --------------------------------------------------------------------------

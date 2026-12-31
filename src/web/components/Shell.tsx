@@ -255,6 +255,7 @@ export function Shell({
           className={[
             "shell",
             "shell--in-content",
+            "page",
             `shell--max-${maxWidth}`,
             `shell--pad-${padding}`,
             className,
