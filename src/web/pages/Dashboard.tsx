@@ -661,8 +661,8 @@ export default function DashboardPage() {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const mx = e.clientX - rect.left;
                     const my = e.clientY - rect.top;
-                    const dx = mx - 60;
-                    const dy = my - 60;
+                    const dx = mx - rect.width / 2;
+                    const dy = my - rect.height / 2;
                     let angle = Math.atan2(dy, dx) * (180 / Math.PI);
                     angle = (angle + 360) % 360;
 
@@ -900,8 +900,8 @@ export default function DashboardPage() {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const mx = e.clientX - rect.left;
                     const my = e.clientY - rect.top;
-                    const dx = mx - 60;
-                    const dy = my - 60;
+                    const dx = mx - rect.width / 2;
+                    const dy = my - rect.height / 2;
                     let angle = Math.atan2(dy, dx) * (180 / Math.PI);
                     angle = (angle + 360) % 360;
 

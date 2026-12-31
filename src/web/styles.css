@@ -2314,7 +2314,6 @@ svg {
 /* Chart */
 .chart-wrap {
   margin: 2px -4px -6px;
-  position: relative;
 }
 
 .chart-svg {
@@ -2636,9 +2635,9 @@ svg {
   font-size: 0.78rem;
   color: var(--text-1);
   min-width: 140px;
-  transform: translate(-50%, -120%);
   left: 50%;
-  top: 0;
+  top: 10px;
+  transform: translateX(-50%);
 }
 
 .chart-tooltip .tooltip-month {
