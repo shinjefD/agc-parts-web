@@ -2314,6 +2314,7 @@ svg {
 /* Chart */
 .chart-wrap {
   margin: 2px -4px -6px;
+  position: relative;
 }
 
 .chart-svg {
@@ -2465,6 +2466,19 @@ svg {
   gap: 18px;
 }
 
+.mix-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.mix-fill .mix-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .donut-wrap {
   position: relative;
   width: 118px;
@@ -2606,6 +2620,56 @@ svg {
   color: var(--text-1);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+
+/* Chart tooltip */
+.chart-tooltip {
+  position: absolute;
+  z-index: var(--z-toast);
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-dialog);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  font-size: 0.78rem;
+  color: var(--text-1);
+  min-width: 140px;
+}
+
+.chart-tooltip .tooltip-month {
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: 6px;
+  color: var(--text-2);
+}
+
+.chart-tooltip .tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chart-tooltip .tooltip-row:last-child {
+  margin-bottom: 0;
+}
+
+.chart-tooltip .tooltip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.chart-tooltip .tooltip-label {
+  color: var(--text-2);
+  flex: 1;
+}
+
+.chart-tooltip .tooltip-value {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
 }
 
 /* Lists */

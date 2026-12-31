@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { apiGet } from "../api";
 import { Shell, PageHeader } from "../components/Shell";
 import { GlassCard } from "../components/GlassCard";
@@ -8,14 +8,6 @@ import { GlassSelect } from "../components/GlassSelect";
 import { GlassDateInput } from "../components/GlassDateInput";
 import { GlassBadge } from "../components/GlassBadge";
 import { Skeleton, SkeletonTable } from "../components/Skeleton";
-import {
-  GlassTable,
-  GlassTableHead,
-  GlassTableRow,
-  GlassTableHeader,
-  GlassTableBody,
-  GlassTableCell,
-} from "../components/GlassTable";
 
 const PERIODS: Array<{ value: string; label: string }> = [
   { value: "1M", label: "1 Month" },
@@ -136,15 +128,16 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>("1M");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
-  const refreshStartRef = useRef<number | null>(null);
+  const [showLoading, setShowLoading] = useState(false);
+  const loadingStartRef = useRef<number | null>(null);
+  const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Minimum perceptible loading time so the refresh animation is
   // visible to human eyes even when the API responds instantly.
   const MIN_REFRESH_MS = 1000;
 
   const queryKey = ["dashboard", period, customFrom, customTo];
-  const { data, isLoading, error, refetch } = useQuery<DashboardData>({
+  const { data, isLoading, error, refetch, isFetching } = useQuery<DashboardData>({
     queryKey,
     queryFn: () =>
       apiGet<DashboardData>(
@@ -153,6 +146,35 @@ export default function DashboardPage() {
         }`,
       ),
   });
+
+  // Combined loading state: initial load, period change, or manual refresh.
+  const isDataLoading = isFetching || showLoading;
+
+  // Guarantee the loading skeleton is visible for at least MIN_REFRESH_MS
+  // so the user perceives a deliberate refresh, not a flash.
+  useEffect(() => {
+    if (loadingTimerRef.current) {
+      clearTimeout(loadingTimerRef.current);
+      loadingTimerRef.current = null;
+    }
+
+    if (isDataLoading) {
+      loadingStartRef.current = Date.now();
+      // Small debounce so instant responses don't flash a skeleton.
+      loadingTimerRef.current = setTimeout(() => setShowLoading(true), 150);
+    } else {
+      if (loadingStartRef.current) {
+        const elapsed = Date.now() - loadingStartRef.current;
+        const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
+        loadingTimerRef.current = setTimeout(() => {
+          setShowLoading(false);
+          loadingStartRef.current = null;
+        }, remaining);
+      } else {
+        setShowLoading(false);
+      }
+    }
+  }, [isDataLoading]);
 
   if (isLoading) {
     return (
@@ -185,6 +207,7 @@ export default function DashboardPage() {
   const d = data;
   const showCustom = period === "custom";
   const periodLabel = PERIODS.find((p) => p.value === period)?.label;
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   // ---- Trend chart metrics ----
   const trend = d.salesTrend;
@@ -260,6 +283,10 @@ export default function DashboardPage() {
       sum + p.total,
     0,
   );
+  const catSalesTotal = d.categorySales.reduce(
+    (sum: number, c: { revenue: number }) => sum + c.revenue,
+    0,
+  );
   const circumference = 2 * Math.PI * 46;
 
   return (
@@ -297,26 +324,15 @@ export default function DashboardPage() {
             <GlassButton
               variant="secondary"
               icon="refresh"
-              disabled={refreshing}
-              onClick={async () => {
-                setRefreshing(true);
-                refreshStartRef.current = Date.now();
-                try {
-                  await refetch();
-                } finally {
-                  const elapsed = Date.now() - (refreshStartRef.current ?? 0);
-                  const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
-                  await new Promise((r) => setTimeout(r, remaining));
-                  setRefreshing(false);
-                }
-              }}
+              disabled={isDataLoading}
+              onClick={() => refetch()}
             >
               Refresh
             </GlassButton>
           </div>
         }
       />
-      {refreshing ? (
+      {isDataLoading ? (
         <DashboardSkeleton />
       ) : (
         <>
@@ -423,15 +439,29 @@ export default function DashboardPage() {
               </g>
               <g>
                 {bars.map((b: { x: number; y: number; w: number; h: number }, i: number) => (
-                  <rect
-                    key={i}
-                    className="chart-bar"
-                    x={b.x}
-                    y={b.y}
-                    width={b.w}
-                    height={b.h}
-                    rx={8}
-                  />
+                  <>
+                    <rect
+                      key={`bar-${i}`}
+                      className="chart-bar"
+                      x={b.x}
+                      y={b.y}
+                      width={b.w}
+                      height={b.h}
+                      rx={8}
+                      onMouseEnter={() => setHoverIndex(i)}
+                      onMouseLeave={() => setHoverIndex(null)}
+                    />
+                    <rect
+                      key={`hover-${i}`}
+                      x={b.x}
+                      y={plotTop}
+                      width={b.w}
+                      height={plotHeight}
+                      fill="transparent"
+                      onMouseEnter={() => setHoverIndex(i)}
+                      onMouseLeave={() => setHoverIndex(null)}
+                    />
+                  </>
                 ))}
               </g>
               {d.grossProfitDataAvailable && linePoints.length > 0 && (
@@ -462,6 +492,33 @@ export default function DashboardPage() {
                 </span>
               )}
             </div>
+            {hoverIndex !== null && trend[hoverIndex] && (
+              <div className="chart-tooltip">
+                <div className="tooltip-month">{trend[hoverIndex].month}</div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ background: "var(--chart-bar-top)" }} />
+                  <span className="tooltip-label">Sales</span>
+                  <span className="tooltip-value">{money(trend[hoverIndex].revenue)}</span>
+                </div>
+                {d.grossProfitDataAvailable && trend[hoverIndex].grossProfit !== null && (
+                  <div className="tooltip-row">
+                    <span className="tooltip-dot" style={{ background: "var(--chart-line)" }} />
+                    <span className="tooltip-label">Gross profit</span>
+                    <span className="tooltip-value">{money(trend[hoverIndex].grossProfit)}</span>
+                  </div>
+                )}
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ background: "var(--text-3)" }} />
+                  <span className="tooltip-label">Receipts</span>
+                  <span className="tooltip-value">{trend[hoverIndex].receipts}</span>
+                </div>
+                <div className="tooltip-row">
+                  <span className="tooltip-dot" style={{ background: "var(--text-3)" }} />
+                  <span className="tooltip-label">Units</span>
+                  <span className="tooltip-value">{trend[hoverIndex].units}</span>
+                </div>
+              </div>
+            )}
           </div>
           <p className="summary-note">
             Gross profit is hidden for months with missing line cost.
@@ -504,7 +561,7 @@ export default function DashboardPage() {
         </GlassCard>
 
         {/* Payment mix */}
-        <GlassCard padding="md" className="span-4 widget-rise widget-lift">
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift mix-fill">
           <div className="card-head">
             <div>
               <div className="card-title">Payment mix</div>
@@ -673,6 +730,87 @@ export default function DashboardPage() {
           </div>
         </GlassCard>
 
+        {/* Category sales pie */}
+        <GlassCard padding="md" className="span-4 widget-rise widget-lift mix-fill">
+          <div className="card-head">
+            <div>
+              <div className="card-title">Sales by category</div>
+              <div className="card-sub">
+                Discount allocated to lines, excl. VAT · {periodLabel}
+              </div>
+            </div>
+          </div>
+          <div className="mix-body">
+            <div className="donut-wrap">
+              <svg
+                className="donut"
+                viewBox="0 0 120 120"
+                role="img"
+                aria-label="Sales by category"
+              >
+                <circle
+                  className="donut-track"
+                  cx={60}
+                  cy={60}
+                  r={46}
+                  fill="none"
+                  strokeWidth={13}
+                />
+                {d.categorySales.map((c, i) => {
+                  const catTotal = d.categorySales.reduce(
+                    (sum, x) => sum + x.revenue,
+                    0,
+                  );
+                  const pct = catTotal > 0 ? c.revenue / catTotal : 0;
+                  const dash = `${(pct * circumference).toFixed(2)} ${circumference.toFixed(2)}`;
+                  const offset = `-${(
+                    (d.categorySales
+                      .slice(0, i)
+                      .reduce((sum, x) => sum + x.revenue, 0) /
+                      catTotal) *
+                    circumference
+                  ).toFixed(2)}`;
+                  return (
+                    <circle
+                      key={c.category}
+                      className="donut-seg"
+                      cx={60}
+                      cy={60}
+                      r={46}
+                      stroke={MIX_COLORS[i % MIX_COLORS.length]}
+                      strokeDasharray={dash}
+                      strokeDashoffset={offset}
+                    />
+                  );
+                })}
+              </svg>
+              <div className="donut-center">
+                <div className="donut-total">{moneyShort(catSalesTotal)}</div>
+                <div className="donut-caption">sales</div>
+              </div>
+            </div>
+            <div className="mix-legend">
+              {d.categorySales.map((c, i) => {
+                const catTotal = d.categorySales.reduce(
+                  (sum, x) => sum + x.revenue,
+                  0,
+                );
+                const pct = catTotal > 0 ? (c.revenue / catTotal) * 100 : 0;
+                return (
+                  <div key={c.category} className="mix-row">
+                    <span
+                      className="mix-dot"
+                      style={{ backgroundColor: MIX_COLORS[i % MIX_COLORS.length] }}
+                    />
+                    <span className="mix-name">{c.category}</span>
+                    <span className="mix-pct">{pct.toFixed(0)}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </GlassCard>
+
         {/* Stock alerts */}
         <GlassCard padding="md" className="span-6 widget-rise widget-lift">
           <div className="card-head">
@@ -766,54 +904,6 @@ export default function DashboardPage() {
               <div className="empty empty--compact">No recent documents.</div>
             )}
           </div>
-        </GlassCard>
-
-        {/* Category sales */}
-        <GlassCard padding="md" className="span-12 widget-rise widget-lift">
-          <div className="card-head">
-            <div>
-              <div className="card-title">Sales by category</div>
-              <div className="card-sub">
-                Discount allocated to lines, excl. VAT · {periodLabel}
-              </div>
-            </div>
-          </div>
-          <GlassTable caption="Revenue by product category">
-            <GlassTableHead>
-              <GlassTableRow>
-                <GlassTableHeader>Category</GlassTableHeader>
-                <GlassTableHeader numeric>Revenue</GlassTableHeader>
-                <GlassTableHeader numeric>Share</GlassTableHeader>
-              </GlassTableRow>
-            </GlassTableHead>
-            <GlassTableBody>
-              {d.categorySales.map((c) => {
-                const total = d.categorySales.reduce(
-                  (sum: number, x: { revenue: number }) => sum + x.revenue,
-                  0,
-                );
-                const share = total > 0 ? (c.revenue / total) * 100 : 0;
-                return (
-                  <GlassTableRow key={c.category}>
-                    <GlassTableCell label="Category">{c.category}</GlassTableCell>
-                    <GlassTableCell numeric label="Revenue">
-                      {money(c.revenue)}
-                    </GlassTableCell>
-                    <GlassTableCell numeric label="Share">
-                      {share.toFixed(0)}%
-                    </GlassTableCell>
-                  </GlassTableRow>
-                );
-              })}
-              {d.categorySales.length === 0 && (
-                <GlassTableRow>
-                  <GlassTableCell colSpan={3}>
-                    <div className="empty empty--compact">No category sales.</div>
-                  </GlassTableCell>
-                </GlassTableRow>
-              )}
-            </GlassTableBody>
-          </GlassTable>
         </GlassCard>
       </div>
         </>
